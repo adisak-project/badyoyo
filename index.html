@@ -101,11 +101,11 @@ textarea.out{min-height:180px;font-size:14px}
 <div class="tile adm"><span>ต้องโอนคืนเงินสำรองจ่าย</span><b id="tAdv">–</b></div>
 </div>
 <nav id="nav">
-<a href="#overview" data-t="overview">สรุปยอด</a>
 <a href="#pay" data-t="pay">จ่ายบิล</a>
+<a href="#overview" data-t="overview">สรุปยอด</a>
 <a href="#sessions" data-t="sessions">รอบตี / เรียกเก็บ</a>
 <a href="#payments" data-t="payments">การจ่ายเงิน</a>
-<a href="#advance" data-t="advance">เบิก ADV / สำรองจ่าย</a>
+<a href="#advance" data-t="advance">เบิก ADV</a>
 <a href="#members" data-t="members">สมาชิก</a>
 <a href="#cutoff" data-t="cutoff">ตัดยอด</a>
 </nav>
@@ -452,7 +452,7 @@ function renderQOwe(){lockQ();const id=$('qMem').value,v=balances()[id];$('qOwe'
 function applyRO(){document.querySelectorAll('.adm').forEach(e=>e.hidden=!canEdit);$('fQuick').hidden=!(canEdit||myMember);$('who').hidden=!me;if(me&&!$('who').open){const nm=canEdit?'แอดมิน':myMember?myMember.name:'ผู้ใช้';$('who').innerHTML=`<summary aria-label="บัญชี"><span class="av">${esc((myMember?.name||me.email)[0].toUpperCase())}</span><span class="nm">${esc(nm)}</span></summary><div class="menu"><p>${esc(me.email)}</p><p class="mute">${canEdit?'แอดมิน':myMember?'สมาชิก: '+esc(myMember.name):'ยังไม่ได้ผูกกับรายชื่อสมาชิก แจ้งแอดมินให้ใส่อีเมลนี้'}</p><button class="sm" id="logout" type="button">ออกจากระบบ</button></div>`}document.body.classList.toggle('viewer',!canEdit);if(!canEdit&&location.hash&&!['#overview','#pay'].includes(location.hash)){location.hash='overview'}$('qRO').hidden=canEdit||!!myMember;$('roNote').hidden=true}
 
 /* ---- tabs ---- */
-function tab(){const t=(location.hash||'#overview').slice(1);const ok=['overview','pay','sessions','payments','advance','members','cutoff'].includes(t)?t:'overview';document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id==='s-'+ok));document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.t===ok))}
+function tab(){const t=(location.hash||'#pay').slice(1);const ok=['overview','pay','sessions','payments','advance','members','cutoff'].includes(t)?t:'pay';document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id==='s-'+ok));document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.t===ok))}
 addEventListener('hashchange',tab);tab();
 
 /* ---- writes ---- */

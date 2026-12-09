@@ -65,8 +65,11 @@ td.n,th.n{text-align:end;white-space:nowrap}
 .calc b{font:600 24px Kanit,sans-serif;color:var(--court2)}
 .paybox{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:20px;align-items:start}.qr{width:100%;border-radius:12px;border:1px solid var(--line);cursor:zoom-in}@media(max-width:600px){.paybox{grid-template-columns:minmax(0,1fr)}.qr{max-width:240px;margin:auto;display:block}}
 .item{border-top:1px solid var(--line);padding:10px 0}.item summary{cursor:pointer;min-height:32px}.item ol{margin:6px 0 0;padding-inline-start:22px;columns:2 180px}.item li{padding:2px 0}
-body.viewer nav{display:none}body.viewer .top{padding-bottom:6px}body.viewer #s-overview .grid2{grid-template-columns:minmax(0,1fr)}
+body.viewer nav{display:none}.tile.zero{display:none}body.viewer .top{padding-bottom:6px}body.viewer #s-overview .grid2{grid-template-columns:minmax(0,1fr)}
 @media(max-width:600px){.top{padding-top:16px}.top h1{font-size:26px}.top .sub{font-size:14px;margin-bottom:12px}.board{gap:6px}.tile{padding:8px 10px}.tile b{font-size:20px}.tile span{font-size:12px;line-height:1.3;display:block}.card{padding:12px}.item ol{columns:1}main{padding-top:12px}}
+#s-overview.on{display:flex;flex-direction:column;gap:20px}#s-overview>*{margin:0!important}#s-overview>.grid2{order:1}#fDrop{order:2}#s-overview>.paybox{order:3}
+#who{display:flex;flex-wrap:wrap;align-items:center;gap:8px;justify-content:space-between;font-size:14px}
+@media(max-width:600px){.top svg.lines{display:none}.row{grid-template-columns:minmax(0,1fr)}nav{flex-wrap:wrap;gap:6px;padding-bottom:10px;overflow:visible}nav a{padding:6px 12px;border-radius:99px;background:rgba(255,255,255,.12);font-size:14px}nav a.on{background:#fff;color:#14532d}.card h2{font-size:18px}.tile b{font-size:22px}}
 .thumb{width:44px;height:44px;object-fit:cover;border-radius:6px;border:1px solid var(--line);cursor:pointer;background:var(--bg)}
 .note{border-left:4px solid var(--yel);background:var(--card);padding:10px 14px;border-radius:8px;margin:0 0 16px;font-size:15px}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#111;color:#fff;padding:10px 18px;border-radius:10px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:20}
@@ -359,7 +362,7 @@ function render(){
   const advTot=Object.values(A).reduce((a,v)=>a+Math.max(0,v),0);
   $('gname').textContent=S.settings.groupName||'ก๊วนแบด';
   $('gsub').textContent=`แอดมิน: ${S.settings.adminName||'เต๋า'} · สมาชิก ${S.members.filter(m=>m.active!==false&&m.type!=='dropin').length} คน${S.members.some(m=>m.type==='dropin')?` · ขาจร ${S.members.filter(m=>m.type==='dropin').length}`:''} · เรียกเก็บ ${S.sessions.filter(s=>s.kind!=='surplus').length} รายการ · ตัดยอดล่าสุด ${S.cutoffs.length?thd(lastCut().date):'ยังไม่เคย'}`;
-  $('tOwe').textContent=baht(totOwe);$('tPend').textContent=pend.length?`รอตรวจ ${pend.length} รายการ`:'';const{adv,sur,tgt,cash}=split();$('tSur').textContent=baht(sur);$('tSurSub').textContent=sur>0?'จากขาจร / เศษปัด · ใช้เป็นส่วนลดครั้งหน้า':'จากขาจร / เศษปัด';$('tPool').textContent=baht(adv);{const gap=r2(tgt-adv);$('tPoolFull').textContent=tgt?(gap>0.004?`เป้า ${baht(tgt)} · ขาดอีก ${baht(gap)}`:`เป้า ${baht(tgt)} · ครบแล้ว${gap<-0.004?' (เกิน '+baht(-gap)+')':''}`):(totOwe>0?`ถ้าเก็บครบจะเป็น ${baht(pool()+totOwe)}`:'');}$('tAdv').textContent=baht(advTot);
+  $('tOwe').textContent=baht(totOwe);$('tPend').textContent=pend.length?`รอตรวจ ${pend.length} รายการ`:'';const{adv,sur,tgt,cash}=split();$('tSur').textContent=baht(sur);$('tSurSub').textContent=sur>0?'จากขาจร / เศษปัด · ใช้เป็นส่วนลดครั้งหน้า':'จากขาจร / เศษปัด';$('tPool').textContent=baht(adv);{const gap=r2(tgt-adv);$('tPoolFull').textContent=tgt?(gap>0.004?`เป้า ${baht(tgt)} · ขาดอีก ${baht(gap)}`:`เป้า ${baht(tgt)} · ครบแล้ว${gap<-0.004?' (เกิน '+baht(-gap)+')':''}`):(totOwe>0?`ถ้าเก็บครบจะเป็น ${baht(pool()+totOwe)}`:'');}$('tAdv').textContent=baht(advTot);$('tAdv').closest('.tile').classList.toggle('zero',advTot<0.004);
 
   // overview
   const rows=Object.entries(B).filter(([,v])=>Math.abs(v.owe)>0.004||v.pend>0).sort((a,b)=>b[1].owe-a[1].owe);

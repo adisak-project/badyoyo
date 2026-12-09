@@ -21,10 +21,17 @@ jobs:
           SB_KEY: sb_publishable_on_3Ej5lXUcaQmWdbVhCMQ_s6uKgxiF
         run: |
           set -e
-          code=$(curl -s -o body.txt -w '%{http_code}' "$SB_URL/rest/v1/docs?select=id&limit=1" \
-            -H "apikey: $SB_KEY" -H "Authorization: Bearer $SB_KEY")
-          echo "HTTP $code"; head -c 300 body.txt; echo
-          if [ "$code" != "200" ]; then echo "::error::Supabase ping failed (HTTP $code). If the project is paused, open supabase.com and press Restore."; exit 1; fi
+          # rpc/ping (from new-functions.sql) is the cleanest; before that SQL is run,
+          # a read on docs still reaches Postgres (anon gets 401 permission denied = DB is awake).
+          code=$(curl -s -o body.txt -w '%{http_code}' -X POST "$SB_URL/rest/v1/rpc/ping" \
+            -H "apikey: $SB_KEY" -H "Authorization: Bearer $SB_KEY" -H "Content-Type: application/json" -d '{}')
+          echo "rpc/ping HTTP $code"; head -c 300 body.txt; echo
+          if [ "$code" != "200" ]; then
+            code=$(curl -s -o body.txt -w '%{http_code}' "$SB_URL/rest/v1/docs?select=id&limit=1" \
+              -H "apikey: $SB_KEY" -H "Authorization: Bearer $SB_KEY")
+            echo "docs HTTP $code"; head -c 300 body.txt; echo
+          fi
+          case "$code" in 200|401) echo "Supabase is awake";; *) echo "::error::Supabase ping failed (HTTP $code). If the project is paused, open supabase.com and press Restore."; exit 1;; esac
 
       - uses: actions/checkout@v4
       - name: Heartbeat commit

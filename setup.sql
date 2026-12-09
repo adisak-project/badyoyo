@@ -149,3 +149,7 @@ begin
 end $$;
 revoke all on function public.admin_set_password(text,text) from public, anon;
 grant execute on function public.admin_set_password(text,text) to authenticated;
+
+-- ---- keep-alive: ฟังก์ชันเล็กๆ ให้ GitHub ปลุกฐานข้อมูลทุก 2 วัน ----
+create or replace function public.ping() returns text language sql stable as $$ select 'ok'::text $$;
+grant execute on function public.ping() to anon, authenticated;

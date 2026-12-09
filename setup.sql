@@ -29,7 +29,7 @@ language plpgsql security definer set search_path=public as $$
 declare h text;
 begin
   new.updated_at := now();
-  if new.col <> 'payments' or public.is_admin() then return new; end if;
+  if new.col <> 'payments' or auth.uid() is null or public.is_admin() then return new; end if;
   h := coalesce(new.data->>'slipHash','');
   if coalesce(new.data->>'slipId','') <> '' and h <> ''
      and not exists(select 1 from public.docs where col='payments' and data->>'slipHash'=h and id<>new.id) then
@@ -102,3 +102,7 @@ insert into public.docs(col,id,data) values
 ('settings','main','{"groupName": "ก๊วนตีแบดโยโย", "adminName": "เต๋า", "payInfo": "พร้อมเพย์ ttb ชื่อบัญชี นาย อดิศักดิ์ จันทร์ดี (สแกน QR ในเว็บก๊วน)", "openingPool": 0, "openingSurplus": 50}'::jsonb)
 on conflict (col,id) do nothing;
 
+
+-- ตรวจผล: ควรเห็น members 10, sessions 3, payments 15, settings 1 และอีเมลแอดมิน
+select col, count(*) from public.docs group by col
+union all select 'admin: '||email, 1 from public.admins;

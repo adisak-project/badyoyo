@@ -177,7 +177,7 @@ textarea.out{min-height:180px;font-size:14px}
 <form id="fQuick">
 <p class="adm admhint">👤 แอดมินบันทึกแทนสมาชิกได้: เลือกชื่อ ติ๊กบิล แล้วแนบสลิป หรือเลือก "เงินสด / ไม่มีสลิป" รายการที่แอดมินบันทึกจะยืนยันทันที</p>
 <div class="row"><div><label for="qMem">ชื่อคนโอน</label><select id="qMem" required></select></div>
-<div><label for="qAmt" id="qAmtLbl">ยอดที่ต้องจ่าย</label><div id="qAmtShow" class="amtshow"><b id="qAmtTxt">–</b><button type="button" class="link" id="qAmtEdit">แก้ยอด</button></div><input id="qAmt" type="number" min="1" step="any" inputmode="decimal" hidden></div></div>
+<div><label for="qAmt" id="qAmtLbl">ยอดที่ต้องจ่าย</label><div id="qAmtShow" class="amtshow"><b id="qAmtTxt">–</b><button type="button" class="link adm" id="qAmtEdit">แก้ยอด</button></div><input id="qAmt" type="number" min="1" step="any" inputmode="decimal" hidden></div></div>
 <p class="mute" id="qOwe" style="margin:6px 0 0"></p>
 <div id="qBills" class="bills"></div>
 <div class="adm"><label for="qMeth">ช่องทาง</label><select id="qMeth"><option value="transfer">โอน (แนบสลิป)</option><option value="cash">เงินสด / ไม่มีสลิป</option></select></div>
@@ -361,7 +361,7 @@ function alloc(){
   const items=[...S.sessions].sort((a,b)=>a.date.localeCompare(b.date)||(a.createdAt||0)-(b.createdAt||0)).map(s=>({id:s.id,kind:s.kind||'split',title:s.title||shortName(s),short:shortName(s),date:s.date,per:sesCalc(s).per,rows:Object.fromEntries(Object.entries(s.charges||{}).map(([id,v])=>[id,{amt:num(v),left:num(v)}]))}));
   const paid={},byId=Object.fromEntries(items.map(it=>[it.id,it]));
   /* payments that name their bills pay those first; the rest pays oldest bills first */
-  for(const p of S.payments){if(p.status!=='verified')continue;let amt=num(p.amount);
+  for(const p of S.payments){if(p.status!=='verified')continue;let amt=r2(num(p.amount)-num(p.toSurplus));
     for(const bid of p.billIds||[]){const r=byId[bid]?.rows[p.memberId];if(!r)continue;const c=Math.min(amt,r.left);r.left=r2(r.left-c);amt-=c}
     paid[p.memberId]=(paid[p.memberId]||0)+amt}
   for(const it of items)for(const[id,r]of Object.entries(it.rows)){const c=Math.min(paid[id]||0,r.left);r.left=r2(r.left-c);paid[id]=(paid[id]||0)-c}
@@ -370,7 +370,7 @@ function alloc(){
 function balances(upTo){
   const b={};const add=(id,k,v)=>{b[id]=b[id]||{charge:0,paid:0,pend:0};b[id][k]+=v};
   for(const s of S.sessions){if(upTo&&s.date>upTo)continue;for(const[id,v]of Object.entries(s.charges||{}))add(id,'charge',num(v))}
-  for(const p of S.payments){if(upTo&&p.date>upTo)continue;if(p.status==='verified')add(p.memberId,'paid',num(p.amount));else if(p.status!=='rejected')add(p.memberId,'pend',num(p.amount))}
+  for(const p of S.payments){if(upTo&&p.date>upTo)continue;if(p.status==='verified')add(p.memberId,'paid',r2(num(p.amount)-num(p.toSurplus)));else if(p.status!=='rejected')add(p.memberId,'pend',num(p.amount))}
   for(const v of Object.values(b))v.owe=r2(v.charge-v.paid);
   return b;
 }
@@ -522,13 +522,13 @@ function ownerProblem(inf,mid){const own=slipOwners(inf);if(!own||!mid)return ''
 function qSlipCheck(){const box=$('qSlipInfo');const f=$('qSlip').files[0];const inf=f&&slipCache.get(f);if(!f||!inf||inf instanceof Promise){return}
   const sel=[...$('qBills').querySelectorAll('input:checked')].reduce((a,i)=>a+num(i.dataset.a),0);const amt=num($('qAmt').value);const w=[];
   if(inf.amount==null)w.push('อ่านยอดเงินในสลิปไม่ได้ จะต้องรอแอดมินตรวจ');
-  else{if(Math.abs(amt-inf.amount)>.004)w.push(`จำนวนเงินที่กรอก (${baht(amt)}) ไม่ตรงกับสลิป (${baht(inf.amount)}) จะต้องรอแอดมินตรวจ`);if(sel&&inf.amount<sel-.004)w.push(`ยอดในสลิปน้อยกว่าบิลที่ติ๊ก (${baht(sel)}) ระบบหักบิลเก่าก่อน ส่วนที่ขาดยังค้างอยู่`);else if(sel&&inf.amount>sel+.004)w.push(`โอนเกินบิลที่ติ๊ก ${baht(r2(inf.amount-sel))} ส่วนเกินเก็บเป็นเครดิต`)}
+  else{if(Math.abs(amt-inf.amount)>.004)w.push(`จำนวนเงินที่กรอก (${baht(amt)}) ไม่ตรงกับสลิป (${baht(inf.amount)}) จะต้องรอแอดมินตรวจ`);if(sel&&inf.amount<sel-.004)w.push(`ยอดในสลิปน้อยกว่าบิลที่ติ๊ก (${baht(sel)}) ระบบหักบิลเก่าก่อน ส่วนที่ขาดยังค้างอยู่`);else if(sel&&inf.amount>sel+.004)w.push(`เกิน ${baht(r2(inf.amount-sel))} เข้ายอดเกินสะสม`)}
   {const own=slipOwners(inf);if(canEdit&&(!$('qMem').value||$('qMem').dataset.auto)&&own&&own.length===1&&$('qMem').value!==own[0].id){$('qMem').value=own[0].id;$('qMem').dataset.auto='1';renderQOwe();renderQBills();if(inf.amount!=null)$('qAmt').value=inf.amount}
    const op=ownerProblem(inf,$('qMem').value);if(op)w.push(op+' จะต้องรอแอดมินตรวจ')}
   if(inf.toOk===false&&inf.amount!=null)w.push('ไม่เห็นชื่อบัญชีก๊วน (จันทร์ดี) ในสลิป จะต้องรอแอดมินตรวจ');
   if(inf.ref&&[...S.payments,...S.advances].some(x=>x.slipRef===inf.ref))w.push('สลิปนี้ (รหัสรายการเดียวกัน) เคยส่งไปแล้ว');
   const bits=[inf.amount!=null?'ยอด <b>'+baht(inf.amount)+'</b>':'',inf.date?'วันที่ '+thd(inf.date):'',inf.sender?'จาก '+esc(inf.sender):'',inf.refShow?'รหัส '+esc(inf.refShow):'']
-  box.innerHTML=`<div class="slipok">📄 อ่านจากสลิป: ${bits.filter(Boolean).join(' · ')||'อ่านไม่ได้'}</div>`+w.map(x=>`<div class="slipwarn">⚠️ ${x}</div>`).join('');box.hidden=false}
+  box.innerHTML=`<div class="slipok">📄 อ่านจากสลิป: ${bits.filter(Boolean).join(' · ')||'อ่านไม่ได้'}</div>`+w.map(x=>x.startsWith('เกิน ')?`<div class="slipok">➕ ${x}</div>`:`<div class="slipwarn">⚠️ ${x}</div>`).join('');box.hidden=false}
 async function upload(file,dupOk){
   lastHash='';lastDup=false;lastRef='';if(!file)return null;if(!sb){toast('อัปโหลดไม่ได้');return null}
   const inf=slipCache.get(file);const ref=inf&&!(inf instanceof Promise)?inf.ref:'';if(ref)lastRef=ref;
@@ -583,9 +583,9 @@ $('qAmt').addEventListener('input',qSlipCheck);$('qMeth').addEventListener('chan
 $('fQuick').addEventListener('submit',async e=>{e.preventDefault();const b=$('qSave');busy(b,true);
   const selSum=[...$('qBills').querySelectorAll('input:checked')].reduce((a,i)=>a+num(i.dataset.a),0);if(!num($('qAmt').value)&&selSum)$('qAmt').value=r2(selSum);const paidAmt=num($('qAmt').value);if(!(paidAmt>0)){busy(b,false);toast('ติ๊กบิลที่จะจ่าย หรือใส่จำนวนเงิน');return}
   try{const f=$('qSlip').files[0];if(f)b.textContent='กำลังอ่านสลิป…';const inf=await readSlip(f);if(f)b.textContent='กำลังบันทึก…';const slipId=await upload(f,true);if(f&&!slipId)throw{silent:1};
-    const why=[];if(!slipId)why.push('ไม่มีสลิป');else{if(lastDup)why.push('สลิปซ้ำกับที่เคยส่ง');if(!inf||inf.amount==null)why.push('อ่านยอดในสลิปไม่ได้');else if(Math.abs(paidAmt-inf.amount)>.004)why.push(`กรอก ${baht(paidAmt)} แต่สลิป ${baht(inf.amount)}`);if(inf&&inf.amount!=null&&inf.toOk===false)why.push('ไม่เห็นชื่อบัญชีก๊วนในสลิป');{const op=ownerProblem(inf,$('qMem').value);if(op)why.push(op)}}const asAdmin=canEdit;const ok=asAdmin||!why.length;const sDate=inf&&inf.date&&inf.date<=today()?inf.date:today();
-    await save('payments',uid(),{memberId:$('qMem').value,amount:num($('qAmt').value),date:sDate,method:canEdit?$('qMeth').value:'transfer',billIds:[...$('qBills').querySelectorAll('input:checked')].map(i=>i.value),slipId:slipId||'',slipHash:lastHash,slipRef:lastRef,status:ok?'verified':'pending',note:asAdmin?('แอดมินบันทึกแทน'+(canEdit&&$('qMeth').value==='cash'?' (เงินสด)':'')+(why.length&&slipId?' · '+why.join(' · '):'')):(ok?'แนบสลิปจากหน้าโอนเงิน':why.join(' · ')+' รอแอดมินตรวจ')+(inf&&inf.sender?' · ผู้โอนในสลิป: '+inf.sender:''),slipAmt:inf&&inf.amount!=null?inf.amount:null,createdAt:Date.now()});
-    {const sel=selSum,ex=r2(paidAmt-sel);toast((asAdmin?'บันทึกแทนแล้ว หักยอดเรียบร้อย':ok?'รับสลิปแล้ว หักยอดเรียบร้อย':'บันทึกแล้ว · รอแอดมินอนุมัติ')+(sel&&ex>0.004?` · เกิน ${baht(ex)} เก็บเป็นเครดิต`:''))}$('qSlip').value='';$('qSlipInfo').hidden=true;delete $('qMem').dataset.auto;$('qAmt').value='';$('qMeth').value='transfer';amtReset();$('qSave').textContent='ส่งสลิปและหักยอด';$('qMem').value=''}catch(x){if(!x||!x.silent)fail(x)}busy(b,false)});
+    const why=[];if(!slipId)why.push('ไม่มีสลิป');else{if(lastDup)why.push('สลิปซ้ำกับที่เคยส่ง');if(!inf||inf.amount==null)why.push('อ่านยอดในสลิปไม่ได้');else if(Math.abs(paidAmt-inf.amount)>.004)why.push(`กรอก ${baht(paidAmt)} แต่สลิป ${baht(inf.amount)}`);if(inf&&inf.amount!=null&&inf.toOk===false)why.push('ไม่เห็นชื่อบัญชีก๊วนในสลิป');{const op=ownerProblem(inf,$('qMem').value);if(op)why.push(op)}}const asAdmin=canEdit;const ok=asAdmin||!why.length;const owe0=Math.max(0,(balances()[$('qMem').value]||{owe:0}).owe);const toSur=r2(Math.max(0,paidAmt-(selSum>0?selSum:owe0)));const sDate=inf&&inf.date&&inf.date<=today()?inf.date:today();
+    await save('payments',uid(),{memberId:$('qMem').value,amount:num($('qAmt').value),date:sDate,method:canEdit?$('qMeth').value:'transfer',billIds:[...$('qBills').querySelectorAll('input:checked')].map(i=>i.value),toSurplus:toSur,slipId:slipId||'',slipHash:lastHash,slipRef:lastRef,status:ok?'verified':'pending',note:asAdmin?('แอดมินบันทึกแทน'+(canEdit&&$('qMeth').value==='cash'?' (เงินสด)':'')+(why.length&&slipId?' · '+why.join(' · '):'')):(ok?'แนบสลิปจากหน้าโอนเงิน':why.join(' · ')+' รอแอดมินตรวจ')+(inf&&inf.sender?' · ผู้โอนในสลิป: '+inf.sender:''),slipAmt:inf&&inf.amount!=null?inf.amount:null,createdAt:Date.now()});
+    {const sel=selSum,ex=r2(paidAmt-sel);toast((asAdmin?'บันทึกแทนแล้ว หักยอดเรียบร้อย':ok?'รับสลิปแล้ว หักยอดเรียบร้อย':'บันทึกแล้ว · รอแอดมินอนุมัติ')+(toSur>0.004?` · เกิน ${baht(toSur)} เข้ายอดเกินสะสม`:''))}$('qSlip').value='';$('qSlipInfo').hidden=true;delete $('qMem').dataset.auto;$('qAmt').value='';$('qMeth').value='transfer';amtReset();$('qSave').textContent='ส่งสลิปและหักยอด';$('qMem').value=''}catch(x){if(!x||!x.silent)fail(x)}busy(b,false)});
 $('fDrop').addEventListener('submit',async e=>{e.preventDefault();const b=$('dSave');busy(b,true);
   try{const name=$('dName').value.trim(),amt=num($('dAmt').value),date=$('dDate').value;if(!name||!amt)throw{silent:1};
     const f=$('dSlip').files[0];await readSlip(f);const slipId=await upload(f);if(f&&!slipId)throw{silent:1};const hsh=lastHash,dRef=lastRef;

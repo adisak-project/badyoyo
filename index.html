@@ -64,6 +64,7 @@ nav a.vonly{display:none}body.viewer nav a.vonly.ext[href]{display:flex}#moreBox
 .foot{text-align:center;margin:28px 0 0;font-size:14px}.foot a{color:var(--mute)}
 body.out .top svg.lines{display:none}a.lnk{color:var(--court2);font-weight:600;text-decoration:underline;text-underline-offset:3px}
 .linkcell{display:flex;gap:6px;align-items:center}.linkcell select{min-width:120px;min-height:38px;padding-top:6px;padding-bottom:6px}
+.round{margin:0 0 18px;border:1px solid var(--line);border-radius:14px;padding:12px 14px}.round .rh{cursor:pointer;list-style:none;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;margin-bottom:6px}.round .rh b{font:600 17px Kanit,sans-serif}.round .rh .mute{font-size:13px}.round table{margin:0}.round .rh::-webkit-details-marker{display:none}.round .rh::before{content:'▸';color:var(--mute);transition:transform .15s}.round[open] .rh::before{transform:rotate(90deg)}@media(max-width:600px){.round td.adm:not([hidden]){display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-start}}@media(min-width:601px){.round table{table-layout:fixed}.round th:nth-child(1){width:90px}.round th:nth-child(2){width:28%}.round th:nth-child(3){width:110px}.round th:nth-child(4){width:90px}.round th:nth-child(5){width:100px}}
 .admhint{background:var(--ld12);border-radius:10px;padding:8px 12px;font-size:14px;margin:10px 0 0}
 .amtshow[hidden]{display:none}.amtshow{display:flex;align-items:baseline;gap:12px;min-height:44px;padding:6px 0}.amtshow b{font:600 26px Kanit,sans-serif;color:#14532d}
 .qrcol{min-width:0}.qrcol .qr{display:block}.qrsave{display:flex;justify-content:center;margin:10px 0 4px}
@@ -253,8 +254,8 @@ textarea.out{min-height:180px;font-size:14px}
 </section>
 
 <section id="s-payments">
-<div class="grid2">
-<form class="card adm" id="fPay">
+<div>
+<form class="card" id="fPay" style="display:none">
 <h2>บันทึกการจ่ายเงิน</h2>
 <label for="pMem">ใครจ่าย</label><select id="pMem" required></select>
 <p class="mute" id="pOwe"></p>
@@ -267,7 +268,7 @@ textarea.out{min-height:180px;font-size:14px}
 <label for="pNote">หมายเหตุ</label><input id="pNote" maxlength="120">
 <div class="btns"><button class="pri" id="pSave">บันทึกการจ่าย</button></div>
 </form>
-<div class="card"><h2>ประวัติการจ่าย</h2>
+<div class="card"><h2>ประวัติการจ่าย แยกตามรอบบิล</h2><p class="mute" style="margin:0 0 10px">บันทึกเงินใหม่ (รวมเงินสด) ทำที่เมนู "จ่ายบิล" · หน้านี้ไว้ดูประวัติ ตรวจสลิป และยืนยันรายการ</p>
 <div class="row" style="margin-bottom:8px"><select id="pFilt" aria-label="กรองสถานะ"><option value="">ทุกสถานะ</option><option value="pending">รอตรวจ</option><option value="verified">ยืนยันแล้ว</option><option value="rejected">ไม่ผ่าน</option></select><select id="pFiltM" aria-label="กรองสมาชิก"></select></div>
 <div id="payList"></div></div>
 </div>
@@ -458,7 +459,7 @@ function render(){
   // payments
   const pf=$('pFilt').value,pm=$('pFiltM').value;
   const pays=S.payments.filter(p=>(!pf||p.status===pf)&&(!pm||p.memberId===pm)).sort((a,b)=>b.date.localeCompare(a.date)||(b.createdAt||0)-(a.createdAt||0));
-  $('payList').innerHTML=pays.length?payTable(pays):'<p class="empty">ยังไม่มีการจ่าย</p>';
+  $('payList').innerHTML=pays.length?payByRound(pays):'<p class="empty">ยังไม่มีการจ่าย</p>';
 
   // advances
   const ad=Object.entries(A).filter(([,v])=>Math.abs(v)>0.004);
@@ -479,6 +480,23 @@ function render(){
 
   applyRO();fillSlips();renderUsers();
 }
+function payAllocDetail(){
+  const items=[...S.sessions].sort((a,b)=>a.date.localeCompare(b.date)||(a.createdAt||0)-(b.createdAt||0)).map(s=>({s,rows:Object.fromEntries(Object.entries(s.charges||{}).map(([id,v])=>[id,{left:num(v)}]))}));
+  const byId=Object.fromEntries(items.map(it=>[it.s.id,it])),piece={},extra=[],left={};const add=(bid,p,amt)=>{(piece[bid]=piece[bid]||[]).push({p,amt:r2(amt)})};
+  const ver=S.payments.filter(p=>p.status==='verified').sort((a,b)=>a.date.localeCompare(b.date)||(a.createdAt||0)-(b.createdAt||0));
+  for(const p of ver){let amt=r2(num(p.amount)-num(p.toSurplus));for(const bid of p.billIds||[]){const r=byId[bid]?.rows[p.memberId];if(!r||amt<=0)continue;const c=Math.min(amt,r.left);if(c>0){r.left=r2(r.left-c);amt=r2(amt-c);add(bid,p,c)}}left[p.id]=amt;if(num(p.toSurplus)>0)extra.push({p,amt:num(p.toSurplus),k:'sur'})}
+  for(const it of items)for(const[mid,r]of Object.entries(it.rows)){for(const p of ver){if(r.left<=0)break;if(p.memberId!==mid||!(left[p.id]>0))continue;const c=Math.min(left[p.id],r.left);r.left=r2(r.left-c);left[p.id]=r2(left[p.id]-c);add(it.s.id,p,c)}}
+  for(const p of ver)if(left[p.id]>0.004)extra.push({p,amt:left[p.id],k:'cr'});
+  for(const p of S.payments)if(p.status!=='verified'){const bs=(p.billIds||[]).filter(b=>byId[b]);if(bs.length)bs.forEach(b=>add(b,p,null));else extra.push({p,amt:num(p.amount),k:'none'})}
+  return{items,piece,extra}}
+function payRow(p,amt){const part=amt!=null&&Math.abs(amt-num(p.amount))>.004;return`<tr><td>${thd(p.date)}</td><td>${esc(mName(p.memberId))}<div class="mute">${p.method==='cash'?'เงินสด':'โอน'} ${esc(p.note||'')}</div></td><td class="n">${amt==null?`<span class="mute">${baht(num(p.amount))}</span>`:baht(amt)}${part?`<div class="mute">จากยอด ${baht(num(p.amount))}</div>`:''}</td><td>${slipHtml(p.slipId)}</td><td>${statPill(p.status)}</td><td class="n adm">${p.slipId?'':`<button class="sm" data-act="late" data-col="payments" data-id="${esc(p.id)}">แนบสลิป</button> `}${p.status!=='verified'?`<button class="sm" data-act="stat" data-v="verified" data-id="${esc(p.id)}">ยืนยัน</button> `:''}${p.status==='pending'?`<button class="sm" data-act="stat" data-v="rejected" data-id="${esc(p.id)}">ไม่ผ่าน</button> `:''}${p.status==='verified'?`<button class="sm" data-act="stat" data-v="pending" data-id="${esc(p.id)}">กลับเป็นรอตรวจ</button> `:''}<button class="sm danger" data-act="del" data-col="payments" data-id="${esc(p.id)}">ลบ</button></td></tr>`}
+const PH='<table class="stack"><thead><tr><th>วันที่จ่าย</th><th>ชื่อ</th><th class="n">หักบิลนี้</th><th>สลิป</th><th>สถานะ</th><th></th></tr></thead><tbody>';
+function payByRound(list){const want=new Set(list.map(p=>p.id));const{items,piece,extra}=payAllocDetail();let h='',k=0;
+  for(const it of [...items].reverse()){const ps=(piece[it.s.id]||[]).filter(x=>want.has(x.p.id));if(!ps.length)continue;const c=sesCalc(it.s);const n=Object.keys(it.rows).length,done=Object.values(it.rows).filter(r=>r.left<=0.004).length;
+    h+=`<details class="round"${k++<3?' open':''}><summary class="rh"><b>${esc(it.s.title||shortName(it.s))}</b><span class="mute">รอบบิล ${thd(it.s.date)} · คนละ ${baht(c.per)} · จ่ายครบ ${done}/${n} · ${ps.length} รายการ</span></summary>${PH}${ps.map(x=>payRow(x.p,x.amt)).join('')}</tbody></table></details>`}
+  const grp=(k,t)=>{const xs=extra.filter(x=>x.k===k&&want.has(x.p.id));if(xs.length)h+=`<details class="round" open><summary class="rh"><b>${t}</b><span class="mute">${xs.length} รายการ</span></summary>${PH}${xs.map(x=>payRow(x.p,k==='none'?null:x.amt)).join('')}</tbody></table></details>`};
+  grp('sur','โอนเกิน เข้ากองกลาง (เติม ADV ก่อน แล้วเข้ายอดเกินสะสม)');grp('cr','เครดิตคงเหลือ (ยังไม่มีบิลให้หัก)');grp('none','ยังไม่ระบุบิล / รอตรวจ');
+  return h||'<p class="empty">ไม่มีรายการ</p>'}
 function payTable(list){
   return`<table class="stack"><thead><tr><th>วันที่</th><th>ชื่อ</th><th class="n">จำนวน</th><th>สลิป</th><th>สถานะ</th><th></th></tr></thead><tbody>${list.map(p=>`<tr><td>${thd(p.date)}</td><td>${esc(mName(p.memberId))}<div class="mute">${p.method==='cash'?'เงินสด':'โอน'} ${esc(p.note||'')}</div></td><td class="n">${baht(num(p.amount))}</td><td>${slipHtml(p.slipId)}</td><td>${statPill(p.status)}</td><td class="n adm">${p.slipId?'':`<button class="sm" data-act="late" data-col="payments" data-id="${esc(p.id)}">แนบสลิป</button> `}${p.status!=='verified'?`<button class="sm" data-act="stat" data-v="verified" data-id="${esc(p.id)}">ยืนยัน</button> `:''}${p.status==='pending'?`<button class="sm" data-act="stat" data-v="rejected" data-id="${esc(p.id)}">ไม่ผ่าน</button> `:''}${p.status==='verified'?`<button class="sm" data-act="stat" data-v="pending" data-id="${esc(p.id)}">กลับเป็นรอตรวจ</button> `:''}<button class="sm danger" data-act="del" data-col="payments" data-id="${esc(p.id)}">ลบ</button></td></tr>`).join('')}</tbody></table>`;
 }

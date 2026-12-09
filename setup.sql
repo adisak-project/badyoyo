@@ -1,0 +1,104 @@
+-- ก๊วนตีแบดโยโย : วางทั้งไฟล์ใน Supabase > SQL Editor แล้วกด Run (รันซ้ำได้ ไม่ทำข้อมูลหาย)
+-- แอดมิน = อีเมลของเต๋า (เพิ่มแอดมินคนอื่นได้ที่บรรทัด insert into public.admins)
+
+create table if not exists public.docs(
+  col text not null,
+  id text not null,
+  data jsonb not null default '{}'::jsonb,
+  updated_at timestamptz not null default now(),
+  primary key(col,id)
+);
+create table if not exists public.admins(email text primary key);
+
+insert into public.admins(email) values ('adisak02540@gmail.com') on conflict do nothing;
+
+create or replace function public.is_admin() returns boolean
+language sql stable security definer set search_path=public as $$
+  select exists(select 1 from public.admins where lower(email)=lower(coalesce(auth.jwt()->>'email','')));
+$$;
+
+-- member id of the signed-in person (matched by email saved on the member)
+create or replace function public.my_member_id() returns text
+language sql stable security definer set search_path=public as $$
+  select id from public.docs where col='members' and lower(data->>'email')=lower(coalesce(auth.jwt()->>'email','')) limit 1;
+$$;
+
+-- non-admin payments: slip attached and not seen before => verified, else pending
+create or replace function public.guard_payment() returns trigger
+language plpgsql security definer set search_path=public as $$
+declare h text;
+begin
+  new.updated_at := now();
+  if new.col <> 'payments' or public.is_admin() then return new; end if;
+  h := coalesce(new.data->>'slipHash','');
+  if coalesce(new.data->>'slipId','') <> '' and h <> ''
+     and not exists(select 1 from public.docs where col='payments' and data->>'slipHash'=h and id<>new.id) then
+    new.data := new.data || jsonb_build_object('status','verified');
+  else
+    new.data := new.data || jsonb_build_object('status','pending');
+  end if;
+  new.data := new.data || jsonb_build_object('byMember',true);
+  return new;
+end $$;
+drop trigger if exists guard_payment on public.docs;
+create trigger guard_payment before insert or update on public.docs for each row execute function public.guard_payment();
+
+alter table public.docs enable row level security;
+alter table public.admins enable row level security;
+drop policy if exists docs_read on public.docs;
+drop policy if exists docs_admin on public.docs;
+drop policy if exists docs_member_pay on public.docs;
+create policy docs_read on public.docs for select to authenticated using (true);
+create policy docs_admin on public.docs for all to authenticated using (public.is_admin()) with check (public.is_admin());
+create policy docs_member_pay on public.docs for insert to authenticated
+  with check (col='payments' and data->>'memberId' = public.my_member_id());
+drop policy if exists admins_read on public.admins;
+create policy admins_read on public.admins for select to authenticated using (true);
+
+-- live updates
+do $$ begin
+  alter publication supabase_realtime add table public.docs;
+exception when others then null; end $$;
+
+-- slips storage (private, signed-in people only)
+insert into storage.buckets(id,name,public) values ('slips','slips',false) on conflict (id) do nothing;
+drop policy if exists slips_read on storage.objects;
+drop policy if exists slips_write on storage.objects;
+drop policy if exists slips_admin_delete on storage.objects;
+create policy slips_read on storage.objects for select to authenticated using (bucket_id='slips');
+create policy slips_write on storage.objects for insert to authenticated with check (bucket_id='slips');
+create policy slips_admin_delete on storage.objects for delete to authenticated using (bucket_id='slips' and public.is_admin());
+
+-- ข้อมูลเดิมจากเว็บใน Claude
+insert into public.docs(col,id,data) values
+('members','m-feem','{"name": "ฟีม", "type": "regular", "active": true, "createdAt": 1796798400001}'::jsonb),
+('members','m-paaor','{"name": "ป้าอ้อ", "type": "regular", "active": true, "createdAt": 1796798400002}'::jsonb),
+('members','m-tao','{"name": "เต๋า", "type": "regular", "active": true, "createdAt": 1796798400003}'::jsonb),
+('members','m-naanong','{"name": "น้าหน่อง", "type": "regular", "active": true, "createdAt": 1796798400004}'::jsonb),
+('members','m-pla','{"name": "ปลา", "type": "regular", "active": true, "createdAt": 1796798400005}'::jsonb),
+('members','m-guide','{"name": "ไกด์", "type": "regular", "active": true, "createdAt": 1796798400006}'::jsonb),
+('members','m-pisom','{"name": "พี่ส้ม", "type": "regular", "active": true, "createdAt": 1796798400007}'::jsonb),
+('members','m-pimeaw','{"name": "พี่เหมียว", "type": "regular", "active": true, "createdAt": 1796798400008}'::jsonb),
+('members','m-naaws','{"name": "น้าเอวเส", "type": "dropin", "active": true, "createdAt": 1796798400009}'::jsonb),
+('members','m-chat','{"name": "ชัต", "type": "dropin", "active": true, "createdAt": 1796798400010}'::jsonb),
+('sessions','s-adv250','{"kind": "fixed", "date": "2026-12-09", "title": "เงิน ADV คนละ 250 (เงินสำรองก๊วน)", "fixedAmount": 250, "paidBy": "pool", "attendees": ["m-feem", "m-paaor", "m-tao", "m-naanong", "m-pla", "m-guide", "m-pisom", "m-pimeaw"], "charges": {"m-feem": 250, "m-paaor": 250, "m-tao": 250, "m-naanong": 250, "m-pla": 250, "m-guide": 250, "m-pisom": 250, "m-pimeaw": 250}, "createdAt": 1796798400100}'::jsonb),
+('sessions','s-tube1','{"kind": "split", "date": "2026-12-09", "title": "ซื้อลูกแบด 1 หลอด", "shuttleCount": 1, "shuttlePrice": 930, "shipping": 70, "discount": 50, "courtFee": 0, "dropinExtra": 0, "roundUp": true, "paidBy": "pool", "attendees": ["m-feem", "m-paaor", "m-tao", "m-naanong", "m-pla", "m-guide", "m-pisom", "m-pimeaw"], "charges": {"m-feem": 119, "m-paaor": 119, "m-tao": 119, "m-naanong": 119, "m-pla": 119, "m-guide": 119, "m-pisom": 119, "m-pimeaw": 119}, "createdAt": 1796798400200}'::jsonb),
+('sessions','s-drop1','{"kind": "surplus", "date": "2026-12-09", "title": "ค่าลูกขาจร", "fixedAmount": 50, "paidBy": "pool", "attendees": ["m-naaws", "m-chat"], "charges": {"m-naaws": 50, "m-chat": 50}, "createdAt": 1796798400050}'::jsonb),
+('payments','p-adv-m-paaor','{"memberId": "m-paaor", "amount": 250, "date": "2026-12-09", "status": "verified"}'::jsonb),
+('payments','p-adv-m-tao','{"memberId": "m-tao", "amount": 250, "date": "2026-12-09", "status": "verified"}'::jsonb),
+('payments','p-adv-m-pla','{"memberId": "m-pla", "amount": 250, "date": "2026-12-09", "status": "verified"}'::jsonb),
+('payments','p-adv-m-pisom','{"memberId": "m-pisom", "amount": 250, "date": "2026-12-09", "status": "verified"}'::jsonb),
+('payments','p-adv-m-pimeaw','{"memberId": "m-pimeaw", "amount": 250, "date": "2026-12-09", "status": "verified"}'::jsonb),
+('payments','p-adv-m-naanong','{"memberId": "m-naanong", "amount": 250, "date": "2026-12-09", "status": "verified"}'::jsonb),
+('payments','p-adv-m-guide','{"memberId": "m-guide", "amount": 250, "date": "2026-12-09", "status": "verified"}'::jsonb),
+('payments','p-tube1-m-paaor','{"memberId": "m-paaor", "amount": 119, "date": "2026-12-09", "status": "verified"}'::jsonb),
+('payments','p-tube1-m-tao','{"memberId": "m-tao", "amount": 119, "date": "2026-12-09", "status": "verified"}'::jsonb),
+('payments','p-tube1-m-naanong','{"memberId": "m-naanong", "amount": 119, "date": "2026-12-09", "status": "verified"}'::jsonb),
+('payments','p-tube1-m-guide','{"memberId": "m-guide", "amount": 119, "date": "2026-12-09", "status": "verified"}'::jsonb),
+('payments','p-tube1-m-pisom','{"memberId": "m-pisom", "amount": 119, "date": "2026-12-09", "status": "verified"}'::jsonb),
+('payments','p-tube1-m-pimeaw','{"memberId": "m-pimeaw", "amount": 119, "date": "2026-12-09", "status": "verified"}'::jsonb),
+('payments','p-drop1-m-naaws','{"memberId": "m-naaws", "amount": 50, "date": "2026-12-09", "status": "verified"}'::jsonb),
+('payments','p-drop1-m-chat','{"memberId": "m-chat", "amount": 50, "date": "2026-12-09", "status": "verified"}'::jsonb),
+('settings','main','{"groupName": "ก๊วนตีแบดโยโย", "adminName": "เต๋า", "payInfo": "พร้อมเพย์ ttb ชื่อบัญชี นาย อดิศักดิ์ จันทร์ดี (สแกน QR ในเว็บก๊วน)", "openingPool": 0, "openingSurplus": 50}'::jsonb)
+on conflict (col,id) do nothing;
+

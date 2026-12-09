@@ -21,12 +21,20 @@ b.m{background:light-dark(#e6f2e9,#1d3a27);padding:0 6px;border-radius:6px;white
 pre{white-space:pre-wrap;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;font:15px/1.6 Sarabun,sans-serif}
 button{font:600 15px Kanit,sans-serif;background:#1d6b3b;color:#fff;border:0;border-radius:10px;padding:10px 16px;min-height:44px;cursor:pointer}
 a{color:light-dark(#1d6b3b,#86efac)}
+figure.shot{margin:14px 0 18px;text-align:center}figure.shot img{width:100%;max-width:340px;border-radius:14px;border:1px solid var(--line);box-shadow:0 6px 20px rgba(0,0,0,.08);background:#fff}
+figcaption{font-size:14px;color:var(--mute);margin-top:6px}
+.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;align-items:start}.pair figure.shot{margin:0}
+.ph{max-width:300px;margin:12px auto;border:8px solid #222;border-radius:26px;background:#fff;color:#111;font:15px/1.5 Sarabun,sans-serif;overflow:hidden;text-align:left}
+.ph .bar{background:#eee;padding:8px 12px;font-size:13px;color:#555;display:flex;justify-content:space-between}
+.ph ul{list-style:none;margin:0;padding:6px 0}.ph li{padding:9px 16px;margin:0;border-bottom:1px solid #f0f0f0}.ph li.hl{background:#fff3b0;font-weight:600;outline:2px solid #f59e0b;outline-offset:-2px}
+.ph .sheet{background:#f2f2f7;padding:10px}.ph .sheet li{background:#fff;border-radius:0}.ph .sheet ul{border-radius:12px;overflow:hidden;padding:0}
+.ph .ttl{padding:10px 16px 0;font-weight:600}
 </style>
 </head>
 <body>
 <header>
 <h1>คู่มือ ก๊วนตีแบดโยโย</h1>
-<p>เว็บจัดการค่าลูกแบด เงิน ADV และสลิปโอน · <a href="./" style="color:#facc15">กลับไปที่เว็บ</a></p>
+<p>เว็บจัดการค่าลูกแบด เงิน ADV และสลิปโอน (ภาพในคู่มือเป็นข้อมูลตัวอย่าง) · <a href="./" style="color:#facc15">กลับไปที่เว็บ</a></p>
 <nav><a href="#member">สำหรับสมาชิก</a><a href="#admin">สำหรับแอดมิน</a><a href="#rules">กติกาเงิน</a><a href="#line">ข้อความส่งไลน์</a></nav>
 </header>
 <main>
@@ -39,13 +47,17 @@ a{color:light-dark(#1d6b3b,#86efac)}
 <li>ใส่อีเมล ตั้งรหัสผ่าน (อย่างน้อย 6 ตัว) แล้วกด <b class="m">สมัครใช้งาน</b></li>
 <li>ครั้งต่อไปใส่อีเมล + รหัสผ่าน แล้วกด <b class="m">เข้าสู่ระบบ</b></li>
 </ol>
+<figure class="shot"><img src="img/login.jpg" alt="หน้าเข้าสู่ระบบ" loading="lazy"><figcaption>หน้าเข้าสู่ระบบ</figcaption></figure>
 <div class="box tip">ลืมรหัสผ่าน แจ้งแอดมินในไลน์กลุ่ม</div>
 
-<h3>2. จ่ายบิล</h3>
+<h3>2. หน้าแรกและเมนู</h3>
+<p>ด้านบนเป็นยอดรวมของก๊วน เมนูอยู่<b>แถบล่างของจอ</b> สมาชิกจะเห็น 2 เมนูคือ <b class="m">จ่ายบิล</b> และ <b class="m">สรุปยอด</b> ปุ่มวงกลมมุมขวาบนคือบัญชีของคุณ (มีลิงก์คู่มือและปุ่มออกจากระบบ)</p>
+<div class="pair"><figure class="shot"><img src="img/m-home.jpg" alt="หน้าแรก เมนูอยู่แถบล่าง" loading="lazy"><figcaption>หน้าแรก เมนูอยู่แถบล่าง</figcaption></figure><figure class="shot"><img src="img/m-menu.jpg" alt="กดวงกลมมุมขวาบน" loading="lazy"><figcaption>กดวงกลมมุมขวาบน</figcaption></figure></div>
+<h3>3. จ่ายบิล</h3>
 <ol>
 <li>เข้าเมนู <b class="m">จ่ายบิล</b> ระบบจะเลือกชื่อคุณไว้ให้ และขึ้นรายการบิลที่ยังค้าง</li>
-<li>ติ๊กบิลที่จะจ่าย ระบบรวมยอดให้เอง</li>
-<li>สแกน QR พร้อมเพย์ในหน้านั้นเพื่อโอน</li>
+<li>ติ๊กบิลที่จะจ่าย ระบบรวมยอดให้เอง ไม่ต้องพิมพ์จำนวนเงิน (แก้เฉพาะตอนโอนไม่ตรงกับบิล)</li>
+<li>สแกน QR พร้อมเพย์ในหน้านั้นเพื่อโอน ถ้าใช้มือถือเครื่องเดียว กด <b class="m">⬇ บันทึก QR ลงเครื่อง</b> แล้วเปิดแอปธนาคาร เลือกสแกนจากรูปในเครื่อง</li>
 <li>แนบสลิป แล้วกด <b class="m">ส่งสลิปและหักยอด</b></li>
 </ol>
 <ul>
@@ -53,19 +65,27 @@ a{color:light-dark(#1d6b3b,#86efac)}
 <li>ไม่มีสลิป หรือใช้สลิปเดิมซ้ำ จะขึ้น "รอตรวจ" จนกว่าแอดมินจะอนุมัติ</li>
 <li>โอนเกิน ส่วนที่เกินเก็บเป็นเครดิต หักบิลถัดไปให้อัตโนมัติ</li>
 </ul>
+<figure class="shot"><img src="img/qrbtn.jpg" alt="ปุ่มบันทึก QR อยู่ใต้รูป QR" loading="lazy"><figcaption>ปุ่มบันทึก QR อยู่ใต้รูป QR</figcaption></figure><figure class="shot"><img src="img/m-bills.jpg" alt="ติ๊กบิล แนบสลิป แล้วกดส่ง" loading="lazy"><figcaption>ติ๊กบิล แนบสลิป แล้วกดส่ง</figcaption></figure>
 
-<h3>3. ดูยอด</h3>
+<h3>4. ดูยอด</h3>
 <p>เมนู <b class="m">สรุปยอด</b> บอกว่าใครค้างค่าอะไร และรายชื่อแต่ละบิลมี ✅ หน้าคนที่จ่ายแล้ว</p>
+<figure class="shot"><img src="img/m-owe.jpg" alt="หน้าสรุปยอด" loading="lazy"><figcaption>หน้าสรุปยอด</figcaption></figure>
 
-<h3>4. เพิ่มไอคอนบนมือถือ</h3>
-<ul>
-<li><b>Android:</b> เปิดเว็บใน Chrome → ⋮ → <b class="m">เพิ่มลงในหน้าจอหลัก</b></li>
-<li><b>iPhone:</b> เปิดเว็บใน Safari → ปุ่มแชร์ → <b class="m">เพิ่มไปยังหน้าจอโฮม</b></li>
-<li>ถ้าเปิดจากไลน์ ให้กด ⋮ แล้วเลือก "เปิดในเบราว์เซอร์" ก่อน</li>
-</ul>
+<h3>5. เพิ่มไอคอนบนมือถือ</h3>
+<p>ถ้าเปิดจากไลน์ ให้กด ⋮ แล้วเลือก "เปิดในเบราว์เซอร์" ก่อน</p>
+<div class="pair">
+<div><b>Android (Chrome)</b>
+<div class="ph"><div class="bar"><span>adisak-project.github.io</span><span>⋮ ←กด</span></div><ul><li>แท็บใหม่</li><li>ประวัติ</li><li>บุ๊กมาร์ก</li><li>แชร์…</li><li class="hl">📲 เพิ่มลงในหน้าจอหลัก</li><li>เดสก์ท็อปไซต์</li></ul></div>
+<p>กด ⋮ มุมขวาบน → <b class="m">เพิ่มลงในหน้าจอหลัก</b> → <b class="m">ติดตั้ง</b> หรือ <b class="m">เพิ่ม</b></p></div>
+<div><b>iPhone (Safari)</b>
+<div class="ph"><div class="sheet"><div class="ttl">ก๊วนตีแบดโยโย</div><ul><li>คัดลอก</li><li>เพิ่มบุ๊กมาร์ก</li><li class="hl">➕ เพิ่มไปยังหน้าจอโฮม</li><li>ค้นหาบนหน้า</li></ul></div><div class="bar" style="justify-content:center">ปุ่มแชร์ ⬆ อยู่แถบล่าง</div></div>
+<p>กดปุ่มแชร์ ⬆ → เลื่อนลง → <b class="m">เพิ่มไปยังหน้าจอโฮม</b> → <b class="m">เพิ่ม</b></p></div>
+</div>
+<p>จะได้ไอคอนลูกแบดสีเขียวชื่อ "แบดโยโย" บนหน้าจอ <img src="icon-192.png" alt="" width="40" height="40" style="vertical-align:middle;border-radius:10px"></p>
 
 <h2 id="admin">สำหรับแอดมิน</h2>
-<p>แอดมินเห็นเมนูครบ: จ่ายบิล · สรุปยอด · รอบตี / เรียกเก็บ · การจ่ายเงิน · เบิก ADV · สมาชิก · ตัดยอด</p>
+<p>แอดมินเห็นเมนูครบ: จ่ายบิล · สรุปยอด · รอบตี / เรียกเก็บ · การจ่ายเงิน · เบิก ADV · สมาชิก · ตัดยอด บนมือถือ 4 เมนูแรกอยู่แถบล่าง ส่วน เบิก ADV · สมาชิก · ตัดยอด อยู่ในปุ่ม <b class="m">••• เพิ่มเติม</b></p>
+<figure class="shot"><img src="img/a-more.jpg" alt="แถบเมนูล่างของแอดมิน กด "เพิ่มเติม" เพื่อดูเมนูที่เหลือ" loading="lazy"><figcaption>แถบเมนูล่างของแอดมิน กด "เพิ่มเติม" เพื่อดูเมนูที่เหลือ</figcaption></figure>
 
 <h3>เพิ่มสมาชิก และให้เพื่อนล็อกอินได้</h3>
 <ol>
@@ -74,6 +94,7 @@ a{color:light-dark(#1d6b3b,#86efac)}
 <li>ถ้าเพื่อนสมัครด้วยอีเมลอื่น ดูที่กล่อง <b class="m">บัญชีที่สมัครเข้าระบบ</b> ท้ายหน้าสมาชิก แล้วเลือกชื่อ กด <b class="m">ผูก</b></li>
 <li>คนที่เลิกมา ให้แก้แล้วเอาติ๊ก "ยังมาตีอยู่" ออก (อย่าลบ ประวัติจะหาย)</li>
 </ol>
+<div class="pair"><figure class="shot"><img src="img/a-members.jpg" alt="ฟอร์มเพิ่มสมาชิก" loading="lazy"><figcaption>ฟอร์มเพิ่มสมาชิก</figcaption></figure><figure class="shot"><img src="img/a-users.jpg" alt="บัญชีที่สมัครเข้าระบบ และปุ่มผูก" loading="lazy"><figcaption>บัญชีที่สมัครเข้าระบบ และปุ่มผูก</figcaption></figure></div>
 
 <h3>สร้างบิลแต่ละรอบ</h3>
 <ol>
@@ -88,18 +109,22 @@ a{color:light-dark(#1d6b3b,#86efac)}
 <li>ช่อง "ใครจ่ายไปก่อน": เลือก <b>ใช้เงิน ADV</b> หรือชื่อคนที่ออกเงินไปก่อน (ระบบจะขึ้นยอดที่ก๊วนต้องโอนคืน)</li>
 <li>ติ๊กคนที่ต้องจ่าย (ปุ่ม "เลือกขาประจำทั้งหมด") → บันทึก</li>
 </ol>
+<figure class="shot"><img src="img/a-sessions.jpg" alt="ฟอร์มสร้างบิล ระบบคำนวณยอดต่อคนให้ด้านล่าง" loading="lazy"><figcaption>ฟอร์มสร้างบิล ระบบคำนวณยอดต่อคนให้ด้านล่าง</figcaption></figure>
 
 <h3>บันทึกเงินที่เพื่อนส่งสลิปมาในไลน์</h3>
 <ul>
 <li>เมนู <b class="m">จ่ายบิล</b> → เลือกชื่อ → ติ๊กบิล → แนบสลิป → ส่ง</li>
 <li>หรือเมนู <b class="m">การจ่ายเงิน</b> ถ้าต้องการใส่วันที่ ช่องทาง (เงินสด) หรือหมายเหตุเอง</li>
 </ul>
+<figure class="shot"><img src="img/a-payments.jpg" alt="เมนูการจ่ายเงิน" loading="lazy"><figcaption>เมนูการจ่ายเงิน</figcaption></figure>
 
 <h3>อนุมัติรายการรอตรวจ</h3>
 <p>เมนู <b class="m">สรุปยอด</b> → กล่อง <b>รายการรอตรวจ</b> เช็กยอดเงินเข้าบัญชี แล้วกด <b class="m">ยืนยัน</b> หรือ <b class="m">ไม่ผ่าน</b> ถ้าได้สลิปตามมาทีหลัง กด <b class="m">แนบสลิป</b></p>
+<figure class="shot"><img src="img/a-pending.jpg" alt="รายการรอตรวจ" loading="lazy"><figcaption>รายการรอตรวจ</figcaption></figure>
 
 <h3>รับเงินขาจร</h3>
 <p>เมนู <b class="m">จ่ายบิล</b> → กล่อง <b>รับเงินขาจร</b> พิมพ์ชื่อ (คนใหม่ระบบเพิ่มให้) ใส่จำนวนเงิน → บันทึก เงินเข้ายอดเกิน ไม่เข้า ADV</p>
+<figure class="shot"><img src="img/a-drop.jpg" alt="กล่องรับเงินขาจร ในเมนูจ่ายบิล" loading="lazy"><figcaption>กล่องรับเงินขาจร ในเมนูจ่ายบิล</figcaption></figure>
 
 <h3>เบิกเงิน ADV</h3>
 <p>เมนู <b class="m">เบิก ADV</b> → ใส่จำนวน วันที่ เบิกไปทำอะไร ใครรับเงิน แนบใบเสร็จ</p>
@@ -107,18 +132,22 @@ a{color:light-dark(#1d6b3b,#86efac)}
 <li>ติ๊ก <b>หารคืนจากสมาชิกประจำ</b>: ระบบออกบิลให้ทุกคนจ่ายคืน ADV ให้ครบ</li>
 <li>ไม่ติ๊ก: ADV ลดลงเฉยๆ</li>
 </ul>
+<figure class="shot"><img src="img/a-adv.jpg" alt="ฟอร์มเบิก ADV" loading="lazy"><figcaption>ฟอร์มเบิก ADV</figcaption></figure>
 
 <h3>เครดิตและยอดเกิน</h3>
 <p>คนที่โอนเกินจะมีเครดิต (หน้าสรุปยอด) หักบิลถัดไปให้เอง ถ้าจะย้ายเครดิตไปเป็นยอดเกินของก๊วน กด <b class="m">ย้ายเข้ายอดเกิน</b></p>
 
 <h3>ข้อความทวงเงิน</h3>
 <p>เมนู <b class="m">สรุปยอด</b> → กด <b class="m">คัดลอกข้อความ</b> แล้ววางในไลน์กลุ่ม จะเป็นรายชื่อ 1–8 มี ✅ เหมือนที่ใช้อยู่</p>
+<figure class="shot"><img src="img/a-remind.jpg" alt="ข้อความทวงเงิน กดคัดลอกแล้ววางในไลน์" loading="lazy"><figcaption>ข้อความทวงเงิน กดคัดลอกแล้ววางในไลน์</figcaption></figure>
 
 <h3>ตัดยอด (ปิดงวด)</h3>
 <p>เมนู <b class="m">ตัดยอด</b> → เลือกวันที่ → บันทึก ระบบเก็บยอดค้างของทุกคน ณ วันนั้นเป็นหลักฐาน ยอดค้างยกไปงวดหน้า ควรอนุมัติรายการรอตรวจก่อนตัดยอด</p>
+<figure class="shot"><img src="img/a-cutoff.jpg" alt="เมนูตัดยอด" loading="lazy"><figcaption>เมนูตัดยอด</figcaption></figure>
 
 <h3>ตั้งค่าก๊วน</h3>
 <p>เมนู <b class="m">สรุปยอด</b> → ตั้งค่าก๊วน: ชื่อก๊วน ช่องทางโอน (ขึ้นในข้อความทวง) และยอดเกินยกมา</p>
+<figure class="shot"><img src="img/a-settings.jpg" alt="ตั้งค่าก๊วน" loading="lazy"><figcaption>ตั้งค่าก๊วน</figcaption></figure>
 
 <h3>ดูแลระบบ (นานๆ ครั้ง)</h3>
 <ul>

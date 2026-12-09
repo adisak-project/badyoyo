@@ -3,6 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#14532d">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="แบดโยโย">
 <title>ก๊วนตีแบดโยโย</title>
 <meta name="description" content="เว็บแอปจัดการค่าลูกแบดของก๊วนแบดมินตัน บันทึกสมาชิกประจำและขาจร หารค่าลูกและค่าคอร์ทต่อรอบ บันทึกการจ่ายพร้อมแนบสลิป ตรวจสอบสลิป ตัดยอด และติดตามเงินสำรองจ่ายที่ต้องโอนคืน หน้าตาเป็นสนามสีเขียวเข้มพร้อมเส้นคอร์ทสีขาวและสีเหลืองลูกขนไก่">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -590,6 +596,7 @@ async function start(session){
   sb.channel('docs').on('postgres_changes',{event:'*',schema:'public',table:'docs'},reload).subscribe();
   setInterval(loadAll,60000);
 }
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 (async()=>{
   const cfg=window.APP_CONFIG||{};
   if(!window.supabase||!cfg.url||cfg.url.includes('YOUR')){$('gsub').textContent='ยังไม่ได้ตั้งค่าการเชื่อมต่อฐานข้อมูล (config.js)';return}

@@ -68,7 +68,7 @@ td.n,th.n{text-align:end;white-space:nowrap}
 body.viewer nav{display:none}.tile.zero{display:none}body.viewer .top{padding-bottom:6px}body.viewer #s-overview .grid2{grid-template-columns:minmax(0,1fr)}
 @media(max-width:600px){.top{padding-top:16px}.top h1{font-size:26px}.top .sub{font-size:14px;margin-bottom:12px}.board{gap:6px}.tile{padding:8px 10px}.tile b{font-size:20px}.tile span{font-size:12px;line-height:1.3;display:block}.card{padding:12px}.item ol{columns:1}main{padding-top:12px}}
 #s-overview.on{display:flex;flex-direction:column;gap:20px}#s-overview>*{margin:0!important}#s-overview>.grid2{order:1}#fDrop{order:2}#s-overview>.paybox{order:3}
-.top .in{position:relative}.acct{position:absolute;top:0;right:0;z-index:5;font-size:14px}.acct summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);border-radius:99px;padding:4px 12px 4px 4px;min-height:36px}.acct summary::-webkit-details-marker{display:none}.acct .av{width:28px;height:28px;border-radius:50%;background:var(--yel);color:#14532d;display:grid;place-items:center;font-weight:700}.acct .menu{position:absolute;right:0;top:calc(100% + 6px);background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:12px;min-width:220px;box-shadow:0 8px 24px rgba(0,0,0,.2)}.acct .menu p{margin:0 0 8px;overflow-wrap:anywhere}.top h1{padding-right:120px}@media(max-width:600px){.acct .nm{display:none}.acct summary{padding:4px}.top h1{padding-right:44px}}
+.top .in{position:relative}body.out .board,body.out nav,body.out .acct{display:none}body.out .top{padding-bottom:56px;text-align:center}body.out .top h1{padding:0}body.out .top .sub{margin-bottom:0}.login{max-width:400px;margin:-40px auto 24px;padding:24px;position:relative;box-shadow:0 10px 30px rgba(0,0,0,.12)}.login h2{font-size:22px}.full{width:100%;margin-top:16px;min-height:48px;font-size:16px}.alt{text-align:center;margin:14px 0 4px}.link{border:0;background:none;color:var(--court2);text-decoration:underline;padding:0 4px;min-height:auto;font:inherit;font-weight:600}.small{font-size:13px;text-align:center;margin:0}.acct{position:absolute;top:0;right:0;z-index:5;font-size:14px}.acct summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);border-radius:99px;padding:4px 12px 4px 4px;min-height:36px}.acct summary::-webkit-details-marker{display:none}.acct .av{width:28px;height:28px;border-radius:50%;background:var(--yel);color:#14532d;display:grid;place-items:center;font-weight:700}.acct .menu{position:absolute;right:0;top:calc(100% + 6px);background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:12px;min-width:220px;box-shadow:0 8px 24px rgba(0,0,0,.2)}.acct .menu p{margin:0 0 8px;overflow-wrap:anywhere}.top h1{padding-right:120px}@media(max-width:600px){.acct .nm{display:none}.acct summary{padding:4px}.top h1{padding-right:44px}}
 @media(max-width:600px){.top svg.lines{display:none}.row{grid-template-columns:minmax(0,1fr)}nav{flex-wrap:wrap;gap:6px;padding-bottom:10px;overflow:visible}nav a{padding:6px 12px;border-radius:99px;background:rgba(255,255,255,.12);font-size:14px}nav a.on{background:#fff;color:#14532d}.card h2{font-size:18px}.tile b{font-size:22px}}
 .thumb{width:44px;height:44px;object-fit:cover;border-radius:6px;border:1px solid var(--line);cursor:pointer;background:var(--bg)}
 .note{border-left:4px solid var(--yel);background:var(--card);padding:10px 14px;border-radius:8px;margin:0 0 16px;font-size:15px}
@@ -87,7 +87,7 @@ textarea.out{min-height:180px;font-size:14px}
 <script>window.APP_CONFIG={url:"https://mtteelrwglugtvblsbkx.supabase.co",anonKey:"sb_publishable_on_3Ej5lXUcaQmWdbVhCMQ_s6uKgxiF"};</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.110.1/dist/umd/supabase.js"></script>
 </head>
-<body>
+<body class="out">
 <header class="top">
 <svg class="lines" viewBox="0 0 1340 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g fill="none" stroke="#fff" stroke-width="4"><rect x="40" y="20" width="1260" height="560"/><rect x="40" y="60" width="1260" height="480"/><line x1="670" y1="0" x2="670" y2="600"/><line x1="470" y1="20" x2="470" y2="580"/><line x1="870" y1="20" x2="870" y2="580"/><line x1="40" y1="300" x2="470" y2="300"/><line x1="870" y1="300" x2="1300" y2="300"/><line x1="120" y1="20" x2="120" y2="580"/><line x1="1220" y1="20" x2="1220" y2="580"/></g></svg>
 <div class="in">
@@ -111,12 +111,14 @@ textarea.out{min-height:180px;font-size:14px}
 </div>
 </header>
 
-<div id="login" class="card" hidden style="max-width:440px;margin:24px auto">
+<div id="login" class="card login" hidden>
 <h2>เข้าสู่ระบบ</h2>
-<p class="mute">ใช้อีเมลที่แจ้งแอดมินไว้ ครั้งแรกกด "สมัครใช้งาน" แล้วตั้งรหัสผ่านเอง ครั้งต่อไปกด "เข้าสู่ระบบ"</p>
+<p class="mute">ใช้อีเมลที่แจ้งแอดมินไว้</p>
 <form id="fLogin"><label for="lEmail">อีเมล</label><input id="lEmail" type="email" required autocomplete="email">
 <label for="lPass">รหัสผ่าน (อย่างน้อย 6 ตัว)</label><input id="lPass" type="password" required minlength="6" autocomplete="current-password">
-<div class="btns"><button class="pri" id="lBtn" value="in">เข้าสู่ระบบ</button><button id="lUp" value="up">สมัครใช้งาน</button></div></form>
+<button class="pri full" id="lBtn" value="in">เข้าสู่ระบบ</button>
+<p class="alt">ยังไม่มีบัญชี? <button class="link" id="lUp" value="up">สมัครใช้งาน</button></p>
+<p class="mute small">ลืมรหัสผ่าน แจ้งแอดมินในไลน์กลุ่ม</p></form>
 <p class="mute" id="lMsg"></p>
 </div>
 <main>
@@ -360,13 +362,13 @@ function render(){
   const totOwe=Object.values(B).reduce((a,v)=>a+Math.max(0,v.owe),0);
   const pend=S.payments.filter(p=>p.status==='pending');
   const advTot=Object.values(A).reduce((a,v)=>a+Math.max(0,v),0);
-  $('gname').textContent=S.settings.groupName||'ก๊วนแบด';
+  $('gname').textContent=S.settings.groupName||'ก๊วนตีแบดโยโย';
   $('gsub').textContent=`แอดมิน: ${S.settings.adminName||'เต๋า'} · สมาชิก ${S.members.filter(m=>m.active!==false&&m.type!=='dropin').length} คน${S.members.some(m=>m.type==='dropin')?` · ขาจร ${S.members.filter(m=>m.type==='dropin').length}`:''} · เรียกเก็บ ${S.sessions.filter(s=>s.kind!=='surplus').length} รายการ · ตัดยอดล่าสุด ${S.cutoffs.length?thd(lastCut().date):'ยังไม่เคย'}`;
   $('tOwe').textContent=baht(totOwe);$('tPend').textContent=pend.length?`รอตรวจ ${pend.length} รายการ`:'';const{adv,sur,tgt,cash}=split();$('tSur').textContent=baht(sur);$('tSurSub').textContent=sur>0?'จากขาจร / เศษปัด · ใช้เป็นส่วนลดครั้งหน้า':'จากขาจร / เศษปัด';$('tPool').textContent=baht(adv);{const gap=r2(tgt-adv);$('tPoolFull').textContent=tgt?(gap>0.004?`เป้า ${baht(tgt)} · ขาดอีก ${baht(gap)}`:`เป้า ${baht(tgt)} · ครบแล้ว${gap<-0.004?' (เกิน '+baht(-gap)+')':''}`):(totOwe>0?`ถ้าเก็บครบจะเป็น ${baht(pool()+totOwe)}`:'');}$('tAdv').textContent=baht(advTot);$('tAdv').closest('.tile').classList.toggle('zero',advTot<0.004);
 
   // overview
   const rows=Object.entries(B).filter(([,v])=>Math.abs(v.owe)>0.004||v.pend>0).sort((a,b)=>b[1].owe-a[1].owe);
-  const AL=alloc(),gname=S.settings.groupName||'ก๊วนแบด';
+  const AL=alloc(),gname=S.settings.groupName||'ก๊วนตีแบดโยโย';
   const owers=Object.entries(B).filter(([,v])=>v.owe>0.004).sort((a,b)=>b[1].owe-a[1].owe);
   const why=id=>AL.items.filter(it=>it.rows[id]&&it.rows[id].left>0.004).map(it=>`${it.short} ${baht(it.rows[id].left)}`).join(' + ');
   let html=owers.length?`<table class="stack"><thead><tr><th>ชื่อ</th><th>ค้างค่าอะไร</th><th class="n">รวมค้าง</th></tr></thead><tbody>${owers.map(([id,v])=>`<tr><td>${esc(mName(id))}</td><td>${esc(why(id))}${v.pend?`<div class="mute">รอตรวจ ${baht(v.pend)}</div>`:''}</td><td class="n neg">${baht(v.owe)}</td></tr>`).join('')}</tbody></table>`:'<p class="empty">ไม่มีใครค้าง</p>';
@@ -532,7 +534,7 @@ async function loadAll(){
 let loadT=0;const reload=()=>{clearTimeout(loadT);loadT=setTimeout(loadAll,400)};
 async function start(session){
   me=session?.user||null;
-  if(!me){$('login').hidden=false;document.querySelector('main').hidden=true;$('gsub').textContent='เข้าสู่ระบบด้วยอีเมลเพื่อดูยอด';return}
+  document.body.classList.toggle('out',!me);if(!me){$('login').hidden=false;document.querySelector('main').hidden=true;$('gsub').textContent='ระบบจัดการค่าลูกแบดของก๊วน';return}
   $('login').hidden=true;document.querySelector('main').hidden=false;
   const{data:ad}=await sb.from('admins').select('email');canEdit=(ad||[]).some(a=>a.email.toLowerCase()===me.email.toLowerCase());
   document.body.classList.toggle('viewer',!canEdit);

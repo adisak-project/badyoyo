@@ -285,6 +285,7 @@ textarea.out{min-height:180px;font-size:14px}
 <label for="mType">ประเภท</label><select id="mType"><option value="regular">ขาประจำ</option><option value="dropin">ขาจร (ไม่ประจำ)</option></select>
 <label for="mPhone">เบอร์ / ไลน์</label><input id="mPhone" maxlength="40">
 <label for="mEmail">อีเมลสำหรับเข้าระบบ</label><input id="mEmail" type="email" maxlength="80" placeholder="ใส่เพื่อให้คนนี้ล็อกอินและแนบสลิปเองได้">
+<label for="mBank">ชื่อบัญชีธนาคาร (ตามที่ขึ้นในสลิป)</label><input id="mBank" maxlength="200" placeholder="เช่น อดิศักดิ์ จ. · มีหลายบัญชีคั่นด้วยจุลภาค ,"><small class="mute">ระบบใช้จับว่าสลิปเป็นของใคร ใส่ชื่อจริงกับอักษรแรกของนามสกุลก็พอ</small>
 <label for="mNote">หมายเหตุ</label><input id="mNote" maxlength="100">
 <label class="chip" style="width:max-content;margin-top:12px"><input type="checkbox" id="mActive" checked> ยังมาตีอยู่</label>
 <div class="btns"><button class="pri">บันทึกสมาชิก</button><button type="button" id="mCancel" hidden>ยกเลิกแก้ไข</button></div>
@@ -442,7 +443,7 @@ function render(){
   // members
   const q=$('mSearch').value.trim().toLowerCase(),mf=$('mFilt').value;
   const mem=S.members.filter(m=>(!mf||m.type===mf)&&(!q||m.name.toLowerCase().includes(q))).sort((a,b)=>(a.active===false)-(b.active===false)||a.type.localeCompare(b.type)||a.name.localeCompare(b.name,'th'));
-  $('memList').innerHTML=mem.length?`<table class="stack"><thead><tr><th>ชื่อ</th><th>ประเภท</th><th class="n">มาตี</th><th class="n">คงค้าง</th><th></th></tr></thead><tbody>${mem.map(m=>{const v=B[m.id];const cnt=S.sessions.filter(s=>(s.attendees||[]).includes(m.id)).length;return`<tr><td>${esc(m.name)}${m.active===false?' <span class="mute">(พัก)</span>':''}<div class="mute">${esc(m.phone||'')} ${esc(m.note||'')}</div></td><td>${m.type==='dropin'?'<span class="pill p-drop">ขาจร</span>':'<span class="pill p-reg">ขาประจำ</span>'}</td><td class="n">${cnt} รอบ</td><td class="n ${v&&v.owe>0?'neg':''}">${v?baht(v.owe):'0 ฿'}</td><td class="n adm"><button class="sm" data-act="editMem" data-id="${esc(m.id)}">แก้</button> <button class="sm danger" data-act="del" data-col="members" data-id="${esc(m.id)}">ลบ</button></td></tr>`}).join('')}</tbody></table>`:'<p class="empty">ยังไม่มีสมาชิก</p>';
+  $('memList').innerHTML=mem.length?`<table class="stack"><thead><tr><th>ชื่อ</th><th>ประเภท</th><th class="n">มาตี</th><th class="n">คงค้าง</th><th></th></tr></thead><tbody>${mem.map(m=>{const v=B[m.id];const cnt=S.sessions.filter(s=>(s.attendees||[]).includes(m.id)).length;return`<tr><td>${esc(m.name)}${m.active===false?' <span class="mute">(พัก)</span>':''}<div class="mute">${esc(m.phone||'')} ${esc(m.note||'')}</div>${(m.bankNames||[]).length?`<div class="mute adm">🏦 ${esc(m.bankNames.join(', '))}</div>`:''}</td><td>${m.type==='dropin'?'<span class="pill p-drop">ขาจร</span>':'<span class="pill p-reg">ขาประจำ</span>'}</td><td class="n">${cnt} รอบ</td><td class="n ${v&&v.owe>0?'neg':''}">${v?baht(v.owe):'0 ฿'}</td><td class="n adm"><button class="sm" data-act="editMem" data-id="${esc(m.id)}">แก้</button> <button class="sm danger" data-act="del" data-col="members" data-id="${esc(m.id)}">ลบ</button></td></tr>`}).join('')}</tbody></table>`:'<p class="empty">ยังไม่มีสมาชิก</p>';
 
   // cutoffs
   renderCutPrev();
@@ -505,10 +506,21 @@ function readSlip(file){if(!file||!file.type.startsWith('image/'))return Promise
       const{data}=await(await ocrW).recognize(file);const r=parseSlipText(data.text);out.amount=r.amount;out.toOk=r.toOk;out.sender=r.sender;if(r.date)out.date=r.date}catch(e){console.warn('ocr',e);out.ocrFail=true}
     slipCache.set(file,out);return out})();
   slipCache.set(file,p);return p}
+const TITLE=/^(นาย|นางสาว|นาง|น\.ส\.|ด\.ช\.|ด\.ญ\.|mr\.?|mrs\.?|ms\.?|miss)\s*/i;
+const nrm=x=>(x||'').toLowerCase().replace(/[ัิ-ฺ็-๎\s.,'"`:;|\-_()]/g,'');
+function lev(a,b){const d=Array.from({length:a.length+1},(_,i)=>[i]);for(let j=1;j<=b.length;j++)d[0][j]=j;for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[a.length][b.length]}
+function nameHit(bank,sender){const first=nrm(bank.trim().replace(TITLE,'').split(/\s+/)[0]);const sn=nrm(sender);if(first.length<2||!sn)return false;
+  const tol=first.length>=6?2:first.length>=4?1:0;for(let i=0;i+first.length<=sn.length+1;i++){if(lev(first,sn.substr(i,first.length))<=tol)return true}return false}
+function slipOwners(inf){if(!inf||!inf.sender)return null;return S.members.filter(m=>(m.bankNames||[]).some(b=>nameHit(b,inf.sender)))}
+function ownerProblem(inf,mid){const own=slipOwners(inf);if(!own||!mid)return '';const me2=S.members.find(m=>m.id===mid);if(own.some(m=>m.id===mid))return '';
+  if(own.length)return `ชื่อในสลิป (${inf.sender}) ตรงกับบัญชีของ ${own.map(m=>m.name).join(', ')} ไม่ใช่ ${me2?me2.name:''}`;
+  if(me2&&(me2.bankNames||[]).length)return `ชื่อผู้โอนในสลิป (${inf.sender}) ไม่ตรงกับชื่อบัญชีของ ${me2.name}`;return ''}
 function qSlipCheck(){const box=$('qSlipInfo');const f=$('qSlip').files[0];const inf=f&&slipCache.get(f);if(!f||!inf||inf instanceof Promise){return}
   const sel=[...$('qBills').querySelectorAll('input:checked')].reduce((a,i)=>a+num(i.dataset.a),0);const amt=num($('qAmt').value);const w=[];
   if(inf.amount==null)w.push('อ่านยอดเงินในสลิปไม่ได้ ใส่จำนวนเงินเอง แล้วรอแอดมินตรวจ');
   else{if(Math.abs(amt-inf.amount)>.004)w.push(`จำนวนเงินที่กรอก (${baht(amt)}) ไม่ตรงกับสลิป (${baht(inf.amount)}) จะต้องรอแอดมินตรวจ`);if(sel&&inf.amount<sel-.004)w.push(`ยอดในสลิปน้อยกว่าบิลที่ติ๊ก (${baht(sel)}) ระบบหักบิลเก่าก่อน ส่วนที่ขาดยังค้างอยู่`);else if(sel&&inf.amount>sel+.004)w.push(`โอนเกินบิลที่ติ๊ก ${baht(r2(inf.amount-sel))} ส่วนเกินเก็บเป็นเครดิต`)}
+  {const own=slipOwners(inf);if(canEdit&&(!$('qMem').value||$('qMem').dataset.auto)&&own&&own.length===1&&$('qMem').value!==own[0].id){$('qMem').value=own[0].id;$('qMem').dataset.auto='1';renderQOwe();renderQBills();if(inf.amount!=null)$('qAmt').value=inf.amount}
+   const op=ownerProblem(inf,$('qMem').value);if(op)w.push(op+' จะต้องรอแอดมินตรวจ')}
   if(inf.toOk===false&&inf.amount!=null)w.push('ไม่เห็นชื่อบัญชีก๊วน (จันทร์ดี) ในสลิป จะต้องรอแอดมินตรวจ');
   if(inf.ref&&[...S.payments,...S.advances].some(x=>x.slipRef===inf.ref))w.push('สลิปนี้ (รหัสรายการเดียวกัน) เคยส่งไปแล้ว');
   const bits=[inf.amount!=null?'ยอด <b>'+baht(inf.amount)+'</b>':'',inf.date?'วันที่ '+thd(inf.date):'',inf.sender?'จาก '+esc(inf.sender):'',inf.refShow?'รหัส '+esc(inf.refShow):'']
@@ -526,7 +538,7 @@ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const fail=e=>{if(e&&e.silent)return;console.error(e);toast('บันทึกไม่สำเร็จ: '+((e&&e.message)||'ลองใหม่อีกครั้ง'))};
 
 $('fMem').addEventListener('submit',async e=>{e.preventDefault();const b=e.submitter;busy(b,true);
-  try{const id=editMem?editMem.id:uid();await save('members',id,{name:$('mName').value.trim(),type:$('mType').value,phone:$('mPhone').value.trim(),email:$('mEmail').value.trim().toLowerCase(),note:$('mNote').value.trim(),active:$('mActive').checked,createdAt:editMem?.createdAt||Date.now()});toast('บันทึกสมาชิกแล้ว');resetMem()}catch(x){fail(x)}busy(b,false)});
+  try{const id=editMem?editMem.id:uid();await save('members',id,{name:$('mName').value.trim(),type:$('mType').value,phone:$('mPhone').value.trim(),email:$('mEmail').value.trim().toLowerCase(),bankNames:$('mBank').value.split(/[,，]/).map(x=>x.trim()).filter(Boolean),note:$('mNote').value.trim(),active:$('mActive').checked,createdAt:editMem?.createdAt||Date.now()});toast('บันทึกสมาชิกแล้ว');resetMem()}catch(x){fail(x)}busy(b,false)});
 function resetMem(){editMem=null;$('fMem').reset();$('mActive').checked=true;$('mTitle').textContent='เพิ่มสมาชิก';$('mCancel').hidden=true}
 $('mCancel').onclick=resetMem;
 
@@ -558,13 +570,13 @@ $('qSlip').addEventListener('change',async()=>{const f=$('qSlip').files[0];const
   if(!f.type.startsWith('image/')){box.innerHTML='<div class="slipwarn">⚠️ ไฟล์ PDF อ่านยอดอัตโนมัติไม่ได้ จะต้องรอแอดมินตรวจ</div>';box.hidden=false;return}
   box.innerHTML='<div class="slipok">⏳ กำลังอ่านสลิป… (ครั้งแรกอาจใช้เวลาสักครู่)</div>';box.hidden=false;
   const inf=await readSlip(f);if($('qSlip').files[0]!==f)return;if(inf&&inf.amount!=null)$('qAmt').value=inf.amount;qSlipCheck()});
-$('qAmt').addEventListener('input',qSlipCheck);$('qBills').addEventListener('change',()=>setTimeout(qSlipCheck));
+$('qAmt').addEventListener('input',qSlipCheck);$('qMem').addEventListener('change',e=>{if(e.isTrusted)delete $('qMem').dataset.auto;setTimeout(qSlipCheck)});$('qBills').addEventListener('change',()=>setTimeout(qSlipCheck));
 $('fQuick').addEventListener('submit',async e=>{e.preventDefault();const b=$('qSave');busy(b,true);
   const selSum=[...$('qBills').querySelectorAll('input:checked')].reduce((a,i)=>a+num(i.dataset.a),0);if(!num($('qAmt').value)&&selSum)$('qAmt').value=r2(selSum);const paidAmt=num($('qAmt').value);if(!(paidAmt>0)){busy(b,false);toast('ติ๊กบิลที่จะจ่าย หรือใส่จำนวนเงิน');return}
   try{const f=$('qSlip').files[0];if(f)b.textContent='กำลังอ่านสลิป…';const inf=await readSlip(f);if(f)b.textContent='กำลังบันทึก…';const slipId=await upload(f,true);if(f&&!slipId)throw{silent:1};
-    const why=[];if(!slipId)why.push('ไม่มีสลิป');else{if(lastDup)why.push('สลิปซ้ำกับที่เคยส่ง');if(!inf||inf.amount==null)why.push('อ่านยอดในสลิปไม่ได้');else if(Math.abs(paidAmt-inf.amount)>.004)why.push(`กรอก ${baht(paidAmt)} แต่สลิป ${baht(inf.amount)}`);if(inf&&inf.amount!=null&&inf.toOk===false)why.push('ไม่เห็นชื่อบัญชีก๊วนในสลิป')}const ok=!why.length;const sDate=inf&&inf.date&&inf.date<=today()?inf.date:today();
+    const why=[];if(!slipId)why.push('ไม่มีสลิป');else{if(lastDup)why.push('สลิปซ้ำกับที่เคยส่ง');if(!inf||inf.amount==null)why.push('อ่านยอดในสลิปไม่ได้');else if(Math.abs(paidAmt-inf.amount)>.004)why.push(`กรอก ${baht(paidAmt)} แต่สลิป ${baht(inf.amount)}`);if(inf&&inf.amount!=null&&inf.toOk===false)why.push('ไม่เห็นชื่อบัญชีก๊วนในสลิป');{const op=ownerProblem(inf,$('qMem').value);if(op)why.push(op)}}const ok=!why.length;const sDate=inf&&inf.date&&inf.date<=today()?inf.date:today();
     await save('payments',uid(),{memberId:$('qMem').value,amount:num($('qAmt').value),date:sDate,method:'transfer',billIds:[...$('qBills').querySelectorAll('input:checked')].map(i=>i.value),slipId:slipId||'',slipHash:lastHash,slipRef:lastRef,status:ok?'verified':'pending',note:(ok?'แนบสลิปจากหน้าโอนเงิน':why.join(' · ')+' รอแอดมินตรวจ')+(inf&&inf.sender?' · ผู้โอนในสลิป: '+inf.sender:''),slipAmt:inf&&inf.amount!=null?inf.amount:null,createdAt:Date.now()});
-    {const sel=selSum,ex=r2(paidAmt-sel);toast((ok?'รับสลิปแล้ว หักยอดเรียบร้อย':'บันทึกแล้ว · รอแอดมินอนุมัติ')+(sel&&ex>0.004?` · เกิน ${baht(ex)} เก็บเป็นเครดิต`:''))}$('qSlip').value='';$('qSlipInfo').hidden=true;$('qAmt').value='';$('qMem').value=''}catch(x){if(!x||!x.silent)fail(x)}busy(b,false)});
+    {const sel=selSum,ex=r2(paidAmt-sel);toast((ok?'รับสลิปแล้ว หักยอดเรียบร้อย':'บันทึกแล้ว · รอแอดมินอนุมัติ')+(sel&&ex>0.004?` · เกิน ${baht(ex)} เก็บเป็นเครดิต`:''))}$('qSlip').value='';$('qSlipInfo').hidden=true;delete $('qMem').dataset.auto;$('qAmt').value='';$('qMem').value=''}catch(x){if(!x||!x.silent)fail(x)}busy(b,false)});
 $('fDrop').addEventListener('submit',async e=>{e.preventDefault();const b=$('dSave');busy(b,true);
   try{const name=$('dName').value.trim(),amt=num($('dAmt').value),date=$('dDate').value;if(!name||!amt)throw{silent:1};
     const f=$('dSlip').files[0];await readSlip(f);const slipId=await upload(f);if(f&&!slipId)throw{silent:1};const hsh=lastHash,dRef=lastRef;
@@ -606,7 +618,7 @@ document.addEventListener('click',async e=>{
     else if(act==='cr2sur'){const amt=r2(num(b.dataset.v));await save('sessions',uid(),{kind:'surplus',date:today(),title:'ย้ายเครดิตเข้ายอดเกิน',fixedAmount:amt,paidBy:'pool',attendees:[id],charges:{[id]:amt},createdAt:Date.now()});toast(`ย้าย ${baht(amt)} เข้ายอดเกินแล้ว`)}
     else if(act==='link'){const sel=document.querySelector(`select[data-link="${CSS.escape(b.dataset.email)}"]`);const m=S.members.find(x=>x.id===sel?.value);if(!m){toast('เลือกชื่อสมาชิกก่อน');return}const{id:_,...d}=m;await save('members',m.id,{...d,email:b.dataset.email.toLowerCase()});toast(`ผูก ${m.name} แล้ว`);renderUsers()}
     else if(act==='late'){lateFor={col,id};$('lateSlip').value='';$('lateSlip').click()}
-    else if(act==='editMem'){const m=S.members.find(x=>x.id===id);editMem=m;$('mName').value=m.name;$('mType').value=m.type;$('mPhone').value=m.phone||'';$('mEmail').value=m.email||'';$('mNote').value=m.note||'';$('mActive').checked=m.active!==false;$('mTitle').textContent='แก้ไขสมาชิก';$('mCancel').hidden=false;$('fMem').scrollIntoView({behavior:'smooth'})}
+    else if(act==='editMem'){const m=S.members.find(x=>x.id===id);editMem=m;$('mName').value=m.name;$('mType').value=m.type;$('mPhone').value=m.phone||'';$('mEmail').value=m.email||'';$('mNote').value=m.note||'';$('mBank').value=(m.bankNames||[]).join(', ');$('mActive').checked=m.active!==false;$('mTitle').textContent='แก้ไขสมาชิก';$('mCancel').hidden=false;$('fMem').scrollIntoView({behavior:'smooth'})}
     else if(act==='editSes'){const s=S.sessions.find(x=>x.id===id);editSes=s;delete $('sPeople').dataset.loaded;$('sPeople').querySelectorAll('input').forEach(i=>i.checked=false);$('sDate').value=s.date;$('sName').value=s.title||'';$('sCount').value=s.shuttleCount;$('sPrice').value=s.shuttlePrice;$('sCourt').value=s.courtFee||0;$('sDrop').value=s.dropinExtra||0;$('sKind').value=s.kind||'split';$('sFixed').value=s.fixedAmount||'';$('sShip').value=s.shipping||0;$('sDisc').value=s.discount||0;$('sRound').checked=s.roundUp!==false;$('sPaid').value=s.paidBy||'pool';renderPeople();renderCalc();$('sesTitle').textContent='แก้ไขรอบ '+thd(s.date);$('sCancel').hidden=false;$('fSes').scrollIntoView({behavior:'smooth'})}
   }catch(x){fail(x)}
 });

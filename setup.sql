@@ -55,6 +55,13 @@ create policy docs_member_pay on public.docs for insert to authenticated
 drop policy if exists admins_read on public.admins;
 create policy admins_read on public.admins for select to authenticated using (true);
 
+-- สิทธิ์ระดับตาราง (โปรเจกต์ใหม่ของ Supabase ไม่ให้อัตโนมัติ)
+grant usage on schema public to anon, authenticated;
+grant select, insert, update, delete on public.docs to authenticated;
+grant select on public.admins to authenticated;
+grant execute on function public.is_admin() to authenticated;
+grant execute on function public.my_member_id() to authenticated;
+
 -- live updates
 do $$ begin
   alter publication supabase_realtime add table public.docs;

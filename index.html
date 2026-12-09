@@ -81,7 +81,7 @@ textarea.out{min-height:180px;font-size:14px}
 @media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;color:var(--mute);font-size:13px}.stack td:empty{display:none}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
-<script src="config.js"></script>
+<script src="config.js?v=2"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.110.1/dist/umd/supabase.js"></script>
 </head>
 <body>
@@ -549,7 +549,7 @@ async function start(session){
 $('fLogin').addEventListener('submit',async e=>{e.preventDefault();const up=e.submitter&&e.submitter.value==='up';const email=$('lEmail').value.trim().toLowerCase(),password=$('lPass').value;
   $('lMsg').textContent='กำลังดำเนินการ…';
   const r=up?await sb.auth.signUp({email,password}):await sb.auth.signInWithPassword({email,password});
-  if(r.error){$('lMsg').textContent=(up?'สมัครไม่สำเร็จ: ':'เข้าระบบไม่สำเร็จ: ')+(/Invalid login/i.test(r.error.message)?'อีเมลหรือรหัสผ่านไม่ถูกต้อง':/registered/i.test(r.error.message)?'อีเมลนี้สมัครแล้ว กด "เข้าสู่ระบบ" แทน':r.error.message);return}
+  if(r.error){$('lMsg').textContent=(up?'สมัครไม่สำเร็จ: ':'เข้าระบบไม่สำเร็จ: ')+(/fetch/i.test(r.error.message)?'ต่อเซิร์ฟเวอร์ไม่ได้ ('+(window.APP_CONFIG||{}).url+')':/Invalid login/i.test(r.error.message)?'อีเมลหรือรหัสผ่านไม่ถูกต้อง':/registered/i.test(r.error.message)?'อีเมลนี้สมัครแล้ว กด "เข้าสู่ระบบ" แทน':r.error.message);return}
   if(up&&!r.data.session){$('lMsg').textContent='สมัครแล้ว แต่ระบบยังต้องยืนยันอีเมล แจ้งแอดมินให้ปิด Confirm email'}else $('lMsg').textContent=''});
 document.addEventListener('click',e=>{if(e.target.id==='logout')sb.auth.signOut()});
 }

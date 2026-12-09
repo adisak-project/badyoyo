@@ -113,3 +113,10 @@ on conflict (col,id) do nothing;
 -- ตรวจผล: ควรเห็น members 10, sessions 3, payments 15, settings 1 และอีเมลแอดมิน
 select col, count(*) from public.docs group by col
 union all select 'admin: '||email, 1 from public.admins;
+
+-- แอดมินดูรายชื่ออีเมลที่สมัครเข้าระบบ
+create or replace function public.list_users() returns table(email text, created_at timestamptz, last_sign_in_at timestamptz)
+language sql stable security definer set search_path=public, auth as $$
+  select u.email::text, u.created_at, u.last_sign_in_at from auth.users u where public.is_admin() order by u.created_at desc;
+$$;
+grant execute on function public.list_users() to authenticated;

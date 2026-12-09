@@ -282,6 +282,7 @@ textarea.out{min-height:180px;font-size:14px}
 <div class="row" style="margin-bottom:8px"><input id="mSearch" placeholder="ค้นหาชื่อ" aria-label="ค้นหาชื่อ"><select id="mFilt" aria-label="กรองประเภท"><option value="">ทุกประเภท</option><option value="regular">ขาประจำ</option><option value="dropin">ขาจร</option></select></div>
 <div id="memList"></div></div>
 </div>
+<div class="card adm" style="margin-top:20px"><h2>บัญชีที่สมัครเข้าระบบ</h2><p class="mute">อีเมลที่สมัครแล้ว ถ้ายังไม่ได้ผูกกับรายชื่อ เลือกชื่อแล้วกด "ผูก" คนนั้นจะเห็นยอดและแนบสลิปของตัวเองได้</p><div id="userList" class="scroll"><p class="empty">กำลังโหลด…</p></div></div>
 </section>
 
 <section id="s-cutoff">
@@ -432,7 +433,7 @@ function render(){
   const cuts=[...S.cutoffs].sort((a,b)=>b.date.localeCompare(a.date));
   $('cutList').innerHTML=cuts.length?cuts.map(c=>{const e=Object.entries(c.balances||{}).filter(([,v])=>v>0.004);return`<details class="card" style="margin-bottom:10px;padding:12px"><summary><b>${thd(c.date)}</b> · ค้างรวม ${baht(num(c.totalOwe))} · กองกลาง ${baht(num(c.pool))} ${esc(c.note||'')}</summary>${e.length?`<table style="margin-top:8px"><tbody>${e.map(([id,v])=>`<tr><td>${esc(mName(id))}</td><td class="n neg">${baht(v)}</td></tr>`).join('')}</tbody></table>`:'<p class="mute">ไม่มีใครค้าง ณ วันนั้น</p>'}<div class="btns adm"><button class="sm danger" data-act="del" data-col="cutoffs" data-id="${esc(c.id)}">ลบรายการตัดยอดนี้</button></div></details>`}).join(''):'<p class="empty">ยังไม่เคยตัดยอด</p>';
 
-  applyRO();fillSlips();
+  applyRO();fillSlips();renderUsers();
 }
 function payTable(list){
   return`<table class="stack"><thead><tr><th>วันที่</th><th>ชื่อ</th><th class="n">จำนวน</th><th>สลิป</th><th>สถานะ</th><th></th></tr></thead><tbody>${list.map(p=>`<tr><td>${thd(p.date)}</td><td>${esc(mName(p.memberId))}<div class="mute">${p.method==='cash'?'เงินสด':'โอน'} ${esc(p.note||'')}</div></td><td class="n">${baht(num(p.amount))}</td><td>${slipHtml(p.slipId)}</td><td>${statPill(p.status)}</td><td class="n adm">${p.slipId?'':`<button class="sm" data-act="late" data-col="payments" data-id="${esc(p.id)}">แนบสลิป</button> `}${p.status!=='verified'?`<button class="sm" data-act="stat" data-v="verified" data-id="${esc(p.id)}">ยืนยัน</button> `:''}${p.status==='pending'?`<button class="sm" data-act="stat" data-v="rejected" data-id="${esc(p.id)}">ไม่ผ่าน</button> `:''}${p.status==='verified'?`<button class="sm" data-act="stat" data-v="pending" data-id="${esc(p.id)}">กลับเป็นรอตรวจ</button> `:''}<button class="sm danger" data-act="del" data-col="payments" data-id="${esc(p.id)}">ลบ</button></td></tr>`).join('')}</tbody></table>`;
@@ -548,6 +549,7 @@ document.addEventListener('click',async e=>{
       if(col==='members'&&S.sessions.some(s=>(s.attendees||[]).includes(id))){toast('สมาชิกนี้มีประวัติรอบตี ให้ติ๊ก "พัก" แทนการลบ');return}
       await del(col,id);toast('ลบแล้ว')}
     else if(act==='stat'){const p=S.payments.find(x=>x.id===id);const{id:_,...d}=p;await save('payments',id,{...d,status:b.dataset.v,verifiedAt:Date.now()});toast('อัปเดตสถานะแล้ว')}
+    else if(act==='link'){const sel=document.querySelector(`select[data-link="${CSS.escape(b.dataset.email)}"]`);const m=S.members.find(x=>x.id===sel?.value);if(!m){toast('เลือกชื่อสมาชิกก่อน');return}const{id:_,...d}=m;await save('members',m.id,{...d,email:b.dataset.email.toLowerCase()});toast(`ผูก ${m.name} แล้ว`);renderUsers()}
     else if(act==='late'){lateFor={col,id};$('lateSlip').value='';$('lateSlip').click()}
     else if(act==='editMem'){const m=S.members.find(x=>x.id===id);editMem=m;$('mName').value=m.name;$('mType').value=m.type;$('mPhone').value=m.phone||'';$('mEmail').value=m.email||'';$('mNote').value=m.note||'';$('mActive').checked=m.active!==false;$('mTitle').textContent='แก้ไขสมาชิก';$('mCancel').hidden=false;$('fMem').scrollIntoView({behavior:'smooth'})}
     else if(act==='editSes'){const s=S.sessions.find(x=>x.id===id);editSes=s;delete $('sPeople').dataset.loaded;$('sPeople').querySelectorAll('input').forEach(i=>i.checked=false);$('sDate').value=s.date;$('sName').value=s.title||'';$('sCount').value=s.shuttleCount;$('sPrice').value=s.shuttlePrice;$('sCourt').value=s.courtFee||0;$('sDrop').value=s.dropinExtra||0;$('sKind').value=s.kind||'split';$('sFixed').value=s.fixedAmount||'';$('sShip').value=s.shipping||0;$('sDisc').value=s.discount||0;$('sRound').checked=s.roundUp!==false;$('sPaid').value=s.paidBy||'pool';renderPeople();renderCalc();$('sesTitle').textContent='แก้ไขรอบ '+thd(s.date);$('sCancel').hidden=false;$('fSes').scrollIntoView({behavior:'smooth'})}
@@ -568,13 +570,19 @@ async function loadAll(){
   render();
 }
 let loadT=0;const reload=()=>{clearTimeout(loadT);loadT=setTimeout(loadAll,400)};
+var users=null;
+async function loadUsers(){const{data,error}=await sb.rpc('list_users');users=error?{err:error.message}:data;renderUsers()}
+function renderUsers(){const box=$('userList');if(!box||!users)return;if(users.err){box.innerHTML=`<p class="mute">ยังดูรายชื่อไม่ได้ (ต้องรันโค้ด SQL list_users ก่อน)</p>`;return}
+  const dt=s=>s?new Date(s).toLocaleString('th-TH',{day:'numeric',month:'short',year:'2-digit',hour:'2-digit',minute:'2-digit'}):'–';
+  const free=S.members.filter(m=>!m.email);
+  box.innerHTML=users.length?`<table class="stack"><thead><tr><th>อีเมล</th><th>สมัครเมื่อ</th><th>เข้าล่าสุด</th><th>ผูกกับ</th></tr></thead><tbody>${users.map(u=>{const m=S.members.find(x=>(x.email||'').toLowerCase()===(u.email||'').toLowerCase());return`<tr><td>${esc(u.email)}</td><td>${dt(u.created_at)}</td><td>${dt(u.last_sign_in_at)}</td><td>${m?esc(m.name):`<select data-link="${esc(u.email)}" aria-label="เลือกสมาชิก"><option value="">— ยังไม่ผูก —</option>${free.map(f=>`<option value="${esc(f.id)}">${esc(f.name)}</option>`).join('')}</select> <button class="sm" data-act="link" data-email="${esc(u.email)}">ผูก</button>`}</td></tr>`}).join('')}</tbody></table>`:'<p class="empty">ยังไม่มีใครสมัคร</p>'}
 async function start(session){
   me=session?.user||null;
   document.body.classList.toggle('out',!me);if(!me){$('login').hidden=false;document.querySelector('main').hidden=true;$('gsub').textContent='ระบบจัดการค่าลูกแบดของก๊วน';return}
   $('login').hidden=true;document.querySelector('main').hidden=false;
   const{data:ad}=await sb.from('admins').select('email');canEdit=(ad||[]).some(a=>a.email.toLowerCase()===me.email.toLowerCase());
   document.body.classList.toggle('viewer',!canEdit);
-  await loadAll();
+  await loadAll();if(canEdit)loadUsers();
   sb.channel('docs').on('postgres_changes',{event:'*',schema:'public',table:'docs'},reload).subscribe();
   setInterval(loadAll,60000);
 }

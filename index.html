@@ -520,7 +520,7 @@ $('lateSlip').addEventListener('change',async()=>{const f=$('lateSlip').files[0]
 ['sDate','pDate','aDate','cDate','dDate'].forEach(i=>$(i).value=today());
 applyRO();render();
 async function loadAll(){
-  const{data,error}=await sb.from('docs').select('col,id,data');if(error){console.error(error);toast('โหลดข้อมูลไม่สำเร็จ');return}
+  const{data,error}=await sb.from('docs').select('col,id,data');if(error){console.error(error);$('gsub').textContent='โหลดข้อมูลไม่สำเร็จ: '+(error.message||error.code||'');applyRO();return}
   for(const c of COLS)S[c]=[];S.settings={};
   for(const r of data){if(r.col==='settings'&&r.id==='main')S.settings=r.data;else if(S[r.col]&&!r.data.void)S[r.col].push({id:r.id,...r.data})}
   myMember=me?S.members.find(m=>(m.email||'').toLowerCase()===me.email.toLowerCase())||null:null;

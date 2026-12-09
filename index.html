@@ -175,13 +175,13 @@ textarea.out{min-height:180px;font-size:14px}
 <p style="margin:0 0 4px">สแกน QR พร้อมเพย์ (ttb) ชื่อบัญชี <b>นาย อดิศักดิ์ จันทร์ดี</b></p>
 <p class="mute" style="margin:0">โอนเสร็จแล้วแนบสลิปตรงนี้ ระบบจะหักยอดค้างให้ทันที</p>
 <form id="fQuick">
-<p class="adm admhint">👤 แอดมินบันทึกแทนสมาชิกได้: เลือกชื่อ ติ๊กบิล แล้วแนบสลิป หรือเลือก "เงินสด / ไม่มีสลิป" รายการที่แอดมินบันทึกจะยืนยันทันที</p>
+<p class="adm admhint">👤 แอดมินบันทึกแทนได้ ยืนยันทันที</p>
+<div class="adm"><label for="qMeth">ช่องทาง</label><select id="qMeth"><option value="transfer">โอน (แนบสลิป)</option><option value="cash">เงินสด / ไม่มีสลิป</option></select></div>
 <div class="row"><div><label for="qMem">ชื่อคนโอน</label><select id="qMem" required></select></div>
-<div><label for="qAmt" id="qAmtLbl">ยอดที่ต้องจ่าย</label><div id="qAmtShow" class="amtshow"><b id="qAmtTxt">–</b><button type="button" class="link adm" id="qAmtEdit">แก้ยอด</button></div><input id="qAmt" type="number" min="1" step="any" inputmode="decimal" hidden></div></div>
+<div><label for="qAmt" id="qAmtLbl">ยอดที่ต้องจ่าย</label><div id="qAmtShow" class="amtshow"><b id="qAmtTxt">–</b></div><input id="qAmt" type="number" min="1" step="any" inputmode="decimal" hidden></div></div>
 <p class="mute" id="qOwe" style="margin:6px 0 0"></p>
 <div id="qBills" class="bills"></div>
-<div class="adm"><label for="qMeth">ช่องทาง</label><select id="qMeth"><option value="transfer">โอน (แนบสลิป)</option><option value="cash">เงินสด / ไม่มีสลิป</option></select></div>
-<label for="qSlip">สลิปการโอน</label><input id="qSlip" type="file" accept="image/*,application/pdf"><div id="qSlipInfo" class="slipinfo" hidden></div>
+<div id="qSlipWrap"><label for="qSlip">สลิปการโอน</label><input id="qSlip" type="file" accept="image/*,application/pdf"><div id="qSlipInfo" class="slipinfo" hidden></div></div>
 <div class="btns"><button class="pri" id="qSave">ส่งสลิปและหักยอด</button></div>
 </form>
 <p class="mute" id="qRO" hidden>ให้แอดมินใส่อีเมลของคุณในรายชื่อสมาชิก แล้วจะแนบสลิปเองได้ หรือส่งสลิปในไลน์กลุ่มก็ได้</p>
@@ -575,11 +575,11 @@ $('qSlip').addEventListener('change',async()=>{const f=$('qSlip').files[0];const
   box.innerHTML='<div class="slipok">⏳ กำลังอ่านสลิป… (ครั้งแรกอาจใช้เวลาสักครู่)</div>';box.hidden=false;
   const inf=await readSlip(f);if($('qSlip').files[0]!==f)return;if(inf&&inf.amount!=null)$('qAmt').value=inf.amount;qSlipCheck()});
 {const q=$('qAmt'),d=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value');
-  window.syncAmt=()=>{const v=num(d.get.call(q));$('qAmtTxt').textContent=v>0?baht(v):'–';const f=$('qSlip').files[0],inf=f&&slipCache.get(f);$('qAmtLbl').textContent=inf&&!(inf instanceof Promise)&&inf.amount!=null?'ยอดตามสลิป':'ยอดที่ต้องจ่าย'};
+  window.syncAmt=()=>{const v=num(d.get.call(q));$('qAmtTxt').textContent=v>0?baht(v):'–';const f=$('qSlip').files[0],inf=f&&slipCache.get(f);$('qAmtLbl').textContent=canEdit&&$('qMeth').value==='cash'?'จำนวนเงินที่รับ':inf&&!(inf instanceof Promise)&&inf.amount!=null?'ยอดตามสลิป':'ยอดที่ต้องจ่าย'};
   Object.defineProperty(q,'value',{get(){return d.get.call(this)},set(v){d.set.call(this,v);syncAmt()},configurable:true});
-  $('qAmtEdit').onclick=()=>{$('qAmtShow').hidden=true;q.hidden=false;q.focus()};
-  window.amtReset=()=>{q.hidden=true;$('qAmtShow').hidden=false;syncAmt()}}
-$('qAmt').addEventListener('input',qSlipCheck);$('qMeth').addEventListener('change',()=>{$('qSave').textContent=$('qMeth').value==='cash'?'บันทึกเงินสด':'ส่งสลิปและหักยอด'});$('qMem').addEventListener('change',e=>{if(e.isTrusted)delete $('qMem').dataset.auto;setTimeout(qSlipCheck)});$('qBills').addEventListener('change',()=>setTimeout(qSlipCheck));
+  
+  window.amtReset=()=>{q.hidden=true;$('qAmtShow').hidden=false;$('qSlipWrap').hidden=false;syncAmt()}}
+$('qAmt').addEventListener('input',qSlipCheck);$('qMeth').addEventListener('change',()=>{const c=$('qMeth').value==='cash';$('qSave').textContent=c?'บันทึกเงินสด':'ส่งสลิปและหักยอด';$('qAmtShow').hidden=c;$('qAmt').hidden=!c;$('qSlipWrap').hidden=c;if(c)$('qSlip').value='',$('qSlipInfo').hidden=true;syncAmt()});$('qMem').addEventListener('change',e=>{if(e.isTrusted)delete $('qMem').dataset.auto;setTimeout(qSlipCheck)});$('qBills').addEventListener('change',()=>setTimeout(qSlipCheck));
 $('fQuick').addEventListener('submit',async e=>{e.preventDefault();const b=$('qSave');busy(b,true);
   const selSum=[...$('qBills').querySelectorAll('input:checked')].reduce((a,i)=>a+num(i.dataset.a),0);if(!num($('qAmt').value)&&selSum)$('qAmt').value=r2(selSum);const paidAmt=num($('qAmt').value);if(!(paidAmt>0)){busy(b,false);toast('ติ๊กบิลที่จะจ่าย หรือใส่จำนวนเงิน');return}
   try{const f=$('qSlip').files[0];if(f)b.textContent='กำลังอ่านสลิป…';const inf=await readSlip(f);if(f)b.textContent='กำลังบันทึก…';const slipId=await upload(f,true);if(f&&!slipId)throw{silent:1};

@@ -104,7 +104,7 @@ textarea.out{min-height:180px;font-size:14px}
 <a href="#overview" data-t="overview">สรุปยอด</a>
 <a href="#sessions" data-t="sessions">รอบตี / เรียกเก็บ</a>
 <a href="#payments" data-t="payments">การจ่ายเงิน</a>
-<a href="#advance" data-t="advance">เงินสำรองจ่าย</a>
+<a href="#advance" data-t="advance">เบิก ADV / สำรองจ่าย</a>
 <a href="#members" data-t="members">สมาชิก</a>
 <a href="#cutoff" data-t="cutoff">ตัดยอด</a>
 </nav>
@@ -232,6 +232,18 @@ textarea.out{min-height:180px;font-size:14px}
 </section>
 
 <section id="s-advance">
+<form class="card adm" id="fWd" style="margin-bottom:20px">
+<h2>เบิกเงิน ADV</h2>
+<p class="mute" id="wAvail"></p>
+<div class="row"><div><label for="wAmt">จำนวนเงิน (บาท)</label><input id="wAmt" type="number" min="1" step="any" inputmode="decimal" required></div>
+<div><label for="wDate">วันที่</label><input id="wDate" type="date" required></div></div>
+<label for="wWhat">เบิกไปทำอะไร</label><input id="wWhat" maxlength="100" required placeholder="เช่น ซื้อลูก 1 หลอด, ค่าคอร์ท">
+<div class="row"><div><label for="wWho">ใครเป็นคนรับเงิน</label><select id="wWho"></select></div>
+<div><label for="wSlip">ใบเสร็จ / สลิป (ถ้ามี)</label><input id="wSlip" type="file" accept="image/*,application/pdf"></div></div>
+<label class="chip" style="width:max-content;margin-top:12px"><input type="checkbox" id="wSplit" checked> หารคืนจากสมาชิกประจำ ให้ ADV กลับมาครบ</label>
+<div class="calc" id="wCalc"></div>
+<div class="btns"><button class="pri" id="wSave">บันทึกการเบิก</button></div>
+</form>
 <p class="note">เงินสำรองจ่าย คือเงินที่ใครสักคนออกให้ก๊วนไปก่อน (เช่น ซื้อลูกยกหลอด ค่าคอร์ทล่วงหน้า) ก๊วนต้องโอนคืนจากกองกลาง แล้วแนบสลิปการโอนคืน รอบตีที่เลือก "ใครจ่ายไปก่อน" เป็นสมาชิก จะนับเป็นเงินสำรองจ่ายให้อัตโนมัติ</p>
 <div class="grid2">
 <form class="card adm" id="fAdv">
@@ -315,7 +327,7 @@ function sesCalc(s){
   const collected=r2(Object.values(charges).reduce((a,b)=>a+b,0));
   return{n,shuttle,gross,total,per,charges,collected,extra:r2(collected-total)};
 }
-const sesDesc=s=>s.kind!=='split'&&s.kind?`เก็บคนละ ${baht(num(s.fixedAmount))} เข้า${s.kind==='surplus'?'ยอดเกิน':' ADV'}`:`ลูก ${num(s.shuttleCount)} × ${baht(num(s.shuttlePrice))}${num(s.shipping)?' + ส่ง '+baht(num(s.shipping)):''}${num(s.discount)?' − ใช้ยอดเกิน '+baht(num(s.discount)):''}${num(s.courtFee)?' + คอร์ท '+baht(num(s.courtFee)):''} · จ่ายก่อนโดย ${mName(s.paidBy||'pool')}`;
+const sesDesc=s=>'receiver' in s?`เบิก ADV ${baht(num(s.shuttlePrice))}${s.receiver?' · ผู้รับ '+mName(s.receiver):''}`:s.kind!=='split'&&s.kind?`เก็บคนละ ${baht(num(s.fixedAmount))} เข้า${s.kind==='surplus'?'ยอดเกิน':' ADV'}`:`ลูก ${num(s.shuttleCount)} × ${baht(num(s.shuttlePrice))}${num(s.shipping)?' + ส่ง '+baht(num(s.shipping)):''}${num(s.discount)?' − ใช้ยอดเกิน '+baht(num(s.discount)):''}${num(s.courtFee)?' + คอร์ท '+baht(num(s.courtFee)):''} · จ่ายก่อนโดย ${mName(s.paidBy||'pool')}`;
 const byJoin=(a,b)=>((S.members.find(m=>m.id===a)?.createdAt||0)-(S.members.find(m=>m.id===b)?.createdAt||0));
 const shortName=s=>s.kind==='surplus'?(s.title||'ยอดเกิน'):s.kind==='fixed'?(/adv/i.test(s.title||'')?'ADV':(s.title||'เงินเก็บ')):(/ลูก/.test(s.title||'')||num(s.shuttleCount)?'ค่าลูก':(s.title||'ค่าใช้จ่าย'));
 /* pay off each person's items oldest first, so every item shows paid or not */
@@ -346,7 +358,7 @@ function pool(){
   let p=num(S.settings.openingPool)+num(S.settings.openingSurplus);
   for(const x of S.payments)if(x.status==='verified')p+=num(x.amount);
   for(const s of S.sessions)if(!s.paidBy||s.paidBy==='pool')p-=sesCalc(s).gross;
-  for(const a of S.advances)if(a.kind==='repay'&&a.status!=='rejected')p-=num(a.amount);
+  for(const a of S.advances)if((a.kind==='repay'||a.kind==='withdraw')&&a.status!=='rejected')p-=num(a.amount);
   return r2(p);
 }
 
@@ -381,7 +393,7 @@ function render(){
   $('setRO').textContent=canEdit?'':(S.settings.payInfo?'ช่องทางโอน: '+S.settings.payInfo:'');
 
   // selects
-  memberOpts($('sPaid'),{pool:true});$('dList').innerHTML=S.members.filter(m=>m.type==='dropin').map(m=>`<option value="${esc(m.name)}">`).join('');memberOpts($('qMem'),{active:true});renderQOwe();memberOpts($('pMem'),{active:false});memberOpts($('aWho'));memberOpts($('pFiltM'),{all:true});
+  memberOpts($('sPaid'),{pool:true});memberOpts($('wWho'));renderWd();$('dList').innerHTML=S.members.filter(m=>m.type==='dropin').map(m=>`<option value="${esc(m.name)}">`).join('');memberOpts($('qMem'),{active:true});renderQOwe();memberOpts($('pMem'),{active:false});memberOpts($('aWho'));memberOpts($('pFiltM'),{all:true});
   renderPeople();renderCalc();renderPayOwe();
 
   // sessions
@@ -398,7 +410,7 @@ function render(){
   $('advSum').innerHTML=ad.length?`<table class="stack"><thead><tr><th>ชื่อ</th><th class="n">ก๊วนต้องโอนคืน</th></tr></thead><tbody>${ad.map(([id,v])=>`<tr><td>${esc(mName(id))}</td><td class="n ${v>0?'neg':'pos'}">${v<0?'โอนเกิน ':''}${baht(Math.abs(v))}</td></tr>`).join('')}</tbody></table>`:'<p class="empty">ไม่มียอดค้างโอนคืน</p>';
   const auto=S.sessions.filter(s=>s.kind!=='fixed'&&s.paidBy&&s.paidBy!=='pool').map(s=>({id:'ses-'+s.id,kind:'advance',personId:s.paidBy,amount:sesCalc(s).total,date:s.date,purpose:'จ่ายรอบตี '+(s.title||''),auto:true}));
   const advs=[...S.advances,...auto].sort((a,b)=>b.date.localeCompare(a.date));
-  $('advList').innerHTML=advs.length?`<table class="stack"><thead><tr><th>วันที่</th><th>รายการ</th><th class="n">จำนวน</th><th>สลิป</th><th></th></tr></thead><tbody>${advs.map(a=>`<tr><td>${thd(a.date)}</td><td>${a.kind==='repay'?'<span class="pill p-ok">โอนคืน</span>':'<span class="pill p-pend">สำรองจ่าย</span>'} ${esc(mName(a.personId))}<div class="mute">${esc(a.purpose||'')}</div></td><td class="n">${baht(num(a.amount))}</td><td>${a.auto?'<span class="mute">จากรอบตี</span>':slipHtml(a.slipId)}</td><td class="n adm">${a.auto?'':`${a.slipId?'':`<button class="sm" data-act="late" data-col="advances" data-id="${esc(a.id)}">แนบสลิป</button> `}<button class="sm danger" data-act="del" data-col="advances" data-id="${esc(a.id)}">ลบ</button>`}</td></tr>`).join('')}</tbody></table>`:'<p class="empty">ยังไม่มีรายการ</p>';
+  $('advList').innerHTML=advs.length?`<table class="stack"><thead><tr><th>วันที่</th><th>รายการ</th><th class="n">จำนวน</th><th>สลิป</th><th></th></tr></thead><tbody>${advs.map(a=>`<tr><td>${thd(a.date)}</td><td>${a.kind==='repay'?'<span class="pill p-ok">โอนคืน</span>':a.kind==='withdraw'?'<span class="pill p-rej">เบิก ADV</span>':'<span class="pill p-pend">สำรองจ่าย</span>'} ${esc(mName(a.personId))}<div class="mute">${esc(a.purpose||'')}</div></td><td class="n">${baht(num(a.amount))}</td><td>${a.auto?'<span class="mute">จากรอบตี</span>':slipHtml(a.slipId)}</td><td class="n adm">${a.auto?'':`${a.slipId?'':`<button class="sm" data-act="late" data-col="advances" data-id="${esc(a.id)}">แนบสลิป</button> `}<button class="sm danger" data-act="del" data-col="advances" data-id="${esc(a.id)}">ลบ</button>`}</td></tr>`).join('')}</tbody></table>`:'<p class="empty">ยังไม่มีรายการ</p>';
 
   // members
   const q=$('mSearch').value.trim().toLowerCase(),mf=$('mFilt').value;
@@ -489,6 +501,13 @@ $('fDrop').addEventListener('submit',async e=>{e.preventDefault();const b=$('dSa
     const sid=uid();await save('sessions',sid,{kind:'surplus',date,title:'ค่าลูกขาจร',fixedAmount:amt,paidBy:'pool',attendees:[mid],charges:{[mid]:amt},createdAt:Date.now()});
     await save('payments',uid(),{memberId:mid,amount:amt,date,method:'transfer',slipId:slipId||'',slipHash:hsh,status:'verified',note:'ค่าลูกขาจร เข้ายอดเกิน',createdAt:Date.now()});
     toast(`บันทึกแล้ว · ${name} ${baht(amt)} เข้ายอดเกิน`);$('dName').value='';$('dAmt').value='';$('dSlip').value=''}catch(x){fail(x)}busy(b,false)});
+function renderWd(){const regs=S.members.filter(m=>m.type!=='dropin'&&m.active!==false);const a=num($('wAmt').value),per=regs.length?Math.ceil(a/regs.length-1e-9):0;$('wAvail').textContent='เงิน ADV ตอนนี้ '+baht(split().adv);$('wCalc').textContent=!a?'':$('wSplit').checked?`ADV ลดลง ${baht(a)} แล้วเรียกเก็บคืนจากสมาชิกประจำ ${regs.length} คน คนละ ${baht(per)}`:`ADV ลดลง ${baht(a)} (ไม่เรียกเก็บคืน)`}
+$('fWd').addEventListener('input',renderWd);
+$('fWd').addEventListener('submit',async e=>{e.preventDefault();const b=$('wSave');busy(b,true);
+  try{const amt=num($('wAmt').value),date=$('wDate').value,what=$('wWhat').value.trim(),who=$('wWho').value;const f=$('wSlip').files[0];const slipId=await upload(f);if(f&&!slipId)throw{silent:1};
+    if($('wSplit').checked){const regs=S.members.filter(m=>m.type!=='dropin'&&m.active!==false).map(m=>m.id);const s={kind:'split',date,title:what||'เบิก ADV',shuttleCount:1,shuttlePrice:amt,shipping:0,discount:0,courtFee:0,dropinExtra:0,roundUp:true,paidBy:'pool',attendees:regs,receiver:who,slipId:slipId||'',createdAt:Date.now()};s.charges=sesCalc(s).charges;await save('sessions',uid(),s)}
+    else await save('advances',uid(),{kind:'withdraw',personId:who||'pool',amount:amt,date,purpose:what,slipId:slipId||'',status:'verified',createdAt:Date.now()});
+    toast('บันทึกการเบิกแล้ว');$('wAmt').value='';$('wWhat').value='';$('wSlip').value='';renderWd()}catch(x){fail(x)}busy(b,false)});
 $('fAdv').addEventListener('submit',async e=>{e.preventDefault();const b=$('aSave');busy(b,true);
   try{const f=$('aSlip').files[0];const slipId=await upload(f);if(f&&!slipId)throw{silent:1};
     await save('advances',uid(),{kind:$('aKind').value,personId:$('aWho').value,amount:num($('aAmt').value),date:$('aDate').value,purpose:$('aWhat').value.trim(),slipId:slipId||'',slipHash:lastHash,status:'verified',createdAt:Date.now()});
@@ -522,7 +541,7 @@ $('lateSlip').addEventListener('change',async()=>{const f=$('lateSlip').files[0]
     const upd={...d,slipId,slipHash:lastHash};if(lateFor.col==='payments'&&d.status==='pending')upd.status='verified',upd.verifiedAt=Date.now();await save(lateFor.col,lateFor.id,upd);toast('แนบสลิปแล้ว'+(upd.status==='verified'&&lateFor.col==='payments'?' · เปลี่ยนเป็นยืนยันแล้ว':''))}catch(x){fail(x)}});
 
 /* ---- boot ---- */
-['sDate','pDate','aDate','cDate','dDate'].forEach(i=>$(i).value=today());
+['sDate','pDate','aDate','cDate','dDate','wDate'].forEach(i=>$(i).value=today());
 applyRO();render();
 async function loadAll(){
   const{data,error}=await sb.from('docs').select('col,id,data');if(error){console.error(error);$('gsub').textContent='โหลดข้อมูลไม่สำเร็จ: '+(error.message||error.code||'');applyRO();return}

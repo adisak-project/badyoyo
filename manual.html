@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>คู่มือ ก๊วนตีแบดโยโย</title>
+<link rel="icon" href="icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@500;600&family=Sarabun:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6f7f2,#0d1510);--card:light-dark(#fff,#15211a);--ink:light-dark(#14201a,#e8efe9);--mute:light-dark(#5b6b61,#9db0a3);--line:light-dark(#dfe5dc,#25352b)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 Sarabun,system-ui,sans-serif}
+header{background:#14532d;color:#fff;padding:28px max(5vw,16px)}header h1{font:600 clamp(26px,5vw,38px)/1.15 Kanit,sans-serif;margin:0}header p{margin:6px 0 0;opacity:.9}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}nav a{color:#14532d;background:#facc15;border-radius:99px;padding:4px 14px;text-decoration:none;font-weight:600;font-size:15px}
+main{max-width:760px;margin:auto;padding:20px max(5vw,16px) 60px}
+h2{font:600 24px/1.2 Kanit,sans-serif;margin:36px 0 10px;padding-top:10px;border-top:3px solid #14532d}
+h3{font:600 19px Kanit,sans-serif;margin:24px 0 6px}
+ol,ul{padding-left:24px}li{margin:4px 0}
+.box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 18px;margin:12px 0}
+.tip{border-left:4px solid #facc15}
+b.m{background:light-dark(#e6f2e9,#1d3a27);padding:0 6px;border-radius:6px;white-space:nowrap}
+pre{white-space:pre-wrap;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;font:15px/1.6 Sarabun,sans-serif}
+button{font:600 15px Kanit,sans-serif;background:#1d6b3b;color:#fff;border:0;border-radius:10px;padding:10px 16px;min-height:44px;cursor:pointer}
+a{color:light-dark(#1d6b3b,#86efac)}
+</style>
+</head>
+<body>
+<header>
+<h1>คู่มือ ก๊วนตีแบดโยโย</h1>
+<p>เว็บจัดการค่าลูกแบด เงิน ADV และสลิปโอน · <a href="./" style="color:#facc15">กลับไปที่เว็บ</a></p>
+<nav><a href="#member">สำหรับสมาชิก</a><a href="#admin">สำหรับแอดมิน</a><a href="#rules">กติกาเงิน</a><a href="#line">ข้อความส่งไลน์</a></nav>
+</header>
+<main>
+
+<h2 id="member">สำหรับสมาชิก</h2>
+<h3>1. สมัครใช้งาน (ทำครั้งเดียว)</h3>
+<ol>
+<li>แจ้งอีเมลของคุณให้แอดมิน (เต๋า) ก่อน</li>
+<li>เปิด <a href="./">adisak-project.github.io/badyoyo</a></li>
+<li>ใส่อีเมล ตั้งรหัสผ่าน (อย่างน้อย 6 ตัว) แล้วกด <b class="m">สมัครใช้งาน</b></li>
+<li>ครั้งต่อไปใส่อีเมล + รหัสผ่าน แล้วกด <b class="m">เข้าสู่ระบบ</b></li>
+</ol>
+<div class="box tip">ลืมรหัสผ่าน แจ้งแอดมินในไลน์กลุ่ม</div>
+
+<h3>2. จ่ายบิล</h3>
+<ol>
+<li>เข้าเมนู <b class="m">จ่ายบิล</b> ระบบจะเลือกชื่อคุณไว้ให้ และขึ้นรายการบิลที่ยังค้าง</li>
+<li>ติ๊กบิลที่จะจ่าย ระบบรวมยอดให้เอง</li>
+<li>สแกน QR พร้อมเพย์ในหน้านั้นเพื่อโอน</li>
+<li>แนบสลิป แล้วกด <b class="m">ส่งสลิปและหักยอด</b></li>
+</ol>
+<ul>
+<li>แนบสลิปใหม่ ระบบหักยอดให้ทันที</li>
+<li>ไม่มีสลิป หรือใช้สลิปเดิมซ้ำ จะขึ้น "รอตรวจ" จนกว่าแอดมินจะอนุมัติ</li>
+<li>โอนเกิน ส่วนที่เกินเก็บเป็นเครดิต หักบิลถัดไปให้อัตโนมัติ</li>
+</ul>
+
+<h3>3. ดูยอด</h3>
+<p>เมนู <b class="m">สรุปยอด</b> บอกว่าใครค้างค่าอะไร และรายชื่อแต่ละบิลมี ✅ หน้าคนที่จ่ายแล้ว</p>
+
+<h3>4. เพิ่มไอคอนบนมือถือ</h3>
+<ul>
+<li><b>Android:</b> เปิดเว็บใน Chrome → ⋮ → <b class="m">เพิ่มลงในหน้าจอหลัก</b></li>
+<li><b>iPhone:</b> เปิดเว็บใน Safari → ปุ่มแชร์ → <b class="m">เพิ่มไปยังหน้าจอโฮม</b></li>
+<li>ถ้าเปิดจากไลน์ ให้กด ⋮ แล้วเลือก "เปิดในเบราว์เซอร์" ก่อน</li>
+</ul>
+
+<h2 id="admin">สำหรับแอดมิน</h2>
+<p>แอดมินเห็นเมนูครบ: จ่ายบิล · สรุปยอด · รอบตี / เรียกเก็บ · การจ่ายเงิน · เบิก ADV · สมาชิก · ตัดยอด</p>
+
+<h3>เพิ่มสมาชิก และให้เพื่อนล็อกอินได้</h3>
+<ol>
+<li>เมนู <b class="m">สมาชิก</b> → ใส่ชื่อ เลือก ขาประจำ / ขาจร → ใส่<b>อีเมล</b> → บันทึก</li>
+<li>เพื่อนสมัครด้วยอีเมลนั้น ก็จะเห็นยอดและแนบสลิปของตัวเองได้</li>
+<li>ถ้าเพื่อนสมัครด้วยอีเมลอื่น ดูที่กล่อง <b class="m">บัญชีที่สมัครเข้าระบบ</b> ท้ายหน้าสมาชิก แล้วเลือกชื่อ กด <b class="m">ผูก</b></li>
+<li>คนที่เลิกมา ให้แก้แล้วเอาติ๊ก "ยังมาตีอยู่" ออก (อย่าลบ ประวัติจะหาย)</li>
+</ol>
+
+<h3>สร้างบิลแต่ละรอบ</h3>
+<ol>
+<li>เมนู <b class="m">รอบตี / เรียกเก็บ</b> → เลือกวันที่ (= รอบบิล) และตั้งชื่อ เช่น "ค่าลูก"</li>
+<li>เลือกแบบการเก็บเงิน
+<ul>
+<li><b>หารค่าใช้จ่าย</b>: ใส่จำนวนลูก/หลอด ราคา ค่าส่ง ค่าคอร์ท ระบบหารและปัดขึ้นเป็นบาทให้</li>
+<li><b>เก็บคนละเท่ากัน เข้า ADV</b>: ใช้ตอนเก็บเงินสำรอง</li>
+<li><b>เก็บคนละเท่ากัน เข้ายอดเกิน</b>: เงินที่ไม่เกี่ยวกับ ADV</li>
+</ul></li>
+<li>ช่อง "ใช้ยอดเกินเป็นส่วนลด" หรือปุ่ม <b class="m">ใช้ยอดเกินทั้งหมด</b> เอายอดเกินมาลดค่าลูก</li>
+<li>ช่อง "ใครจ่ายไปก่อน": เลือก <b>ใช้เงิน ADV</b> หรือชื่อคนที่ออกเงินไปก่อน (ระบบจะขึ้นยอดที่ก๊วนต้องโอนคืน)</li>
+<li>ติ๊กคนที่ต้องจ่าย (ปุ่ม "เลือกขาประจำทั้งหมด") → บันทึก</li>
+</ol>
+
+<h3>บันทึกเงินที่เพื่อนส่งสลิปมาในไลน์</h3>
+<ul>
+<li>เมนู <b class="m">จ่ายบิล</b> → เลือกชื่อ → ติ๊กบิล → แนบสลิป → ส่ง</li>
+<li>หรือเมนู <b class="m">การจ่ายเงิน</b> ถ้าต้องการใส่วันที่ ช่องทาง (เงินสด) หรือหมายเหตุเอง</li>
+</ul>
+
+<h3>อนุมัติรายการรอตรวจ</h3>
+<p>เมนู <b class="m">สรุปยอด</b> → กล่อง <b>รายการรอตรวจ</b> เช็กยอดเงินเข้าบัญชี แล้วกด <b class="m">ยืนยัน</b> หรือ <b class="m">ไม่ผ่าน</b> ถ้าได้สลิปตามมาทีหลัง กด <b class="m">แนบสลิป</b></p>
+
+<h3>รับเงินขาจร</h3>
+<p>เมนู <b class="m">จ่ายบิล</b> → กล่อง <b>รับเงินขาจร</b> พิมพ์ชื่อ (คนใหม่ระบบเพิ่มให้) ใส่จำนวนเงิน → บันทึก เงินเข้ายอดเกิน ไม่เข้า ADV</p>
+
+<h3>เบิกเงิน ADV</h3>
+<p>เมนู <b class="m">เบิก ADV</b> → ใส่จำนวน วันที่ เบิกไปทำอะไร ใครรับเงิน แนบใบเสร็จ</p>
+<ul>
+<li>ติ๊ก <b>หารคืนจากสมาชิกประจำ</b>: ระบบออกบิลให้ทุกคนจ่ายคืน ADV ให้ครบ</li>
+<li>ไม่ติ๊ก: ADV ลดลงเฉยๆ</li>
+</ul>
+
+<h3>เครดิตและยอดเกิน</h3>
+<p>คนที่โอนเกินจะมีเครดิต (หน้าสรุปยอด) หักบิลถัดไปให้เอง ถ้าจะย้ายเครดิตไปเป็นยอดเกินของก๊วน กด <b class="m">ย้ายเข้ายอดเกิน</b></p>
+
+<h3>ข้อความทวงเงิน</h3>
+<p>เมนู <b class="m">สรุปยอด</b> → กด <b class="m">คัดลอกข้อความ</b> แล้ววางในไลน์กลุ่ม จะเป็นรายชื่อ 1–8 มี ✅ เหมือนที่ใช้อยู่</p>
+
+<h3>ตัดยอด (ปิดงวด)</h3>
+<p>เมนู <b class="m">ตัดยอด</b> → เลือกวันที่ → บันทึก ระบบเก็บยอดค้างของทุกคน ณ วันนั้นเป็นหลักฐาน ยอดค้างยกไปงวดหน้า ควรอนุมัติรายการรอตรวจก่อนตัดยอด</p>
+
+<h3>ตั้งค่าก๊วน</h3>
+<p>เมนู <b class="m">สรุปยอด</b> → ตั้งค่าก๊วน: ชื่อก๊วน ช่องทางโอน (ขึ้นในข้อความทวง) และยอดเกินยกมา</p>
+
+<h3>ดูแลระบบ (นานๆ ครั้ง)</h3>
+<ul>
+<li>ข้อมูลทั้งหมดอยู่ใน Supabase (โปรเจกต์ badyoyo) ดูดิบได้ที่ Table Editor → docs</li>
+<li>เพิ่มแอดมินคนใหม่: Supabase → SQL Editor รัน <code>insert into public.admins(email) values ('อีเมล');</code></li>
+<li>รีเซ็ตรหัสผ่านให้เพื่อน: Supabase → Authentication → Users → เลือกคน → ลบผู้ใช้ แล้วให้เพื่อนสมัครใหม่ด้วยอีเมลเดิม (ข้อมูลยอดไม่หาย)</li>
+<li>Supabase ฟรีจะหยุดโปรเจกต์ถ้าไม่มีใครใช้ 7 วัน ถ้าเว็บโหลดไม่ขึ้น เข้า supabase.com แล้วกด Restore</li>
+</ul>
+
+<h2 id="rules">กติกาเงิน</h2>
+<div class="box">
+<ul>
+<li><b>ADV</b> = เงินสำรองของสมาชิกประจำ 8 คน คนละ 250 รวม 2,000 ต้องกลับมาครบเสมอ</li>
+<li>เงินที่เข้ามาจากสมาชิก เติม ADV ให้ครบ 2,000 ก่อน ส่วนที่เกินเป็น <b>ยอดเกิน</b></li>
+<li>เงินขาจรเข้า <b>ยอดเกิน</b> โดยตรง ไม่เข้า ADV</li>
+<li>ยอดเกินใช้เป็นส่วนลดค่าลูกครั้งถัดไป</li>
+<li>จ่ายเกินเป็นเครดิตของคนนั้น หักบิลถัดไป</li>
+</ul>
+</div>
+
+<h2 id="line">ข้อความส่งไลน์กลุ่ม</h2>
+<pre id="lineText">📢 ก๊วนตีแบดโยโย มีเว็บดูยอดค่าลูกแล้ว
+🔗 https://adisak-project.github.io/badyoyo/
+
+วิธีใช้
+1) ส่งอีเมลให้เต๋าก่อน
+2) เปิดลิงก์ ใส่อีเมล ตั้งรหัสผ่าน กด "สมัครใช้งาน"
+3) จ่ายบิล: เมนู "จ่ายบิล" ติ๊กบิล สแกน QR โอน แนบสลิป กดส่ง ยอดหักทันที
+4) ดูว่าใครค้างอะไร: เมนู "สรุปยอด"
+5) อยากได้ไอคอนบนมือถือ: เปิดใน Chrome/Safari แล้วเลือก "เพิ่มลงในหน้าจอหลัก"
+
+คู่มือเต็ม: https://adisak-project.github.io/badyoyo/manual.html</pre>
+<button id="copy">คัดลอกข้อความ</button> <span id="ok"></span>
+</main>
+<script>
+document.getElementById('copy').onclick=async()=>{try{await navigator.clipboard.writeText(document.getElementById('lineText').textContent);document.getElementById('ok').textContent='คัดลอกแล้ว'}catch(e){document.getElementById('ok').textContent='กดค้างที่ข้อความเพื่อคัดลอก'}};
+</script>
+</body>
+</html>

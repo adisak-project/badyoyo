@@ -120,3 +120,28 @@ language sql stable security definer set search_path=public, auth as $$
   select u.email::text, u.created_at, u.last_sign_in_at from auth.users u where public.is_admin() order by u.created_at desc;
 $$;
 grant execute on function public.list_users() to authenticated;
+
+-- ---- สมาชิกเปลี่ยนชื่อที่แสดงของตัวเองได้ ----
+create or replace function public.rename_me(new_name text) returns void
+language plpgsql security definer set search_path=public as $$
+declare mid text := public.my_member_id();
+begin
+  if mid is null then raise exception 'ยังไม่ได้ผูกบัญชีกับรายชื่อสมาชิก'; end if;
+  if length(trim(new_name)) < 1 or length(trim(new_name)) > 30 then raise exception 'ชื่อยาว 1-30 ตัวอักษร'; end if;
+  update public.docs set data = jsonb_set(data, '{name}', to_jsonb(trim(new_name))) where col='members' and id=mid;
+end $$;
+revoke all on function public.rename_me(text) from public, anon;
+grant execute on function public.rename_me(text) to authenticated;
+
+-- ---- แอดมินตั้งรหัสผ่านใหม่ให้สมาชิก ----
+create or replace function public.admin_set_password(target_email text, new_password text) returns void
+language plpgsql security definer set search_path=public, extensions, auth as $$
+begin
+  if not public.is_admin() then raise exception 'admin only'; end if;
+  if length(coalesce(new_password,'')) < 6 then raise exception 'รหัสผ่านอย่างน้อย 6 ตัว'; end if;
+  update auth.users set encrypted_password = extensions.crypt(new_password, extensions.gen_salt('bf')), updated_at = now()
+   where lower(email) = lower(target_email);
+  if not found then raise exception 'ไม่พบบัญชีนี้'; end if;
+end $$;
+revoke all on function public.admin_set_password(text,text) from public, anon;
+grant execute on function public.admin_set_password(text,text) to authenticated;

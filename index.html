@@ -40,7 +40,9 @@ nav{display:flex;gap:4px;overflow-x:auto;position:relative}
 nav a{flex:none;color:#fff;text-decoration:none;padding:10px 16px;border-radius:10px 10px 0 0;font-family:Kanit,sans-serif;font-weight:500;opacity:.8}
 nav a.on{background:var(--bg);color:var(--ink);opacity:1}
 nav svg{display:none;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}#moreBtn{display:none}#moreBox{display:contents}nav .sh{display:none}
-.qrsave{display:flex;justify-content:center;margin:10px 0 4px}
+.slipinfo{margin-top:8px;font-size:14px;display:grid;gap:4px}.slipok{background:light-dark(#e6f2e9,#1d3a27);border-radius:8px;padding:6px 10px}.slipwarn{background:light-dark(#fff4d6,#3a2f12);border-radius:8px;padding:6px 10px}
+.rename{margin:8px 0}.rename div{display:flex;gap:6px}.rename input{min-width:0;flex:1;padding:6px 10px;min-height:36px}.rename label{font-size:13px}
+.qrcol{min-width:0}.qrcol .qr{display:block}.qrsave{display:flex;justify-content:center;margin:10px 0 4px}
 main{max-width:1240px;margin:auto;padding:20px max(5vw,16px) 60px}
 section{display:none}section.on{display:block}
 .grid2{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:20px;align-items:start}
@@ -128,7 +130,7 @@ textarea.out{min-height:180px;font-size:14px}
 <button class="pri full" id="lBtn" value="in">เข้าสู่ระบบ</button>
 <p class="alt">ยังไม่มีบัญชี? <button class="link" id="lUp" value="up">สมัครใช้งาน</button></p>
 <p class="alt"><a href="manual.html">📖 คู่มือการใช้งาน</a></p>
-<p class="mute small">ลืมรหัสผ่าน แจ้งแอดมินในไลน์กลุ่ม</p></form>
+<p class="mute small">ลืมรหัสผ่าน? แจ้งแอดมินในไลน์กลุ่มให้ตั้งรหัสใหม่ให้</p></form>
 <p class="mute" id="lMsg"></p>
 </div>
 <main>
@@ -164,8 +166,8 @@ textarea.out{min-height:180px;font-size:14px}
 
 <section id="s-pay">
 <div class="card paybox" >
-<img src="qr.jpg" alt="QR พร้อมเพย์ของก๊วน" class="qr" data-qr>
-<div class="qrsave"><button type="button" class="sm" id="saveQr">⬇ บันทึก QR ลงเครื่อง</button></div>
+<div class="qrcol"><img src="qr.jpg" alt="QR พร้อมเพย์ของก๊วน" class="qr" data-qr>
+<div class="qrsave"><button type="button" class="sm" id="saveQr">⬇ บันทึก QR ลงเครื่อง</button></div></div>
 <div>
 <h2>โอนเงินเข้าบัญชีก๊วน</h2>
 <p style="margin:0 0 4px">สแกน QR พร้อมเพย์ (ttb) ชื่อบัญชี <b>นาย อดิศักดิ์ จันทร์ดี</b></p>
@@ -175,7 +177,7 @@ textarea.out{min-height:180px;font-size:14px}
 <div><label for="qAmt">จำนวนเงิน (บาท)</label><input id="qAmt" type="number" min="1" step="any" inputmode="decimal" placeholder="เติมให้เองจากบิลที่ติ๊ก"><small class="mute">ไม่ต้องพิมพ์ ระบบรวมจากบิลที่ติ๊กให้ แก้เฉพาะตอนโอนไม่ตรงกับบิล</small></div></div>
 <p class="mute" id="qOwe" style="margin:6px 0 0"></p>
 <div id="qBills" class="bills"></div>
-<label for="qSlip">สลิปการโอน</label><input id="qSlip" type="file" accept="image/*,application/pdf">
+<label for="qSlip">สลิปการโอน</label><input id="qSlip" type="file" accept="image/*,application/pdf"><div id="qSlipInfo" class="slipinfo" hidden></div>
 <div class="btns"><button class="pri" id="qSave">ส่งสลิปและหักยอด</button></div>
 </form>
 <p class="mute" id="qRO" hidden>ให้แอดมินใส่อีเมลของคุณในรายชื่อสมาชิก แล้วจะแนบสลิปเองได้ หรือส่งสลิปในไลน์กลุ่มก็ได้</p>
@@ -291,7 +293,10 @@ textarea.out{min-height:180px;font-size:14px}
 <div class="row" style="margin-bottom:8px"><input id="mSearch" placeholder="ค้นหาชื่อ" aria-label="ค้นหาชื่อ"><select id="mFilt" aria-label="กรองประเภท"><option value="">ทุกประเภท</option><option value="regular">ขาประจำ</option><option value="dropin">ขาจร</option></select></div>
 <div id="memList"></div></div>
 </div>
-<div class="card adm" style="margin-top:20px"><h2>บัญชีที่สมัครเข้าระบบ</h2><p class="mute">อีเมลที่สมัครแล้ว ถ้ายังไม่ได้ผูกกับรายชื่อ เลือกชื่อแล้วกด "ผูก" คนนั้นจะเห็นยอดและแนบสลิปของตัวเองได้</p><div id="userList" class="scroll"><p class="empty">กำลังโหลด…</p></div></div>
+<div class="card adm" style="margin-top:20px"><h2>บัญชีที่สมัครเข้าระบบ</h2><p class="mute">อีเมลที่สมัครแล้ว ถ้ายังไม่ได้ผูกกับรายชื่อ เลือกชื่อแล้วกด "ผูก" คนนั้นจะเห็นยอดและแนบสลิปของตัวเองได้</p><div id="userList" class="scroll"><p class="empty">กำลังโหลด…</p></div>
+<form id="fPw" style="margin-top:14px;border-top:1px solid var(--line);padding-top:12px"><h3 style="margin:0 0 4px">ตั้งรหัสผ่านใหม่ให้สมาชิก</h3><p class="mute" style="margin:0 0 6px">ใช้ตอนเพื่อนลืมรหัส ตั้งให้แล้วส่งรหัสให้เพื่อนในไลน์ เพื่อนเข้าระบบแล้วเปลี่ยนเองได้ที่ปุ่มวงกลมมุมขวาบน</p>
+<div class="row"><div><label for="pwEmail">บัญชี</label><select id="pwEmail" required></select></div><div><label for="pwNew">รหัสใหม่ (อย่างน้อย 6 ตัว)</label><div style="display:flex;gap:6px"><input id="pwNew" minlength="6" required autocomplete="off" style="flex:1;min-width:0"><button type="button" class="sm" id="pwGen">สุ่ม</button></div></div></div>
+<div class="btns"><button class="pri" id="pwSave">ตั้งรหัสผ่าน</button></div></form></div>
 </section>
 
 <section id="s-cutoff">
@@ -467,7 +472,7 @@ function lastCut(){return[...S.cutoffs].sort((a,b)=>b.date.localeCompare(a.date)
 function renderCutPrev(){const d=$('cDate').value||today(),B=balances(d);const t=Object.values(B).reduce((a,v)=>a+Math.max(0,v.owe),0);const n=Object.values(B).filter(v=>v.owe>0.004).length;const pc=S.payments.filter(p=>p.status==='pending'&&p.date<=d).length;$('cPrev').innerHTML=`ณ ${thd(d)} มีคนค้าง ${n} คน รวม <b>${baht(t)}</b>${pc?`<br><span style="color:var(--warn)">ยังมี ${pc} รายการรอตรวจ ควรตรวจก่อนตัดยอด</span>`:''}`}
 function lockQ(){if(!canEdit&&myMember){$('qMem').value=myMember.id;$('qMem').disabled=true;const v=balances()[myMember.id];if(!$('qAmt').value&&v&&v.owe>0)$('qAmt').value=v.owe}}
 function renderQOwe(){lockQ();const id=$('qMem').value,v=balances()[id];$('qOwe').textContent=id?(v&&v.owe>0?`ยอดค้าง ${baht(v.owe)}`:v&&v.owe<-0.004?`ไม่มียอดค้าง · มีเครดิต ${baht(-v.owe)} (หักบิลถัดไปให้อัตโนมัติ)`:'ไม่มียอดค้าง'):'';}
-function applyRO(){document.querySelectorAll('.adm').forEach(e=>e.hidden=!canEdit);$('fQuick').hidden=!(canEdit||myMember);$('who').hidden=!me;if(me&&!$('who').open){const nm=canEdit?'แอดมิน':myMember?myMember.name:'ผู้ใช้';$('who').innerHTML=`<summary aria-label="บัญชี"><span class="av">${esc((myMember?.name||me.email)[0].toUpperCase())}</span><span class="nm">${esc(nm)}</span></summary><div class="menu"><p>${esc(me.email)}</p><p class="mute">${canEdit?'แอดมิน':myMember?'สมาชิก: '+esc(myMember.name):'ยังไม่ได้ผูกกับรายชื่อสมาชิก แจ้งแอดมินให้ใส่อีเมลนี้'}</p><p><a href="manual.html">📖 คู่มือการใช้งาน</a></p><button class="sm" id="logout" type="button">ออกจากระบบ</button></div>`}document.body.classList.toggle('viewer',!canEdit);if(!canEdit&&location.hash&&!['#overview','#pay'].includes(location.hash)){location.hash='overview'}$('qRO').hidden=canEdit||!!myMember;$('roNote').hidden=true}
+function applyRO(){document.querySelectorAll('.adm').forEach(e=>e.hidden=!canEdit);$('fQuick').hidden=!(canEdit||myMember);$('who').hidden=!me;if(me&&!$('who').open){const nm=canEdit?'แอดมิน':myMember?myMember.name:'ผู้ใช้';$('who').innerHTML=`<summary aria-label="บัญชี"><span class="av">${esc((myMember?.name||me.email)[0].toUpperCase())}</span><span class="nm">${esc(nm)}</span></summary><div class="menu"><p>${esc(me.email)}</p><p class="mute">${canEdit?'แอดมิน':myMember?'สมาชิก: '+esc(myMember.name):'ยังไม่ได้ผูกกับรายชื่อสมาชิก แจ้งแอดมินให้ใส่อีเมลนี้'}</p>${myMember?`<form id="renameF" class="rename"><label for="renameIn">ชื่อที่แสดง</label><div><input id="renameIn" maxlength="30" value="${esc(myMember.name)}" required><button class="sm" type="submit">บันทึก</button></div></form>`:''}<form id="pwF" class="rename"><label for="pwMine">เปลี่ยนรหัสผ่าน</label><div><input id="pwMine" type="password" minlength="6" autocomplete="new-password" placeholder="รหัสใหม่ 6 ตัวขึ้นไป"><button class="sm" type="submit">เปลี่ยน</button></div></form><p><a href="manual.html">📖 คู่มือการใช้งาน</a></p><button class="sm" id="logout" type="button">ออกจากระบบ</button></div>`}document.body.classList.toggle('viewer',!canEdit);if(roleKnown&&!canEdit&&location.hash&&!['#overview','#pay'].includes(location.hash)){location.hash='overview'}$('qRO').hidden=canEdit||!!myMember;$('roNote').hidden=true}
 
 /* ---- tabs ---- */
 function tab(){const t=(location.hash||'#pay').slice(1);const ok=['overview','pay','sessions','payments','advance','members','cutoff'].includes(t)?t:'pay';document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id==='s-'+ok));document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.t===ok));$('moreBtn').classList.toggle('on',['advance','members','cutoff'].includes(ok));$('nav').classList.remove('open');$('moreBtn').setAttribute('aria-expanded','false');if(innerWidth<=600&&scrollY>200)scrollTo(0,0)}
@@ -476,11 +481,42 @@ addEventListener('hashchange',tab);tab();
 /* ---- writes ---- */
 async function save(col,id,data){if(!sb)throw new Error('no db');const{error}=await sb.from('docs').upsert({col,id,data});if(error)throw error;await loadAll()}
 async function del(col,id){const{error}=await sb.from('docs').delete().eq('col',col).eq('id',id);if(error)throw error;await loadAll()}
-let lastHash='',lastDup=false;
+var roleKnown=false;let lastHash='',lastDup=false,lastRef='';
 async function fileHash(f){try{const b=await crypto.subtle.digest('SHA-256',await f.arrayBuffer());return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){return''}}
+/* ---- อ่านสลิป: QR ในสลิป (รหัสรายการ) + OCR ยอดเงิน ---- */
+const slipCache=new WeakMap();let ocrW=null;
+const loadJs=src=>new Promise((ok,no)=>{const sc=document.createElement('script');sc.src=src;sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)});
+const TMON={'ม.ค.':1,'ก.พ.':2,'มี.ค.':3,'เม.ย.':4,'พ.ค.':5,'มิ.ย.':6,'ก.ค.':7,'ส.ค.':8,'ก.ย.':9,'ต.ค.':10,'พ.ย.':11,'ธ.ค.':12};
+function tlv(str){const o={};let i=0;while(i+4<=str.length){const t=str.substr(i,2),l=+str.substr(i+2,2);if(isNaN(l))break;o[t]=str.substr(i+4,l);i+=4+l}return o}
+function slipQR(data){if(!/^00\d\d000600000101/.test(data))return null;const o=tlv(data),in0=tlv(o['00']||'');return in0['02']?{bank:in0['01']||'',ref:in0['02']}:null}
+function parseSlipText(t){const r={};const tt=t.replace(/[ \t]+/g,' ');
+  const nums=[...tt.matchAll(/(?<![\w.,])(\d{1,3}(?:,\d{3})+|\d{1,7})\.(\d{2})(?![\d])/g)].map(m=>num(m[1].replace(/,/g,'')+'.'+m[2])).filter(v=>v>0);
+  if(nums.length)r.amount=Math.max(...nums);
+  const d=tt.match(/(\d{1,2})\s*(ม\.ค\.|ก\.พ\.|มี\.ค\.|เม\.ย\.|พ\.ค\.|มิ\.ย\.|ก\.ค\.|ส\.ค\.|ก\.ย\.|ต\.ค\.|พ\.ย\.|ธ\.ค\.)\s*(\d{4}|\d{2})/);
+  if(d){let y=+d[3];if(y<100)y+=2500;if(y>2400)y-=543;const dd=+d[1];if(dd>=1&&dd<=31)r.date=`${y}-${String(TMON[d[2]]).padStart(2,'0')}-${String(dd).padStart(2,'0')}`}
+  r.toOk=/ันทร์ดี|จันทร|JANDEE/i.test(tt);
+  const fl=tt.split('\n').find(l=>/จาก/.test(l));const nm=(fl?fl.replace(/.*จาก/,''):(tt.match(/(นาย|นาง|น\.ส\.)[^\n]*/)||[''])[0]).replace(/^[^ก-๙A-Za-z]+/,'').trim();if(nm)r.sender=nm.replace(/^บ?ง?างสาว\s*/,'นางสาว ').replace(/^บาย\s*/,'นาย ').slice(0,40);
+  return r}
+function readSlip(file){if(!file||!file.type.startsWith('image/'))return Promise.resolve(null);if(slipCache.has(file))return Promise.resolve(slipCache.get(file));
+  const p=(async()=>{const out={};
+    try{const bmp=await createImageBitmap(file);const k=Math.min(1,2000/Math.max(bmp.width,bmp.height));const c=document.createElement('canvas');c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(bmp,0,0,c.width,c.height);
+      if(!window.jsQR)await loadJs('https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js');const q=jsQR(x.getImageData(0,0,c.width,c.height).data,c.width,c.height);const s2=q&&slipQR(q.data);if(s2){out.ref=s2.bank+':'+s2.ref;out.refShow=s2.ref;const m=s2.ref.match(/^(20\d\d)(\d\d)(\d\d)/);if(m&&+m[2]<=12)out.date=`${m[1]}-${m[2]}-${m[3]}`}}catch(e){console.warn('qr',e)}
+    try{if(!window.Tesseract)await loadJs('https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js');if(!ocrW)ocrW=Tesseract.createWorker(['tha','eng'],1,{langPath:new URL('lang',location.href).href});
+      const{data}=await(await ocrW).recognize(file);const r=parseSlipText(data.text);out.amount=r.amount;out.toOk=r.toOk;out.sender=r.sender;if(r.date)out.date=r.date}catch(e){console.warn('ocr',e);out.ocrFail=true}
+    slipCache.set(file,out);return out})();
+  slipCache.set(file,p);return p}
+function qSlipCheck(){const box=$('qSlipInfo');const f=$('qSlip').files[0];const inf=f&&slipCache.get(f);if(!f||!inf||inf instanceof Promise){return}
+  const sel=[...$('qBills').querySelectorAll('input:checked')].reduce((a,i)=>a+num(i.dataset.a),0);const amt=num($('qAmt').value);const w=[];
+  if(inf.amount==null)w.push('อ่านยอดเงินในสลิปไม่ได้ ใส่จำนวนเงินเอง แล้วรอแอดมินตรวจ');
+  else{if(Math.abs(amt-inf.amount)>.004)w.push(`จำนวนเงินที่กรอก (${baht(amt)}) ไม่ตรงกับสลิป (${baht(inf.amount)}) จะต้องรอแอดมินตรวจ`);if(sel&&inf.amount<sel-.004)w.push(`ยอดในสลิปน้อยกว่าบิลที่ติ๊ก (${baht(sel)}) ระบบหักบิลเก่าก่อน ส่วนที่ขาดยังค้างอยู่`);else if(sel&&inf.amount>sel+.004)w.push(`โอนเกินบิลที่ติ๊ก ${baht(r2(inf.amount-sel))} ส่วนเกินเก็บเป็นเครดิต`)}
+  if(inf.toOk===false&&inf.amount!=null)w.push('ไม่เห็นชื่อบัญชีก๊วน (จันทร์ดี) ในสลิป จะต้องรอแอดมินตรวจ');
+  if(inf.ref&&[...S.payments,...S.advances].some(x=>x.slipRef===inf.ref))w.push('สลิปนี้ (รหัสรายการเดียวกัน) เคยส่งไปแล้ว');
+  const bits=[inf.amount!=null?'ยอด <b>'+baht(inf.amount)+'</b>':'',inf.date?'วันที่ '+thd(inf.date):'',inf.sender?'จาก '+esc(inf.sender):'',inf.refShow?'รหัส '+esc(inf.refShow):'']
+  box.innerHTML=`<div class="slipok">📄 อ่านจากสลิป: ${bits.filter(Boolean).join(' · ')||'อ่านไม่ได้'}</div>`+w.map(x=>`<div class="slipwarn">⚠️ ${x}</div>`).join('');box.hidden=false}
 async function upload(file,dupOk){
-  lastHash='';lastDup=false;if(!file)return null;if(!sb){toast('อัปโหลดไม่ได้');return null}
-  const hsh=await fileHash(file);if(hsh&&[...S.payments,...S.advances].some(x=>x.slipHash===hsh)){if(!dupOk){toast('สลิปนี้เคยแนบไปแล้ว ใช้ซ้ำไม่ได้');return null}lastDup=true}lastHash=hsh;
+  lastHash='';lastDup=false;lastRef='';if(!file)return null;if(!sb){toast('อัปโหลดไม่ได้');return null}
+  const inf=slipCache.get(file);const ref=inf&&!(inf instanceof Promise)?inf.ref:'';if(ref)lastRef=ref;
+  const hsh=await fileHash(file);if((hsh&&[...S.payments,...S.advances].some(x=>x.slipHash===hsh))||(ref&&[...S.payments,...S.advances].some(x=>x.slipRef===ref))){if(!dupOk){toast('สลิปนี้เคยแนบไปแล้ว ใช้ซ้ำไม่ได้');return null}lastDup=true}lastHash=hsh;
   let blob=file;
   if(file.type.startsWith('image/')&&file.type!=='image/gif'){try{const bmp=await createImageBitmap(file);const k=Math.min(1,1600/Math.max(bmp.width,bmp.height));const c=document.createElement('canvas');c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.82))||file}catch(e){blob=file}}
   const path=uid()+(blob.type==='application/pdf'?'.pdf':'.jpg');const{error}=await sb.storage.from('slips').upload(path,blob,{contentType:blob.type||'image/jpeg'});if(error)throw error;return path;
@@ -505,7 +541,7 @@ $('selNone').onclick=()=>{$('sPeople').querySelectorAll('input').forEach(i=>i.ch
 
 $('fPay').addEventListener('submit',async e=>{e.preventDefault();const b=$('pSave');busy(b,true);
   try{const f=$('pSlip').files[0];const slipId=await upload(f);if(f&&!slipId)throw{silent:1};let st=$('pStat').value;if(st==='auto')st=(slipId||$('pMeth').value==='cash')?'verified':'pending';
-    await save('payments',uid(),{memberId:$('pMem').value,amount:num($('pAmt').value),date:$('pDate').value,method:$('pMeth').value,slipId:slipId||'',slipHash:lastHash,status:st,note:$('pNote').value.trim(),createdAt:Date.now()});
+    await save('payments',uid(),{memberId:$('pMem').value,amount:num($('pAmt').value),date:$('pDate').value,method:$('pMeth').value,slipId:slipId||'',slipHash:lastHash,slipRef:lastRef,status:st,note:$('pNote').value.trim(),createdAt:Date.now()});
     toast(st==='pending'?'บันทึกแล้ว · สถานะรอตรวจ':'บันทึกการจ่ายแล้ว');$('pAmt').value='';$('pSlip').value='';$('pNote').value='';$('pStat').value='auto'}catch(x){fail(x)}busy(b,false)});
 $('pMem').addEventListener('change',()=>{$('pAmt').placeholder='';renderPayOwe()});
 $('pFilt').onchange=render;$('pFiltM').onchange=render;$('mSearch').oninput=render;$('mFilt').onchange=render;
@@ -518,18 +554,24 @@ function renderQBills(){const id=$('qMem').value,box=$('qBills');if(!id){box.inn
 function sumBills(){const c=[...$('qBills').querySelectorAll('input:checked')];if($('qBills').children.length)$('qAmt').value=c.length?r2(c.reduce((a,i)=>a+num(i.dataset.a),0)):''}
 $('qBills').addEventListener('change',sumBills);
 $('qMem').addEventListener('change',()=>{const v=balances()[$('qMem').value];$('qAmt').value=v&&v.owe>0?v.owe:'';renderQOwe();renderQBills()});
+$('qSlip').addEventListener('change',async()=>{const f=$('qSlip').files[0];const box=$('qSlipInfo');if(!f){box.hidden=true;return}
+  if(!f.type.startsWith('image/')){box.innerHTML='<div class="slipwarn">⚠️ ไฟล์ PDF อ่านยอดอัตโนมัติไม่ได้ จะต้องรอแอดมินตรวจ</div>';box.hidden=false;return}
+  box.innerHTML='<div class="slipok">⏳ กำลังอ่านสลิป… (ครั้งแรกอาจใช้เวลาสักครู่)</div>';box.hidden=false;
+  const inf=await readSlip(f);if($('qSlip').files[0]!==f)return;if(inf&&inf.amount!=null)$('qAmt').value=inf.amount;qSlipCheck()});
+$('qAmt').addEventListener('input',qSlipCheck);$('qBills').addEventListener('change',()=>setTimeout(qSlipCheck));
 $('fQuick').addEventListener('submit',async e=>{e.preventDefault();const b=$('qSave');busy(b,true);
   const selSum=[...$('qBills').querySelectorAll('input:checked')].reduce((a,i)=>a+num(i.dataset.a),0);if(!num($('qAmt').value)&&selSum)$('qAmt').value=r2(selSum);const paidAmt=num($('qAmt').value);if(!(paidAmt>0)){busy(b,false);toast('ติ๊กบิลที่จะจ่าย หรือใส่จำนวนเงิน');return}
-  try{const f=$('qSlip').files[0];const slipId=await upload(f,true);if(f&&!slipId)throw{silent:1};const ok=!!slipId&&!lastDup;
-    await save('payments',uid(),{memberId:$('qMem').value,amount:num($('qAmt').value),date:today(),method:'transfer',billIds:[...$('qBills').querySelectorAll('input:checked')].map(i=>i.value),slipId:slipId||'',slipHash:lastHash,status:ok?'verified':'pending',note:!slipId?'ไม่มีสลิป รอแอดมินอนุมัติ':lastDup?'สลิปซ้ำกับที่เคยแนบ รอแอดมินตรวจ':'แนบสลิปจากหน้าโอนเงิน',createdAt:Date.now()});
-    {const sel=selSum,ex=r2(paidAmt-sel);toast((ok?'รับสลิปแล้ว หักยอดเรียบร้อย':'บันทึกแล้ว · รอแอดมินอนุมัติ')+(sel&&ex>0.004?` · เกิน ${baht(ex)} เก็บเป็นเครดิต`:''))}$('qSlip').value='';$('qAmt').value='';$('qMem').value=''}catch(x){if(!x||!x.silent)fail(x)}busy(b,false)});
+  try{const f=$('qSlip').files[0];if(f)b.textContent='กำลังอ่านสลิป…';const inf=await readSlip(f);if(f)b.textContent='กำลังบันทึก…';const slipId=await upload(f,true);if(f&&!slipId)throw{silent:1};
+    const why=[];if(!slipId)why.push('ไม่มีสลิป');else{if(lastDup)why.push('สลิปซ้ำกับที่เคยส่ง');if(!inf||inf.amount==null)why.push('อ่านยอดในสลิปไม่ได้');else if(Math.abs(paidAmt-inf.amount)>.004)why.push(`กรอก ${baht(paidAmt)} แต่สลิป ${baht(inf.amount)}`);if(inf&&inf.amount!=null&&inf.toOk===false)why.push('ไม่เห็นชื่อบัญชีก๊วนในสลิป')}const ok=!why.length;const sDate=inf&&inf.date&&inf.date<=today()?inf.date:today();
+    await save('payments',uid(),{memberId:$('qMem').value,amount:num($('qAmt').value),date:sDate,method:'transfer',billIds:[...$('qBills').querySelectorAll('input:checked')].map(i=>i.value),slipId:slipId||'',slipHash:lastHash,slipRef:lastRef,status:ok?'verified':'pending',note:(ok?'แนบสลิปจากหน้าโอนเงิน':why.join(' · ')+' รอแอดมินตรวจ')+(inf&&inf.sender?' · ผู้โอนในสลิป: '+inf.sender:''),slipAmt:inf&&inf.amount!=null?inf.amount:null,createdAt:Date.now()});
+    {const sel=selSum,ex=r2(paidAmt-sel);toast((ok?'รับสลิปแล้ว หักยอดเรียบร้อย':'บันทึกแล้ว · รอแอดมินอนุมัติ')+(sel&&ex>0.004?` · เกิน ${baht(ex)} เก็บเป็นเครดิต`:''))}$('qSlip').value='';$('qSlipInfo').hidden=true;$('qAmt').value='';$('qMem').value=''}catch(x){if(!x||!x.silent)fail(x)}busy(b,false)});
 $('fDrop').addEventListener('submit',async e=>{e.preventDefault();const b=$('dSave');busy(b,true);
   try{const name=$('dName').value.trim(),amt=num($('dAmt').value),date=$('dDate').value;if(!name||!amt)throw{silent:1};
-    const f=$('dSlip').files[0];const slipId=await upload(f);if(f&&!slipId)throw{silent:1};const hsh=lastHash;
+    const f=$('dSlip').files[0];await readSlip(f);const slipId=await upload(f);if(f&&!slipId)throw{silent:1};const hsh=lastHash,dRef=lastRef;
     let m=S.members.find(x=>x.name===name);let mid=m?m.id:uid();
     if(!m)await save('members',mid,{name,type:'dropin',phone:'',note:'',active:true,createdAt:Date.now()});
     const sid=uid();await save('sessions',sid,{kind:'surplus',date,title:'ค่าลูกขาจร',fixedAmount:amt,paidBy:'pool',attendees:[mid],charges:{[mid]:amt},createdAt:Date.now()});
-    await save('payments',uid(),{memberId:mid,amount:amt,date,method:'transfer',slipId:slipId||'',slipHash:hsh,status:'verified',note:'ค่าลูกขาจร เข้ายอดเกิน',createdAt:Date.now()});
+    await save('payments',uid(),{memberId:mid,amount:amt,date,method:'transfer',slipId:slipId||'',slipHash:hsh,slipRef:dRef,status:'verified',note:'ค่าลูกขาจร เข้ายอดเกิน',createdAt:Date.now()});
     toast(`บันทึกแล้ว · ${name} ${baht(amt)} เข้ายอดเกิน`);$('dName').value='';$('dAmt').value='';$('dSlip').value=''}catch(x){fail(x)}busy(b,false)});
 function renderWd(){const regs=S.members.filter(m=>m.type!=='dropin'&&m.active!==false);const a=num($('wAmt').value),per=regs.length?Math.ceil(a/regs.length-1e-9):0;$('wAvail').textContent='เงิน ADV ตอนนี้ '+baht(split().adv);$('wCalc').textContent=!a?'':$('wSplit').checked?`ADV ลดลง ${baht(a)} แล้วเรียกเก็บคืนจากสมาชิกประจำ ${regs.length} คน คนละ ${baht(per)}`:`ADV ลดลง ${baht(a)} (ไม่เรียกเก็บคืน)`}
 $('fWd').addEventListener('input',renderWd);
@@ -540,7 +582,7 @@ $('fWd').addEventListener('submit',async e=>{e.preventDefault();const b=$('wSave
     toast('บันทึกการเบิกแล้ว');$('wAmt').value='';$('wWhat').value='';$('wSlip').value='';renderWd()}catch(x){fail(x)}busy(b,false)});
 $('fAdv').addEventListener('submit',async e=>{e.preventDefault();const b=$('aSave');busy(b,true);
   try{const f=$('aSlip').files[0];const slipId=await upload(f);if(f&&!slipId)throw{silent:1};
-    await save('advances',uid(),{kind:$('aKind').value,personId:$('aWho').value,amount:num($('aAmt').value),date:$('aDate').value,purpose:$('aWhat').value.trim(),slipId:slipId||'',slipHash:lastHash,status:'verified',createdAt:Date.now()});
+    await save('advances',uid(),{kind:$('aKind').value,personId:$('aWho').value,amount:num($('aAmt').value),date:$('aDate').value,purpose:$('aWhat').value.trim(),slipId:slipId||'',slipHash:lastHash,slipRef:lastRef,status:'verified',createdAt:Date.now()});
     toast('บันทึกแล้ว');$('aAmt').value='';$('aWhat').value='';$('aSlip').value=''}catch(x){fail(x)}busy(b,false)});
 $('aWho').addEventListener('change',()=>{const v=advOwed()[$('aWho').value];if($('aKind').value==='repay'&&v>0)$('aAmt').value=v});
 
@@ -570,7 +612,7 @@ document.addEventListener('click',async e=>{
 });
 $('lateSlip').addEventListener('change',async()=>{const f=$('lateSlip').files[0];if(!f||!lateFor)return;toast('กำลังอัปโหลด…');
   try{const slipId=await upload(f);if(!slipId)return;const list=lateFor.col==='payments'?S.payments:S.advances;const o=list.find(x=>x.id===lateFor.id);const{id:_,...d}=o;
-    const upd={...d,slipId,slipHash:lastHash};if(lateFor.col==='payments'&&d.status==='pending')upd.status='verified',upd.verifiedAt=Date.now();await save(lateFor.col,lateFor.id,upd);toast('แนบสลิปแล้ว'+(upd.status==='verified'&&lateFor.col==='payments'?' · เปลี่ยนเป็นยืนยันแล้ว':''))}catch(x){fail(x)}});
+    const upd={...d,slipId,slipHash:lastHash,slipRef:lastRef};if(lateFor.col==='payments'&&d.status==='pending')upd.status='verified',upd.verifiedAt=Date.now();await save(lateFor.col,lateFor.id,upd);toast('แนบสลิปแล้ว'+(upd.status==='verified'&&lateFor.col==='payments'?' · เปลี่ยนเป็นยืนยันแล้ว':''))}catch(x){fail(x)}});
 
 /* ---- boot ---- */
 ['sDate','pDate','aDate','cDate','dDate','wDate'].forEach(i=>$(i).value=today());
@@ -588,12 +630,13 @@ async function loadUsers(){const{data,error}=await sb.rpc('list_users');users=er
 function renderUsers(){const box=$('userList');if(!box||!users)return;if(users.err){box.innerHTML=`<p class="mute">ยังดูรายชื่อไม่ได้ (ต้องรันโค้ด SQL list_users ก่อน)</p>`;return}
   const dt=s=>s?new Date(s).toLocaleString('th-TH',{day:'numeric',month:'short',year:'2-digit',hour:'2-digit',minute:'2-digit'}):'–';
   const free=S.members.filter(m=>!m.email);
+  {const sel=$('pwEmail');if(sel){const v=sel.value;sel.innerHTML='<option value="">— เลือก —</option>'+users.map(u=>{const m=S.members.find(x=>(x.email||'').toLowerCase()===(u.email||'').toLowerCase());return`<option value="${esc(u.email)}">${esc(u.email)}${m?' ('+esc(m.name)+')':''}</option>`}).join('');sel.value=v}}
   box.innerHTML=users.length?`<table class="stack"><thead><tr><th>อีเมล</th><th>สมัครเมื่อ</th><th>เข้าล่าสุด</th><th>ผูกกับ</th></tr></thead><tbody>${users.map(u=>{const m=S.members.find(x=>(x.email||'').toLowerCase()===(u.email||'').toLowerCase());return`<tr><td>${esc(u.email)}</td><td>${dt(u.created_at)}</td><td>${dt(u.last_sign_in_at)}</td><td>${m?esc(m.name):`<select data-link="${esc(u.email)}" aria-label="เลือกสมาชิก"><option value="">— ยังไม่ผูก —</option>${free.map(f=>`<option value="${esc(f.id)}">${esc(f.name)}</option>`).join('')}</select> <button class="sm" data-act="link" data-email="${esc(u.email)}">ผูก</button>`}</td></tr>`}).join('')}</tbody></table>`:'<p class="empty">ยังไม่มีใครสมัคร</p>'}
 async function start(session){
   me=session?.user||null;
   document.body.classList.toggle('out',!me);if(!me){$('login').hidden=false;document.querySelector('main').hidden=true;$('gsub').textContent='ระบบจัดการค่าลูกแบดของก๊วน';return}
   $('login').hidden=true;document.querySelector('main').hidden=false;
-  const{data:ad}=await sb.from('admins').select('email');canEdit=(ad||[]).some(a=>a.email.toLowerCase()===me.email.toLowerCase());
+  const{data:ad}=await sb.from('admins').select('email');canEdit=(ad||[]).some(a=>a.email.toLowerCase()===me.email.toLowerCase());roleKnown=true;
   document.body.classList.toggle('viewer',!canEdit);
   await loadAll();if(canEdit)loadUsers();
   sb.channel('docs').on('postgres_changes',{event:'*',schema:'public',table:'docs'},reload).subscribe();
@@ -619,6 +662,16 @@ $('fLogin').addEventListener('submit',async e=>{e.preventDefault();const up=e.su
   const r=up?await sb.auth.signUp({email,password}):await sb.auth.signInWithPassword({email,password});
   if(r.error){$('lMsg').textContent=(up?'สมัครไม่สำเร็จ: ':'เข้าระบบไม่สำเร็จ: ')+(/fetch/i.test(r.error.message)?'ต่อเซิร์ฟเวอร์ไม่ได้ ('+(window.APP_CONFIG||{}).url+')':/Invalid login/i.test(r.error.message)?'อีเมลหรือรหัสผ่านไม่ถูกต้อง':/registered/i.test(r.error.message)?'อีเมลนี้สมัครแล้ว กด "เข้าสู่ระบบ" แทน':r.error.message);return}
   if(up&&!r.data.session){$('lMsg').textContent='สมัครแล้ว แต่ระบบยังต้องยืนยันอีเมล แจ้งแอดมินให้ปิด Confirm email'}else $('lMsg').textContent=''});
+$('pwGen').onclick=()=>{const c='abcdefghjkmnpqrstuvwxyz23456789';$('pwNew').value=Array.from(crypto.getRandomValues(new Uint32Array(8)),n=>c[n%c.length]).join('')};
+$('fPw').addEventListener('submit',async e=>{e.preventDefault();const b=$('pwSave');busy(b,true);const em=$('pwEmail').value,pw=$('pwNew').value;
+  try{const{error}=await sb.rpc('admin_set_password',{target_email:em,new_password:pw});if(error)throw error;toast('ตั้งรหัสแล้ว ส่งรหัสให้เจ้าของบัญชีได้เลย');}
+  catch(x){toast(/admin_set_password|function/i.test(x.message||'')?'ต้องรันโค้ด SQL admin_set_password ก่อน':'ตั้งรหัสไม่สำเร็จ: '+(x.message||''))}busy(b,false)});
+document.addEventListener('submit',async e=>{if(e.target.id==='pwF'){e.preventDefault();const pw=$('pwMine').value;if(pw.length<6){toast('รหัสผ่านอย่างน้อย 6 ตัว');return}
+  const{error}=await sb.auth.updateUser({password:pw});toast(error?'เปลี่ยนรหัสไม่สำเร็จ: '+error.message:'เปลี่ยนรหัสผ่านแล้ว');if(!error){$('pwMine').value='';$('who').open=false}return}});
+document.addEventListener('submit',async e=>{if(e.target.id!=='renameF')return;e.preventDefault();const nm=$('renameIn').value.trim();if(!nm||!myMember)return;
+  if(S.members.some(m=>m.id!==myMember.id&&m.name===nm)){toast('ชื่อนี้มีคนใช้แล้ว');return}
+  try{if(canEdit){const{id:_,...d}=myMember;await save('members',myMember.id,{...d,name:nm})}else{const{error}=await sb.rpc('rename_me',{new_name:nm});if(error)throw error;await loadAll()}
+    $('who').open=false;$('who').innerHTML='';applyRO();toast('เปลี่ยนชื่อแล้ว')}catch(x){toast(/rename_me|function/i.test(x.message||'')?'ยังเปลี่ยนชื่อเองไม่ได้ ให้แอดมินรันโค้ด SQL rename_me ก่อน':'เปลี่ยนชื่อไม่สำเร็จ')}});
 document.addEventListener('click',e=>{if(e.target.id==='logout')sb.auth.signOut()});
 }
 </script>

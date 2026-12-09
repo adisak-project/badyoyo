@@ -418,8 +418,8 @@ function pool(){
 }
 
 /* ---- render ---- */
-function memberOpts(sel,{pool:withPool,all,active}={}){
-  const list=S.members.filter(m=>!active||m.active!==false).sort((a,b)=>a.name.localeCompare(b.name,'th'));
+function memberOpts(sel,{pool:withPool,all,active,regular}={}){
+  const list=S.members.filter(m=>(!active||m.active!==false)&&(!regular||m.type!=='dropin'||(myMember&&m.id===myMember.id))).sort((a,b)=>a.name.localeCompare(b.name,'th'));
   const cur=sel.value;
   sel.innerHTML=(all?'<option value="">ทุกคน</option>':'')+(withPool?'<option value="pool">ใช้เงิน ADV / กองกลาง</option>':'')+(!all&&!withPool?'<option value="">— เลือก —</option>':'')+list.map(m=>`<option value="${esc(m.id)}">${esc(m.name)}${m.type==='dropin'?' (ขาจร)':''}</option>`).join('');
   if([...sel.options].some(o=>o.value===cur))sel.value=cur;
@@ -450,7 +450,7 @@ function render(){
   $('setRO').textContent=canEdit?'':(S.settings.payInfo?'ช่องทางโอน: '+S.settings.payInfo:'');
 
   // selects
-  memberOpts($('sPaid'),{pool:true});setTimeout(renderQBills);memberOpts($('wWho'));renderWd();$('dList').innerHTML=S.members.filter(m=>m.type==='dropin').map(m=>`<option value="${esc(m.name)}">`).join('');memberOpts($('qMem'),{active:true});renderQOwe();memberOpts($('pMem'),{active:false});memberOpts($('aWho'));memberOpts($('pFiltM'),{all:true});
+  memberOpts($('sPaid'),{pool:true});setTimeout(renderQBills);memberOpts($('wWho'));renderWd();$('dList').innerHTML=S.members.filter(m=>m.type==='dropin').map(m=>`<option value="${esc(m.name)}">`).join('');memberOpts($('qMem'),{active:true,regular:true});renderQOwe();memberOpts($('pMem'),{active:false});memberOpts($('aWho'));memberOpts($('pFiltM'),{all:true});
   renderPeople();renderCalc();renderPayOwe();
 
   // sessions

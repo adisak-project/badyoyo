@@ -126,14 +126,6 @@ textarea.out{min-height:180px;font-size:14px}
 <p class="note" id="roNote" hidden>คุณกำลังดูแบบอ่านอย่างเดียว ถ้าโอนแล้ว ส่งสลิปให้แอดมิน (เต๋า) แล้วยอดค้างจะถูกหักให้</p>
 
 <section id="s-overview">
-<form class="card adm" id="fDrop" style="margin-bottom:20px">
-<h2>รับเงินขาจร (เข้ายอดเกิน ไม่เข้า ADV)</h2>
-<div class="row"><div><label for="dName">ชื่อขาจร</label><input id="dName" list="dList" required maxlength="40" placeholder="พิมพ์ชื่อ หรือเลือกคนเดิม"><datalist id="dList"></datalist></div>
-<div><label for="dAmt">จำนวนเงิน (บาท)</label><input id="dAmt" type="number" min="1" step="any" inputmode="decimal" required></div></div>
-<div class="row"><div><label for="dDate">วันที่</label><input id="dDate" type="date" required></div>
-<div><label for="dSlip">สลิป (ถ้ามี)</label><input id="dSlip" type="file" accept="image/*,application/pdf"></div></div>
-<div class="btns"><button class="pri" id="dSave">บันทึกเงินขาจร</button></div>
-</form>
 <div class="grid2">
 <div class="card">
 <h2>ใครค้างเท่าไร</h2>
@@ -178,6 +170,14 @@ textarea.out{min-height:180px;font-size:14px}
 <p class="mute" id="qRO" hidden>ให้แอดมินใส่อีเมลของคุณในรายชื่อสมาชิก แล้วจะแนบสลิปเองได้ หรือส่งสลิปในไลน์กลุ่มก็ได้</p>
 </div>
 </div>
+<form class="card adm" id="fDrop" style="margin-top:20px">
+<h2>รับเงินขาจร (เข้ายอดเกิน ไม่เข้า ADV)</h2>
+<div class="row"><div><label for="dName">ชื่อขาจร</label><input id="dName" list="dList" required maxlength="40" placeholder="พิมพ์ชื่อ หรือเลือกคนเดิม"><datalist id="dList"></datalist></div>
+<div><label for="dAmt">จำนวนเงิน (บาท)</label><input id="dAmt" type="number" min="1" step="any" inputmode="decimal" required></div></div>
+<div class="row"><div><label for="dDate">วันที่</label><input id="dDate" type="date" required></div>
+<div><label for="dSlip">สลิป (ถ้ามี)</label><input id="dSlip" type="file" accept="image/*,application/pdf"></div></div>
+<div class="btns"><button class="pri" id="dSave">บันทึกเงินขาจร</button></div>
+</form>
 </section>
 
 <section id="s-sessions">

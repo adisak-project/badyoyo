@@ -7,7 +7,9 @@
 <link rel="icon" href="icon-192.png">
 <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@500;600&family=Sarabun:wght@400;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#f6f7f2,#0d1510);--card:light-dark(#fff,#15211a);--ink:light-dark(#14201a,#e8efe9);--mute:light-dark(#5b6b61,#9db0a3);--line:light-dark(#dfe5dc,#25352b)}
+:root{--ld0:#f6f7f2;--ld1:#fff;--ld2:#14201a;--ld3:#5b6b61;--ld4:#dfe5dc;--ld5:#e6f2e9;--ld6:#1d6b3b}@media(prefers-color-scheme:dark){:root{--ld0:#0d1510;--ld1:#15211a;--ld2:#e8efe9;--ld3:#9db0a3;--ld4:#25352b;--ld5:#1d3a27;--ld6:#86efac}}
+
+:root{color-scheme:light dark;--bg:var(--ld0);--card:var(--ld1);--ink:var(--ld2);--mute:var(--ld3);--line:var(--ld4)}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 Sarabun,system-ui,sans-serif}
 header{background:#14532d;color:#fff;padding:28px max(5vw,16px)}header h1{font:600 clamp(26px,5vw,38px)/1.15 Kanit,sans-serif;margin:0}header p{margin:6px 0 0;opacity:.9}
 nav{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}nav a{color:#14532d;background:#facc15;border-radius:99px;padding:4px 14px;text-decoration:none;font-weight:600;font-size:15px}
@@ -17,10 +19,10 @@ h3{font:600 19px Kanit,sans-serif;margin:24px 0 6px}
 ol,ul{padding-left:24px}li{margin:4px 0}
 .box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 18px;margin:12px 0}
 .tip{border-left:4px solid #facc15}
-b.m{background:light-dark(#e6f2e9,#1d3a27);padding:0 6px;border-radius:6px;white-space:nowrap}
+b.m{background:var(--ld5);padding:0 6px;border-radius:6px;white-space:nowrap}
 pre{white-space:pre-wrap;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;font:15px/1.6 Sarabun,sans-serif}
 button{font:600 15px Kanit,sans-serif;background:#1d6b3b;color:#fff;border:0;border-radius:10px;padding:10px 16px;min-height:44px;cursor:pointer}
-a{color:light-dark(#1d6b3b,#86efac)}
+a{color:var(--ld6)}
 figure.shot{margin:14px 0 18px;text-align:center}figure.shot img{width:100%;max-width:340px;border-radius:14px;border:1px solid var(--line);box-shadow:0 6px 20px rgba(0,0,0,.08);background:#fff}
 figcaption{font-size:14px;color:var(--mute);margin-top:6px}
 .pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;align-items:start}.pair figure.shot{margin:0}

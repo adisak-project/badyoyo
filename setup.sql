@@ -26,18 +26,22 @@ $$;
 -- non-admin payments: slip attached and not seen before => verified, else pending
 create or replace function public.guard_payment() returns trigger
 language plpgsql security definer set search_path=public as $$
-declare h text;
+declare h text; r text;
 begin
   new.updated_at := now();
   if new.col <> 'payments' or auth.uid() is null or public.is_admin() then return new; end if;
+  -- สมาชิกทั่วไป: ห้ามบันทึกเงินสด / ห้ามยืนยันเอง
   h := coalesce(new.data->>'slipHash','');
+  r := coalesce(new.data->>'slipRef','');
   if coalesce(new.data->>'slipId','') <> '' and h <> ''
-     and not exists(select 1 from public.docs where col='payments' and data->>'slipHash'=h and id<>new.id) then
+     and coalesce(new.data->>'status','') = 'verified'
+     and not exists(select 1 from public.docs where col in ('payments','advances') and id<>new.id
+                    and (data->>'slipHash'=h or (r<>'' and data->>'slipRef'=r))) then
     new.data := new.data || jsonb_build_object('status','verified');
   else
     new.data := new.data || jsonb_build_object('status','pending');
   end if;
-  new.data := new.data || jsonb_build_object('byMember',true);
+  new.data := new.data || jsonb_build_object('byMember',true,'method','transfer');
   return new;
 end $$;
 drop trigger if exists guard_payment on public.docs;

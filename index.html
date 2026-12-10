@@ -365,7 +365,7 @@ const num=v=>{const n=parseFloat(v);return isFinite(n)?n:0};
 const r2=n=>Math.round(n*100)/100;
 const baht=n=>(Math.round(n*100)/100).toLocaleString('th-TH',{maximumFractionDigits:2})+' ฿';
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
-/* bills dated in the future stay hidden (not owed, not deducted from ADV) until their day */
+/* bills dated in the future: members' charges stay hidden until their day; money spent from ADV is deducted right away */
 /* bill order for paying: by date; on the same day the ADV deposit bill comes first */
 const billOrder=(a,b)=>a.date.localeCompare(b.date)||((a.kind==='fixed')?0:1)-((b.kind==='fixed')?0:1)||(a.createdAt||0)-(b.createdAt||0);
 /* which bills a payment targets: the ones ticked; if none were ticked and the amount equals exactly one of the member's bills, that bill (e.g. 250 = ADV deposit) */
@@ -417,18 +417,18 @@ function balances(upTo){
 }
 function advOwed(){
   const o={};const add=(id,v)=>{o[id]=r2((o[id]||0)+v)};
-  for(const s of liveSes())if(s.kind!=='fixed'&&s.paidBy&&s.paidBy!=='pool')add(s.paidBy,sesCalc(s).gross);
+  for(const s of S.sessions)if(s.kind!=='fixed'&&s.paidBy&&s.paidBy!=='pool')add(s.paidBy,sesCalc(s).gross);
   for(const a of S.advances){if(a.kind==='advance')add(a.personId,num(a.amount));else if(a.kind==='repay'&&a.status!=='rejected')add(a.personId,-num(a.amount))}
   return o;
 }
 function advTarget(){return r2(liveSes().filter(s=>s.kind==='fixed').reduce((a,s)=>a+sesCalc(s).collected,0)+num(S.settings.openingPool))}
 /* rule: cash refills ADV up to target first; only money beyond target is surplus */
 /* drop-in money (surplus items) never enters ADV; discounts are paid out of surplus */
-function split(){const cash=pool(),t=advTarget();let direct=num(S.settings.openingSurplus);for(const it of alloc().items)if(it.kind==='surplus')for(const r of Object.values(it.rows))direct+=r.amt-r.left;for(const s of liveSes())if((s.kind||'split')==='split')direct-=num(s.discount);for(const a of S.advances)if(a.kind==='withdraw'&&a.from==='surplus'&&a.status!=='rejected')direct-=num(a.amount);direct=r2(direct);const mem=r2(cash-direct);return{cash,tgt:t,adv:t?r2(Math.min(mem,t)):mem,sur:r2(direct+(t?Math.max(0,mem-t):0))}}
+function split(){const cash=pool(),t=advTarget();let direct=num(S.settings.openingSurplus);for(const it of alloc().items)if(it.kind==='surplus')for(const r of Object.values(it.rows))direct+=r.amt-r.left;for(const s of S.sessions)if((s.kind||'split')==='split')direct-=num(s.discount);for(const a of S.advances)if(a.kind==='withdraw'&&a.from==='surplus'&&a.status!=='rejected')direct-=num(a.amount);direct=r2(direct);const mem=r2(cash-direct);return{cash,tgt:t,adv:t?r2(Math.min(mem,t)):mem,sur:r2(direct+(t?Math.max(0,mem-t):0))}}
 function pool(){
   let p=num(S.settings.openingPool)+num(S.settings.openingSurplus);
   for(const x of S.payments)if(x.status==='verified')p+=num(x.amount);
-  for(const s of liveSes())if(!s.paidBy||s.paidBy==='pool')p-=sesCalc(s).gross;
+  for(const s of S.sessions)if(!s.paidBy||s.paidBy==='pool')p-=sesCalc(s).gross; /* money already spent, even for a bill dated later */
   for(const a of S.advances)if((a.kind==='repay'||a.kind==='withdraw')&&a.status!=='rejected')p-=num(a.amount);
   return r2(p);
 }
@@ -481,7 +481,7 @@ function render(){
   // advances
   const ad=Object.entries(A).filter(([,v])=>Math.abs(v)>0.004);
   $('advSum').innerHTML=ad.length?`<table class="stack"><thead><tr><th>ชื่อ</th><th class="n">ก๊วนต้องโอนคืน</th></tr></thead><tbody>${ad.map(([id,v])=>`<tr><td>${esc(mName(id))}</td><td class="n ${v>0?'neg':'pos'}">${v<0?'โอนเกิน ':''}${baht(Math.abs(v))}</td></tr>`).join('')}</tbody></table>`:'<p class="empty">ไม่มียอดค้างโอนคืน</p>';
-  const auto=liveSes().filter(s=>s.kind!=='fixed'&&s.paidBy&&s.paidBy!=='pool').map(s=>({id:'ses-'+s.id,kind:'advance',personId:s.paidBy,amount:sesCalc(s).total,date:s.date,purpose:'จ่ายรอบตี '+(s.title||''),auto:true}));
+  const auto=S.sessions.filter(s=>s.kind!=='fixed'&&s.paidBy&&s.paidBy!=='pool').map(s=>({id:'ses-'+s.id,kind:'advance',personId:s.paidBy,amount:sesCalc(s).total,date:s.date,purpose:'จ่ายรอบตี '+(s.title||''),auto:true}));
   const advs=[...S.advances,...auto].sort((a,b)=>b.date.localeCompare(a.date));
   $('advList').innerHTML=advs.length?`<table class="stack"><thead><tr><th>วันที่</th><th>รายการ</th><th class="n">จำนวน</th><th>สลิป</th><th></th></tr></thead><tbody>${advs.map(a=>`<tr><td>${thd(a.date)}</td><td>${a.kind==='repay'?'<span class="pill p-ok">โอนคืน</span>':a.kind==='withdraw'?(a.from==='surplus'?'<span class="pill p-rej">เบิกยอดเกิน</span>':'<span class="pill p-rej">เบิก ADV</span>'):'<span class="pill p-pend">สำรองจ่าย</span>'} ${a.from==='surplus'&&a.personId==='pool'?'':esc(mName(a.personId))}<div class="mute">${esc(a.purpose||'')}</div></td><td class="n">${baht(num(a.amount))}</td><td>${a.auto?'<span class="mute">จากรอบตี</span>':slipHtml(a.slipId)}</td><td class="n adm">${a.auto?'':`${a.slipId?'':`<button class="sm" data-act="late" data-col="advances" data-id="${esc(a.id)}">แนบสลิป</button> `}<button class="sm danger" data-act="del" data-col="advances" data-id="${esc(a.id)}">ลบ</button>`}</td></tr>`).join('')}</tbody></table>`:'<p class="empty">ยังไม่มีรายการ</p>';
 

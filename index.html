@@ -305,6 +305,7 @@ textarea.out{min-height:180px;font-size:14px}
 <div class="calc" id="wCalc"></div>
 <div class="btns"><button class="pri" id="wSave">บันทึกการเบิก</button></div>
 </form>
+<div class="card" style="margin-bottom:20px"><h2>ประวัติเงินออกจากกองกลาง</h2><p class="mute">ทุกรายการที่ใช้เงิน ADV / ยอดเกิน: เบิกเงิน, รอบตีที่เลือก "จ่ายก่อนโดย เงิน ADV", และโอนคืนคนที่สำรองจ่าย</p><div id="outList"></div></div>
 <p class="note">เงินสำรองจ่าย คือเงินที่ใครสักคนออกให้ก๊วนไปก่อน (เช่น ซื้อลูกยกหลอด ค่าคอร์ทล่วงหน้า) ก๊วนต้องโอนคืนจากกองกลาง แล้วแนบสลิปการโอนคืน รอบตีที่เลือก "ใครจ่ายไปก่อน" เป็นสมาชิก จะนับเป็นเงินสำรองจ่ายให้อัตโนมัติ</p>
 <div class="grid2">
 <form class="card adm" id="fAdv">
@@ -472,6 +473,12 @@ function render(){
   // sessions
   const ses=[...S.sessions].sort((a,b)=>b.date.localeCompare(a.date)||(b.createdAt||0)-(a.createdAt||0));
   $('sesList').innerHTML=ses.length?`<table class="stack"><thead><tr><th>วันที่</th><th>รายละเอียด</th><th class="n">รวม</th><th class="n">ต่อคน</th><th></th></tr></thead><tbody>${ses.map(s=>{const c=sesCalc(s);return`<tr><td>${thd(s.date)}${s.date>today()?'<div><span class="pill p-pend">ยังไม่ถึงรอบ</span></div>':''}</td><td>${esc(s.title||'')}<div class="mute">${esc(sesDesc(s))} · ${c.n} คน</div><div class="mute">${(s.attendees||[]).map(id=>esc(mName(id))).join(', ')}</div></td><td class="n">${baht(c.fixed?c.collected:c.total)}</td><td class="n">${baht(c.per)}</td><td class="n adm"><button class="sm" data-act="editSes" data-id="${esc(s.id)}">แก้</button> <button class="sm danger" data-act="del" data-col="sessions" data-id="${esc(s.id)}">ลบ</button></td></tr>`}).join('')}</tbody></table>`:'<p class="empty">ยังไม่มีรอบตี เริ่มจากเพิ่มสมาชิก แล้วบันทึกรอบแรก</p>';
+
+  // money out of the pool (ADV / surplus), one place
+  {const out=[];for(const x of S.sessions)if((x.kind||'split')==='split'&&(!x.paidBy||x.paidBy==='pool')){const c=sesCalc(x);if(c.gross>0)out.push({date:x.date,c:x.createdAt,what:x.title||shortName(x),how:'receiver' in x?`เบิกเงิน${x.receiver?' · ผู้รับ '+mName(x.receiver):''} · หารคืน ${c.n} คน`:`รอบตี จ่ายก่อนโดย เงิน ADV · หาร ${c.n} คน`,from:num(x.discount)?`ADV + ยอดเกิน ${baht(num(x.discount))}`:'ADV',amt:c.gross,fut:x.date>today()})}
+   for(const a of S.advances)if((a.kind==='withdraw'||a.kind==='repay')&&a.status!=='rejected')out.push({date:a.date,c:a.createdAt,what:a.purpose||(a.kind==='repay'?'โอนคืน':'เบิกเงิน'),how:a.kind==='repay'?'โอนคืนให้ '+mName(a.personId):'เบิกเงิน'+(a.personId&&a.personId!=='pool'?' · ผู้รับ '+mName(a.personId):'')+(a.from==='surplus'?'':' · ไม่หารคืน'),from:a.from==='surplus'?'ยอดเกิน':'ADV',amt:num(a.amount)});
+   out.sort((a,b)=>b.date.localeCompare(a.date)||(b.c||0)-(a.c||0));
+   $('outList').innerHTML=out.length?`<table class="stack"><thead><tr><th>วันที่</th><th>รายการ</th><th>จาก</th><th class="n">จำนวน</th></tr></thead><tbody>${out.map(o=>`<tr><td>${thd(o.date)}${o.fut?'<div><span class="pill p-pend">บิลขึ้นวันนั้น</span></div>':''}</td><td>${esc(o.what)}<div class="mute">${esc(o.how)}</div></td><td>${esc(o.from)}</td><td class="n">${baht(o.amt)}</td></tr>`).join('')}</tbody></table>`:'<p class="empty">ยังไม่มีรายการ</p>'}
 
   // payments
   const pf=$('pFilt').value,pm=$('pFiltM').value;

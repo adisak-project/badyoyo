@@ -239,7 +239,7 @@ textarea.out{min-height:180px;font-size:14px}
 <div class="grid2">
 <form class="card adm" id="fSes">
 <h2 id="sesTitle">เพิ่มรอบตี / รายการเรียกเก็บ</h2>
-<div class="row"><div><label for="sDate">วันที่</label><input id="sDate" type="date" required></div>
+<div class="row"><div><label for="sDate">วันที่เรียกเก็บ (บิลขึ้นวันนี้)</label><input id="sDate" type="date" required></div>
 <div><label for="sName">ชื่อรายการ / สนาม</label><input id="sName" maxlength="60"></div></div>
 <label for="sKind">แบบการเก็บเงิน</label>
 <select id="sKind"><option value="split">หารค่าใช้จ่าย (ค่าลูก / ค่าคอร์ท)</option><option value="fixed">เก็บคนละเท่ากัน เข้า ADV</option><option value="surplus">เก็บคนละเท่ากัน เข้ายอดเกิน (เช่น ขาจร)</option></select>
@@ -254,6 +254,7 @@ textarea.out{min-height:180px;font-size:14px}
 <label class="chip" style="width:max-content;margin-top:12px"><input type="checkbox" id="sRound" checked> ปัดเศษขึ้นเป็นบาทเต็ม</label>
 <label for="sPaid">ใครจ่ายไปก่อน</label>
 <select id="sPaid"></select>
+<div id="sAdvBox"><label for="sAdvDate">วันที่เบิกเงิน ADV (หัก ADV วันนี้)</label><input id="sAdvDate" type="date"><small class="mute">เบิกก่อนแล้วค่อยหารทีหลังได้ เช่น เบิกวันที่ 10 เรียกเก็บวันที่ 11</small></div>
 </div>
 <div id="fixedBox" hidden>
 <label for="sFixed">เก็บคนละ (บาท)</label><input id="sFixed" type="number" min="0" step="any" inputmode="decimal">
@@ -297,11 +298,12 @@ textarea.out{min-height:180px;font-size:14px}
 <p class="mute" id="wAvail"></p>
 <p class="note" style="margin:6px 0 0">ซื้อลูกด้วยเงิน ADV แล้วหารกัน บันทึกที่นี่ <b>หรือ</b> สร้างรอบตีแบบ "จ่ายก่อนโดย เงิน ADV" อย่างใดอย่างหนึ่งพอ ทำทั้งสองที่จะหักซ้ำ</p>
 <div class="row"><div><label for="wAmt">จำนวนเงิน (บาท)</label><input id="wAmt" type="number" min="1" step="any" inputmode="decimal" required></div>
-<div><label for="wDate">วันที่</label><input id="wDate" type="date" required></div></div>
+<div><label for="wDate">วันที่เบิก (หัก ADV วันนี้)</label><input id="wDate" type="date" required></div></div>
 <label for="wWhat">เบิกไปทำอะไร</label><input id="wWhat" maxlength="100" required placeholder="เช่น ซื้อลูก 1 หลอด, ค่าคอร์ท">
 <div class="row"><div><label for="wWho">ใครเป็นคนรับเงิน</label><select id="wWho"></select></div>
 <div><label for="wSlip">ใบเสร็จ / สลิป (ถ้ามี)</label><input id="wSlip" type="file" accept="image/*,application/pdf"></div></div>
 <label class="chip" id="wSplitL" style="width:max-content;margin-top:12px"><input type="checkbox" id="wSplit" checked> หารคืนจากสมาชิกประจำ ให้ ADV กลับมาครบ</label>
+<div id="wBillBox"><label for="wBillDate">วันที่เรียกเก็บ (บิลขึ้นให้สมาชิกวันนี้)</label><input id="wBillDate" type="date"></div>
 <div class="calc" id="wCalc"></div>
 <div class="btns"><button class="pri" id="wSave">บันทึกการเบิก</button></div>
 </form>
@@ -429,7 +431,7 @@ function split(){const cash=pool(),t=advTarget();let direct=num(S.settings.openi
 function pool(){
   let p=num(S.settings.openingPool)+num(S.settings.openingSurplus);
   for(const x of S.payments)if(x.status==='verified')p+=num(x.amount);
-  for(const s of S.sessions)if(!s.paidBy||s.paidBy==='pool')p-=sesCalc(s).gross; /* money already spent, even for a bill dated later */
+  for(const s of S.sessions)if((!s.paidBy||s.paidBy==='pool')&&(s.advDate||'')<=today())p-=sesCalc(s).gross; /* money already spent, even for a bill dated later */
   for(const a of S.advances)if((a.kind==='repay'||a.kind==='withdraw')&&a.status!=='rejected')p-=num(a.amount);
   return r2(p);
 }
@@ -472,13 +474,13 @@ function render(){
 
   // sessions
   const ses=[...S.sessions].sort((a,b)=>b.date.localeCompare(a.date)||(b.createdAt||0)-(a.createdAt||0));
-  $('sesList').innerHTML=ses.length?`<table class="stack"><thead><tr><th>วันที่</th><th>รายละเอียด</th><th class="n">รวม</th><th class="n">ต่อคน</th><th></th></tr></thead><tbody>${ses.map(s=>{const c=sesCalc(s);return`<tr><td>${thd(s.date)}${s.date>today()?'<div><span class="pill p-pend">ยังไม่ถึงรอบ</span></div>':''}</td><td>${esc(s.title||'')}<div class="mute">${esc(sesDesc(s))} · ${c.n} คน</div><div class="mute">${(s.attendees||[]).map(id=>esc(mName(id))).join(', ')}</div></td><td class="n">${baht(c.fixed?c.collected:c.total)}</td><td class="n">${baht(c.per)}</td><td class="n adm"><button class="sm" data-act="editSes" data-id="${esc(s.id)}">แก้</button> <button class="sm danger" data-act="del" data-col="sessions" data-id="${esc(s.id)}">ลบ</button></td></tr>`}).join('')}</tbody></table>`:'<p class="empty">ยังไม่มีรอบตี เริ่มจากเพิ่มสมาชิก แล้วบันทึกรอบแรก</p>';
+  $('sesList').innerHTML=ses.length?`<table class="stack"><thead><tr><th>วันที่</th><th>รายละเอียด</th><th class="n">รวม</th><th class="n">ต่อคน</th><th></th></tr></thead><tbody>${ses.map(s=>{const c=sesCalc(s);return`<tr><td>${thd(s.date)}${s.date>today()?'<div><span class="pill p-pend">ยังไม่ถึงรอบ</span></div>':''}</td><td>${esc(s.title||'')}<div class="mute">${esc(sesDesc(s))} · ${c.n} คน${s.advDate&&s.advDate!==s.date?` · เบิก ADV ${thd(s.advDate)}`:''}</div><div class="mute">${(s.attendees||[]).map(id=>esc(mName(id))).join(', ')}</div></td><td class="n">${baht(c.fixed?c.collected:c.total)}</td><td class="n">${baht(c.per)}</td><td class="n adm"><button class="sm" data-act="editSes" data-id="${esc(s.id)}">แก้</button> <button class="sm danger" data-act="del" data-col="sessions" data-id="${esc(s.id)}">ลบ</button></td></tr>`}).join('')}</tbody></table>`:'<p class="empty">ยังไม่มีรอบตี เริ่มจากเพิ่มสมาชิก แล้วบันทึกรอบแรก</p>';
 
   // money out of the pool (ADV / surplus), one place
-  {const out=[];for(const x of S.sessions)if((x.kind||'split')==='split'&&(!x.paidBy||x.paidBy==='pool')){const c=sesCalc(x);if(c.gross>0)out.push({date:x.date,c:x.createdAt,what:x.title||shortName(x),how:'receiver' in x?`เบิกเงิน${x.receiver?' · ผู้รับ '+mName(x.receiver):''} · หารคืน ${c.n} คน`:`รอบตี จ่ายก่อนโดย เงิน ADV · หาร ${c.n} คน`,from:num(x.discount)?`ADV + ยอดเกิน ${baht(num(x.discount))}`:'ADV',amt:c.gross,fut:x.date>today()})}
+  {const out=[];for(const x of S.sessions)if((x.kind||'split')==='split'&&(!x.paidBy||x.paidBy==='pool')){const c=sesCalc(x);if(c.gross>0)out.push({date:x.advDate||x.date,bill:x.date,c:x.createdAt,what:x.title||shortName(x),how:'receiver' in x?`เบิกเงิน${x.receiver?' · ผู้รับ '+mName(x.receiver):''} · หารคืน ${c.n} คน`:`รอบตี จ่ายก่อนโดย เงิน ADV · หาร ${c.n} คน`,from:num(x.discount)?`ADV + ยอดเกิน ${baht(num(x.discount))}`:'ADV',amt:c.gross,fut:(x.advDate||'')>today()})}
    for(const a of S.advances)if((a.kind==='withdraw'||a.kind==='repay')&&a.status!=='rejected')out.push({date:a.date,c:a.createdAt,what:a.purpose||(a.kind==='repay'?'โอนคืน':'เบิกเงิน'),how:a.kind==='repay'?'โอนคืนให้ '+mName(a.personId):'เบิกเงิน'+(a.personId&&a.personId!=='pool'?' · ผู้รับ '+mName(a.personId):'')+(a.from==='surplus'?'':' · ไม่หารคืน'),from:a.from==='surplus'?'ยอดเกิน':'ADV',amt:num(a.amount)});
    out.sort((a,b)=>b.date.localeCompare(a.date)||(b.c||0)-(a.c||0));
-   $('outList').innerHTML=out.length?`<table class="stack"><thead><tr><th>วันที่</th><th>รายการ</th><th>จาก</th><th class="n">จำนวน</th></tr></thead><tbody>${out.map(o=>`<tr><td>${thd(o.date)}${o.fut?'<div><span class="pill p-pend">บิลขึ้นวันนั้น</span></div>':''}</td><td>${esc(o.what)}<div class="mute">${esc(o.how)}</div></td><td>${esc(o.from)}</td><td class="n">${baht(o.amt)}</td></tr>`).join('')}</tbody></table>`:'<p class="empty">ยังไม่มีรายการ</p>'}
+   $('outList').innerHTML=out.length?`<table class="stack"><thead><tr><th>วันที่</th><th>รายการ</th><th>จาก</th><th class="n">จำนวน</th></tr></thead><tbody>${out.map(o=>`<tr><td>${thd(o.date)}${o.fut?'<div><span class="pill p-pend">ยังไม่ถึงวันเบิก</span></div>':''}${o.bill&&o.bill!==o.date?`<div class="mute">เรียกเก็บ ${thd(o.bill)}${o.bill>today()?' (ยังไม่ถึง)':''}</div>`:''}</td><td>${esc(o.what)}<div class="mute">${esc(o.how)}</div></td><td>${esc(o.from)}</td><td class="n">${baht(o.amt)}</td></tr>`).join('')}</tbody></table>`:'<p class="empty">ยังไม่มีรายการ</p>'}
 
   // payments
   const pf=$('pFilt').value,pm=$('pFiltM').value;
@@ -530,9 +532,9 @@ function renderPeople(){
   const list=S.members.filter(m=>m.active!==false||sel.has(m.id)).sort((a,b)=>a.type.localeCompare(b.type)||a.name.localeCompare(b.name,'th'));
   box.innerHTML=list.length?list.map(m=>`<label class="chip"><input type="checkbox" value="${esc(m.id)}" ${sel.has(m.id)?'checked':''}>${esc(m.name)}${m.type==='dropin'?' <small>(จร)</small>':''}</label>`).join(''):'<span class="mute">เพิ่มสมาชิกก่อนในแท็บ "สมาชิก"</span>';
 }
-function formSes(){const k=$('sKind').value;return{kind:k,date:$('sDate').value,title:$('sName').value.trim(),fixedAmount:k!=='split'?num($('sFixed').value):0,shuttleCount:num($('sCount').value),shuttlePrice:num($('sPrice').value),shipping:num($('sShip').value),discount:num($('sDisc').value),roundUp:$('sRound').checked,courtFee:num($('sCourt').value),dropinExtra:num($('sDrop').value),paidBy:k!=='split'?'pool':($('sPaid').value||'pool'),attendees:[...$('sPeople').querySelectorAll('input:checked')].map(i=>i.value)}}
+function formSes(){const k=$('sKind').value;return{kind:k,date:$('sDate').value,title:$('sName').value.trim(),fixedAmount:k!=='split'?num($('sFixed').value):0,shuttleCount:num($('sCount').value),shuttlePrice:num($('sPrice').value),shipping:num($('sShip').value),discount:num($('sDisc').value),roundUp:$('sRound').checked,courtFee:num($('sCourt').value),dropinExtra:num($('sDrop').value),paidBy:k!=='split'?'pool':($('sPaid').value||'pool'),advDate:k==='split'&&($('sPaid').value||'pool')==='pool'?($('sAdvDate').value||today()):'',attendees:[...$('sPeople').querySelectorAll('input:checked')].map(i=>i.value)}}
 function renderCalc(){
-  const s=formSes(),c=sesCalc(s);$('sN').textContent=c.n;$('surAvail').textContent='ยอดเกินที่มีตอนนี้ '+baht(split().sur);$('splitBox').hidden=s.kind!=='split';$('fixedBox').hidden=s.kind==='split';
+  const s=formSes(),c=sesCalc(s);$('sN').textContent=c.n;$('surAvail').textContent='ยอดเกินที่มีตอนนี้ '+baht(split().sur);$('splitBox').hidden=s.kind!=='split';$('sAdvBox').hidden=s.paidBy!=='pool';$('fixedBox').hidden=s.kind==='split';
   if(c.fixed){$('sCalc').innerHTML=`เก็บคนละ <b>${baht(c.per)}</b> × ${c.n} คน = เข้า${s.kind==='surplus'?'ยอดเกิน':' ADV'} ${baht(c.collected)}`;return}
   const drop=s.attendees.filter(id=>S.members.find(m=>m.id===id)?.type==='dropin').length;
   $('sCalc').innerHTML=`ค่าลูก ${baht(c.shuttle)}${s.shipping?' + ส่ง '+baht(s.shipping):''}${s.discount?' − ใช้ยอดเกิน '+baht(s.discount):''}${s.courtFee?' + คอร์ท '+baht(s.courtFee):''} = รวม ${baht(c.total)}<br>หาร ${c.n||0} คน = <b>${baht(c.per)}</b> ต่อคน${c.n&&c.per*c.n-c.total>0.004?` <span class="mute">(เก็บได้เกิน ${baht(c.per*c.n-c.total)} เข้ายอดเกิน)</span>`:''}${drop&&s.dropinExtra?`<br>ขาจร ${drop} คน จ่ายเพิ่มคนละ ${baht(s.dropinExtra)} (เข้ายอดเกิน ${baht(drop*s.dropinExtra)})`:''}`;
@@ -625,7 +627,7 @@ $('fSes').addEventListener('submit',async e=>{e.preventDefault();const s=formSes
   if((s.kind||'split')==='split'&&(!s.paidBy||s.paidBy==='pool')){const hit=advSpendNear(sesCalc(s).gross,s.date,editSes&&editSes.id);if(hit&&askTwice(b,`มี ${hit} อยู่แล้ว ถ้าเป็นของชิ้นเดียวกันอย่าบันทึกซ้ำ · ถ้าคนละรายการ กดบันทึกรอบอีกครั้ง`))return}
   busy(b,true);
   try{const id=editSes?editSes.id:uid();s.charges=sesCalc(s).charges;s.createdAt=editSes?.createdAt||Date.now();await save('sessions',id,s);toast((editSes?'แก้ไขแล้ว':'บันทึกแล้ว')+' · คนละ '+baht(sesCalc(s).per)+(s.date>today()?` · จะขึ้นยอดให้สมาชิกวันที่ ${thd(s.date)}`:''));resetSes()}catch(x){fail(x)}busy(b,false)});
-function resetSes(){editSes=null;const keep={p:$('sPrice').value};$('fSes').reset();$('sPrice').value=keep.p;$('sDate').value=today();$('sCourt').value=0;$('sDrop').value=0;$('sShip').value=0;$('sDisc').value=0;$('sRound').checked=true;$('sPeople').querySelectorAll('input').forEach(i=>i.checked=false);delete $('sPeople').dataset.loaded;$('sesTitle').textContent='เพิ่มรอบตี / รายการเรียกเก็บ';$('sCancel').hidden=true;renderCalc()}
+function resetSes(){editSes=null;const keep={p:$('sPrice').value};$('fSes').reset();$('sPrice').value=keep.p;$('sDate').value=today();$('sAdvDate').value=today();$('sCourt').value=0;$('sDrop').value=0;$('sShip').value=0;$('sDisc').value=0;$('sRound').checked=true;$('sPeople').querySelectorAll('input').forEach(i=>i.checked=false);delete $('sPeople').dataset.loaded;$('sesTitle').textContent='เพิ่มรอบตี / รายการเรียกเก็บ';$('sCancel').hidden=true;renderCalc()}
 $('sCancel').onclick=resetSes;
 $('fSes').addEventListener('input',renderCalc);
 $('selReg').onclick=()=>{$('sPeople').querySelectorAll('input').forEach(i=>{if(S.members.find(m=>m.id===i.value)?.type==='regular')i.checked=true});renderCalc()};
@@ -678,7 +680,7 @@ $('fDrop').addEventListener('submit',async e=>{e.preventDefault();const b=$('dSa
     await save('payments',uid(),{memberId:mid,amount:amt,date,method:'transfer',slipId:slipId||'',slipHash:hsh,slipRef:dRef,status:'verified',note:'ค่าลูกขาจร เข้ายอดเกิน',createdAt:Date.now()});
     toast(`บันทึกแล้ว · ${name} ${baht(amt)} เข้ายอดเกิน`);$('dName').value='';$('dAmt').value='';$('dSlip').value=''}catch(x){fail(x)}busy(b,false)});
 let wSrc='adv';
-function renderWd(){const sur=wSrc==='surplus',sp=split();$('wSplitL').style.display=sur?'none':'';const regs=S.members.filter(m=>m.type!=='dropin'&&m.active!==false);const a=num($('wAmt').value),per=regs.length?Math.ceil(a/regs.length-1e-9):0;
+function renderWd(){const sur=wSrc==='surplus',sp=split();$('wSplitL').style.display=sur?'none':'';$('wBillBox').hidden=sur||!$('wSplit').checked;const regs=S.members.filter(m=>m.type!=='dropin'&&m.active!==false);const a=num($('wAmt').value),per=regs.length?Math.ceil(a/regs.length-1e-9):0;
   $('wAvail').textContent=sur?'ยอดเกินสะสมตอนนี้ '+baht(sp.sur):'เงิน ADV ตอนนี้ '+baht(sp.adv);
   $('wCalc').textContent=!a?'':sur?(a>sp.sur+0.004?`ยอดเกินสะสมมีไม่พอ (มี ${baht(sp.sur)})`:`ยอดเกินสะสมลดลง ${baht(a)} เหลือ ${baht(r2(sp.sur-a))} · ไม่ต้องเรียกเก็บคืน`):(a>sp.adv+0.004?`⚠️ เงิน ADV มีแค่ ${baht(sp.adv)} เบิกแล้วจะติดลบ · `:'')+($('wSplit').checked?`ADV ลดลง ${baht(a)} แล้วเรียกเก็บคืนจากสมาชิกประจำ ${regs.length} คน คนละ ${baht(per)}`:`ADV ลดลง ${baht(a)} (ไม่เรียกเก็บคืน)`)}
 $('wSrcSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('wSrcSeg').querySelectorAll('button').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-checked',x===b)});wSrc=b.dataset.v;renderWd()});
@@ -689,9 +691,9 @@ $('fWd').addEventListener('submit',async e=>{e.preventDefault();const b=$('wSave
     {const hit=advSpendNear(amt,date);if(hit&&askTwice(b,`มี ${hit} อยู่แล้ว ถ้าเป็นของชิ้นเดียวกันอย่าบันทึกซ้ำ · ถ้าคนละรายการ กดบันทึกอีกครั้ง`))throw{silent:1}}
     const f=$('wSlip').files[0];const slipId=await upload(f);if(f&&!slipId)throw{silent:1};
     if(sur)await save('advances',uid(),{kind:'withdraw',from:'surplus',personId:who||'pool',amount:amt,date,purpose:what,slipId:slipId||'',status:'verified',createdAt:Date.now()});
-    else if($('wSplit').checked){const regs=S.members.filter(m=>m.type!=='dropin'&&m.active!==false).map(m=>m.id);const s={kind:'split',date,title:what||'เบิก ADV',shuttleCount:1,shuttlePrice:amt,shipping:0,discount:0,courtFee:0,dropinExtra:0,roundUp:true,paidBy:'pool',attendees:regs,receiver:who,slipId:slipId||'',createdAt:Date.now()};s.charges=sesCalc(s).charges;await save('sessions',uid(),s)}
+    else if($('wSplit').checked){const regs=S.members.filter(m=>m.type!=='dropin'&&m.active!==false).map(m=>m.id);const s={kind:'split',date:$('wBillDate').value||date,advDate:date,title:what||'เบิก ADV',shuttleCount:1,shuttlePrice:amt,shipping:0,discount:0,courtFee:0,dropinExtra:0,roundUp:true,paidBy:'pool',attendees:regs,receiver:who,slipId:slipId||'',createdAt:Date.now()};s.charges=sesCalc(s).charges;await save('sessions',uid(),s)}
     else await save('advances',uid(),{kind:'withdraw',personId:who||'pool',amount:amt,date,purpose:what,slipId:slipId||'',status:'verified',createdAt:Date.now()});
-    toast(sur?'เบิกจากยอดเกินสะสมแล้ว':'บันทึกการเบิกแล้ว');$('wAmt').value='';$('wWhat').value='';$('wSlip').value='';renderWd()}catch(x){if(!x||!x.silent)fail(x)}busy(b,false)});
+    toast(sur?'เบิกจากยอดเกินสะสมแล้ว':'บันทึกการเบิกแล้ว');$('wAmt').value='';$('wWhat').value='';$('wSlip').value='';$('wBillDate').value=today();renderWd()}catch(x){if(!x||!x.silent)fail(x)}busy(b,false)});
 $('fAdv').addEventListener('submit',async e=>{e.preventDefault();const b=$('aSave');busy(b,true);
   try{const f=$('aSlip').files[0];const slipId=await upload(f);if(f&&!slipId)throw{silent:1};
     await save('advances',uid(),{kind:$('aKind').value,personId:$('aWho').value,amount:num($('aAmt').value),date:$('aDate').value,purpose:$('aWhat').value.trim(),slipId:slipId||'',slipHash:lastHash,slipRef:lastRef,status:'verified',createdAt:Date.now()});
@@ -727,7 +729,7 @@ document.addEventListener('click',async e=>{
     else if(act==='saveBills'){const p=S.payments.find(x=>x.id===id);const box=b.closest('.pickbox');const ids=[...box.querySelectorAll('input:checked')].map(i=>i.value);const{id:_,...d}=p;await save('payments',id,{...d,billIds:ids});toast(ids.length?'เปลี่ยนบิลที่จ่ายแล้ว':'ให้หักบิลเก่าสุดก่อนแล้ว')}
     else if(act==='late'){lateFor={col,id};$('lateSlip').value='';$('lateSlip').click()}
     else if(act==='editMem'){const m=S.members.find(x=>x.id===id);editMem=m;$('mName').value=m.name;$('mType').value=m.type;$('mPhone').value=m.phone||'';$('mEmail').value=m.email||'';$('mNote').value=m.note||'';$('mBank').value=(m.bankNames||[]).join(', ');$('mActive').checked=m.active!==false;$('mTitle').textContent='แก้ไขสมาชิก';$('mCancel').hidden=false;$('fMem').scrollIntoView({behavior:'smooth'})}
-    else if(act==='editSes'){const s=S.sessions.find(x=>x.id===id);editSes=s;delete $('sPeople').dataset.loaded;$('sPeople').querySelectorAll('input').forEach(i=>i.checked=false);$('sDate').value=s.date;$('sName').value=s.title||'';$('sCount').value=s.shuttleCount;$('sPrice').value=s.shuttlePrice;$('sCourt').value=s.courtFee||0;$('sDrop').value=s.dropinExtra||0;$('sKind').value=s.kind||'split';$('sFixed').value=s.fixedAmount||'';$('sShip').value=s.shipping||0;$('sDisc').value=s.discount||0;$('sRound').checked=s.roundUp!==false;$('sPaid').value=s.paidBy||'pool';renderPeople();renderCalc();$('sesTitle').textContent='แก้ไขรอบ '+thd(s.date);$('sCancel').hidden=false;$('fSes').scrollIntoView({behavior:'smooth'})}
+    else if(act==='editSes'){const s=S.sessions.find(x=>x.id===id);editSes=s;delete $('sPeople').dataset.loaded;$('sPeople').querySelectorAll('input').forEach(i=>i.checked=false);$('sDate').value=s.date;$('sName').value=s.title||'';$('sCount').value=s.shuttleCount;$('sPrice').value=s.shuttlePrice;$('sCourt').value=s.courtFee||0;$('sDrop').value=s.dropinExtra||0;$('sKind').value=s.kind||'split';$('sFixed').value=s.fixedAmount||'';$('sShip').value=s.shipping||0;$('sDisc').value=s.discount||0;$('sRound').checked=s.roundUp!==false;$('sPaid').value=s.paidBy||'pool';$('sAdvDate').value=s.advDate||(s.date<today()?s.date:today());renderPeople();renderCalc();$('sesTitle').textContent='แก้ไขรอบ '+thd(s.date);$('sCancel').hidden=false;$('fSes').scrollIntoView({behavior:'smooth'})}
   }catch(x){fail(x)}
 });
 $('lateSlip').addEventListener('change',async()=>{const f=$('lateSlip').files[0];if(!f||!lateFor)return;toast('กำลังอัปโหลด…');
@@ -735,7 +737,7 @@ $('lateSlip').addEventListener('change',async()=>{const f=$('lateSlip').files[0]
     const upd={...d,slipId,slipHash:lastHash,slipRef:lastRef};if(lateFor.col==='payments'&&d.status==='pending')upd.status='verified',upd.verifiedAt=Date.now();await save(lateFor.col,lateFor.id,upd);toast('แนบสลิปแล้ว'+(upd.status==='verified'&&lateFor.col==='payments'?' · เปลี่ยนเป็นยืนยันแล้ว':''))}catch(x){fail(x)}});
 
 /* ---- boot ---- */
-['sDate','pDate','aDate','cDate','dDate','wDate'].forEach(i=>$(i).value=today());
+['sDate','sAdvDate','pDate','aDate','cDate','dDate','wDate','wBillDate'].forEach(i=>$(i).value=today());
 applyRO();render();
 async function loadAll(){
   const{data,error}=await sb.from('docs').select('col,id,data');if(error){console.error(error);$('gsub').textContent='โหลดข้อมูลไม่สำเร็จ: '+(error.message||error.code||'');applyRO();return}

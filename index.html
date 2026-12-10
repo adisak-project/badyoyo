@@ -293,6 +293,7 @@ textarea.out{min-height:180px;font-size:14px}
 <h2>เบิกเงิน</h2>
 <label>เบิกจาก</label><div class="seg" id="wSrcSeg" role="radiogroup"><button type="button" data-v="adv" class="on" role="radio" aria-checked="true">เงิน ADV</button><button type="button" data-v="surplus" role="radio" aria-checked="false">ยอดเกินสะสม</button></div>
 <p class="mute" id="wAvail"></p>
+<p class="note" style="margin:6px 0 0">ซื้อลูกด้วยเงิน ADV แล้วหารกัน บันทึกที่นี่ <b>หรือ</b> สร้างรอบตีแบบ "จ่ายก่อนโดย เงิน ADV" อย่างใดอย่างหนึ่งพอ ทำทั้งสองที่จะหักซ้ำ</p>
 <div class="row"><div><label for="wAmt">จำนวนเงิน (บาท)</label><input id="wAmt" type="number" min="1" step="any" inputmode="decimal" required></div>
 <div><label for="wDate">วันที่</label><input id="wDate" type="date" required></div></div>
 <label for="wWhat">เบิกไปทำอะไร</label><input id="wWhat" maxlength="100" required placeholder="เช่น ซื้อลูก 1 หลอด, ค่าคอร์ท">
@@ -591,6 +592,12 @@ async function upload(file,dupOk){
 }
 document.addEventListener('submit',e=>{const f=e.target;if(f.dataset.busy==='1'){e.preventDefault();e.stopImmediatePropagation()}},true);
 function busy(btn,on){btn.disabled=on;if(btn.form){if(on)btn.form.dataset.busy='1';else delete btn.form.dataset.busy}if(on){btn.dataset.t=btn.textContent;btn.textContent='กำลังบันทึก…'}else if(btn.dataset.t)btn.textContent=btn.dataset.t}
+/* find an ADV-funded spend of about the same amount within ±3 days (same purchase recorded twice?) */
+function advSpendNear(amt,date,skipId){const t=Date.parse(date),near=d=>Math.abs(Date.parse(d)-t)<=3*864e5,same=a=>Math.abs(a-amt)<1;
+  for(const x of S.sessions)if(x.id!==skipId&&(x.kind||'split')==='split'&&(!x.paidBy||x.paidBy==='pool')&&near(x.date)&&same(sesCalc(x).gross))return`${'receiver' in x?'เบิก ADV':'รอบตีที่ใช้เงิน ADV จ่าย'} "${x.title||''}" ${thd(x.date)} ${baht(sesCalc(x).gross)}`;
+  for(const x of S.advances)if(x.id!==skipId&&x.kind==='withdraw'&&near(x.date)&&same(num(x.amount)))return`เบิก${x.from==='surplus'?'ยอดเกิน':' ADV'} "${x.purpose||''}" ${thd(x.date)} ${baht(num(x.amount))}`;
+  return''}
+function askTwice(b,msg){if(b.dataset.sure==='1'){b.dataset.sure='';return false}b.dataset.sure='1';toast(msg);setTimeout(()=>{b.dataset.sure=''},12000);return true}
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const fail=e=>{if(e&&e.silent)return;console.error(e);toast('บันทึกไม่สำเร็จ: '+((e&&e.message)||'ลองใหม่อีกครั้ง'))};
 
@@ -599,7 +606,9 @@ $('fMem').addEventListener('submit',async e=>{e.preventDefault();const b=e.submi
 function resetMem(){editMem=null;$('fMem').reset();$('mActive').checked=true;$('mTitle').textContent='เพิ่มสมาชิก';$('mCancel').hidden=true}
 $('mCancel').onclick=resetMem;
 
-$('fSes').addEventListener('submit',async e=>{e.preventDefault();const s=formSes();if(!s.attendees.length){toast('เลือกคนที่มาตีอย่างน้อย 1 คน');return}const b=$('sSave');busy(b,true);
+$('fSes').addEventListener('submit',async e=>{e.preventDefault();const s=formSes();if(!s.attendees.length){toast('เลือกคนที่มาตีอย่างน้อย 1 คน');return}const b=$('sSave');
+  if((s.kind||'split')==='split'&&(!s.paidBy||s.paidBy==='pool')){const hit=advSpendNear(sesCalc(s).gross,s.date,editSes&&editSes.id);if(hit&&askTwice(b,`มี ${hit} อยู่แล้ว ถ้าเป็นของชิ้นเดียวกันอย่าบันทึกซ้ำ · ถ้าคนละรายการ กดบันทึกรอบอีกครั้ง`))return}
+  busy(b,true);
   try{const id=editSes?editSes.id:uid();s.charges=sesCalc(s).charges;s.createdAt=editSes?.createdAt||Date.now();await save('sessions',id,s);toast((editSes?'แก้ไขแล้ว':'บันทึกแล้ว')+' · คนละ '+baht(sesCalc(s).per));resetSes()}catch(x){fail(x)}busy(b,false)});
 function resetSes(){editSes=null;const keep={p:$('sPrice').value};$('fSes').reset();$('sPrice').value=keep.p;$('sDate').value=today();$('sCourt').value=0;$('sDrop').value=0;$('sShip').value=0;$('sDisc').value=0;$('sRound').checked=true;$('sPeople').querySelectorAll('input').forEach(i=>i.checked=false);delete $('sPeople').dataset.loaded;$('sesTitle').textContent='เพิ่มรอบตี / รายการเรียกเก็บ';$('sCancel').hidden=true;renderCalc()}
 $('sCancel').onclick=resetSes;
@@ -662,8 +671,7 @@ $('fWd').addEventListener('input',renderWd);
 $('fWd').addEventListener('submit',async e=>{e.preventDefault();const b=$('wSave');busy(b,true);
   try{const amt=num($('wAmt').value),date=$('wDate').value,what=$('wWhat').value.trim(),who=$('wWho').value,sur=wSrc==='surplus';
     if(sur&&amt>split().sur+0.004){toast('ยอดเกินสะสมมีไม่พอ');throw{silent:1}}
-    {const recent=Date.now()-15*60e3;const dup=[...S.sessions.filter(x=>'receiver' in x).map(x=>({a:num(x.shuttlePrice),d:x.date,c:x.createdAt})),...S.advances.filter(x=>x.kind==='withdraw').map(x=>({a:num(x.amount),d:x.date,c:x.createdAt}))].some(x=>Math.abs(x.a-amt)<.01&&x.d===date&&(x.c||0)>recent);
-     if(dup&&b.dataset.sure!=='1'){b.dataset.sure='1';toast(`เพิ่งเบิก ${baht(amt)} วันเดียวกันไปแล้ว ถ้าตั้งใจเบิกซ้ำ กดบันทึกอีกครั้ง`);setTimeout(()=>{b.dataset.sure=''},10000);throw{silent:1}}b.dataset.sure=''}
+    {const hit=advSpendNear(amt,date);if(hit&&askTwice(b,`มี ${hit} อยู่แล้ว ถ้าเป็นของชิ้นเดียวกันอย่าบันทึกซ้ำ · ถ้าคนละรายการ กดบันทึกอีกครั้ง`))throw{silent:1}}
     const f=$('wSlip').files[0];const slipId=await upload(f);if(f&&!slipId)throw{silent:1};
     if(sur)await save('advances',uid(),{kind:'withdraw',from:'surplus',personId:who||'pool',amount:amt,date,purpose:what,slipId:slipId||'',status:'verified',createdAt:Date.now()});
     else if($('wSplit').checked){const regs=S.members.filter(m=>m.type!=='dropin'&&m.active!==false).map(m=>m.id);const s={kind:'split',date,title:what||'เบิก ADV',shuttleCount:1,shuttlePrice:amt,shipping:0,discount:0,courtFee:0,dropinExtra:0,roundUp:true,paidBy:'pool',attendees:regs,receiver:who,slipId:slipId||'',createdAt:Date.now()};s.charges=sesCalc(s).charges;await save('sessions',uid(),s)}

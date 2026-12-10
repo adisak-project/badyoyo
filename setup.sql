@@ -153,3 +153,24 @@ grant execute on function public.admin_set_password(text,text) to authenticated;
 -- ---- keep-alive: ฟังก์ชันเล็กๆ ให้ GitHub ปลุกฐานข้อมูลทุก 2 วัน ----
 create or replace function public.ping() returns text language sql stable as $$ select 'ok'::text $$;
 grant execute on function public.ping() to anon, authenticated;
+
+-- ---- แอดมินเพิ่ม / ถอนแอดมินคนอื่นได้จากเว็บ ----
+create or replace function public.admin_add(target_email text) returns void
+language plpgsql security definer set search_path=public as $$
+begin
+  if not public.is_admin() then raise exception 'admin only'; end if;
+  if coalesce(trim(target_email),'') !~ '^[^@\s]+@[^@\s]+$' then raise exception 'อีเมลไม่ถูกต้อง'; end if;
+  insert into public.admins(email) values (lower(trim(target_email))) on conflict do nothing;
+end $$;
+create or replace function public.admin_remove(target_email text) returns void
+language plpgsql security definer set search_path=public as $$
+begin
+  if not public.is_admin() then raise exception 'admin only'; end if;
+  if lower(trim(target_email)) = lower(coalesce(auth.jwt()->>'email','')) then raise exception 'ถอนสิทธิ์ตัวเองไม่ได้'; end if;
+  if (select count(*) from public.admins) <= 1 then raise exception 'ต้องมีแอดมินอย่างน้อย 1 คน'; end if;
+  delete from public.admins where lower(email) = lower(trim(target_email));
+end $$;
+revoke all on function public.admin_add(text) from public, anon;
+revoke all on function public.admin_remove(text) from public, anon;
+grant execute on function public.admin_add(text) to authenticated;
+grant execute on function public.admin_remove(text) to authenticated;

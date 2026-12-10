@@ -66,6 +66,7 @@ body.out .top svg.lines{display:none}a.lnk{color:var(--court2);font-weight:600;t
 .linkcell{display:flex;gap:6px;align-items:center}.linkcell select{min-width:120px;min-height:38px;padding-top:6px;padding-bottom:6px}
 .round{margin:0 0 18px;border:1px solid var(--line);border-radius:14px;padding:12px 14px}.round .rh{cursor:pointer;list-style:none;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;margin-bottom:6px}.round .rh b{font:600 17px Kanit,sans-serif}.round .rh .mute{font-size:13px}.round table{margin:0}.round .rh::-webkit-details-marker{display:none}.round .rh::before{content:'▸';color:var(--mute);transition:transform .15s}.round[open] .rh::before{transform:rotate(90deg)}@media(max-width:600px){.round td.adm:not([hidden]){display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-start}}@media(min-width:601px){.round table{table-layout:fixed}.round th:nth-child(1){width:90px}.round th:nth-child(2){width:28%}.round th:nth-child(3){width:110px}.round th:nth-child(4){width:90px}.round th:nth-child(5){width:100px}}
 body:not(.out):not([data-tab=overview]) .top .board{display:none}body:not(.out):not([data-tab=overview]) .top .sub{display:none}body:not(.out):not([data-tab=overview]) .top h1{font-size:clamp(22px,3.4vw,30px)}@media(max-width:600px){body:not(.out):not([data-tab=overview]) .top{padding-top:12px;padding-bottom:12px}}@media(min-width:601px){body:not(.out):not([data-tab=overview]) .top h1{margin-bottom:12px}}
+.admlist{display:grid;gap:8px}.admrow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:12px}.admrow span:first-child{display:grid;min-width:0}.admrow small{color:var(--mute);overflow:hidden;text-overflow:ellipsis}.admrow .role{font-size:12px;padding:2px 10px;border-radius:99px;background:var(--yel);color:#14532d}
 .admhint{background:var(--ld12);border-radius:10px;padding:8px 12px;font-size:14px;margin:10px 0 0}
 .amtshow[hidden]{display:none}.amtshow{display:flex;align-items:baseline;gap:12px;min-height:44px;padding:6px 0}.amtshow b{font:600 26px Kanit,sans-serif;color:#14532d}
 .qrcol{min-width:0}.qrcol .qr{display:block}.qrsave{display:flex;justify-content:center;margin:8px 0 0}
@@ -326,6 +327,9 @@ textarea.out{min-height:180px;font-size:14px}
 <form id="fPw" style="margin-top:14px;border-top:1px solid var(--line);padding-top:12px"><h3 style="margin:0 0 4px">ตั้งรหัสผ่านใหม่ให้สมาชิก</h3><p class="mute" style="margin:0 0 6px">ใช้ตอนเพื่อนลืมรหัส ตั้งให้แล้วส่งรหัสให้เพื่อนในไลน์</p>
 <div class="row"><div><label for="pwEmail">บัญชี</label><select id="pwEmail" required></select></div><div><label for="pwNew">รหัสใหม่ (อย่างน้อย 6 ตัว)</label><div style="display:flex;gap:6px"><input id="pwNew" minlength="6" required autocomplete="off" style="flex:1;min-width:0"><button type="button" class="sm" id="pwGen">สุ่ม</button></div></div></div>
 <div class="btns"><button class="pri" id="pwSave">ตั้งรหัสผ่าน</button></div></form></div>
+<div class="card adm" style="margin-top:20px"><h2>แอดมิน</h2><p class="mute" style="margin:0 0 8px">แอดมินเห็นทุกเมนู บันทึกแทนสมาชิก ยืนยันสลิป และแก้ข้อมูลได้ทั้งหมด</p>
+<div id="adminList"></div>
+<form id="fAdm" class="row" style="margin-top:10px;align-items:end"><div><label for="admEmail">เพิ่มแอดมิน</label><select id="admEmail" required></select></div><div class="btns" style="margin:0"><button class="pri" id="admSave">ตั้งเป็นแอดมิน</button></div></form></div>
 </section>
 
 <section id="s-cutoff">
@@ -531,7 +535,7 @@ addEventListener('hashchange',tab);tab();
 /* ---- writes ---- */
 async function save(col,id,data){if(!sb)throw new Error('no db');const{error}=await sb.from('docs').upsert({col,id,data});if(error)throw error;await loadAll()}
 async function del(col,id){const{error}=await sb.from('docs').delete().eq('col',col).eq('id',id);if(error)throw error;await loadAll()}
-var roleKnown=false;let lastHash='',lastDup=false,lastRef='';
+var roleKnown=false,admins=[];let lastHash='',lastDup=false,lastRef='';
 async function fileHash(f){try{const b=await crypto.subtle.digest('SHA-256',await f.arrayBuffer());return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){return''}}
 /* ---- อ่านสลิป: QR ในสลิป (รหัสรายการ) + OCR ยอดเงิน ---- */
 const slipCache=new WeakMap();let ocrW=null;
@@ -676,6 +680,7 @@ document.addEventListener('click',async e=>{
       await del(col,id);toast('ลบแล้ว')}
     else if(act==='stat'){const p=S.payments.find(x=>x.id===id);const{id:_,...d}=p;await save('payments',id,{...d,status:b.dataset.v,verifiedAt:Date.now()});toast('อัปเดตสถานะแล้ว')}
     else if(act==='cr2sur'){const amt=r2(num(b.dataset.v));await save('sessions',uid(),{kind:'surplus',date:today(),title:'ย้ายเครดิตเข้ายอดเกิน',fixedAmount:amt,paidBy:'pool',attendees:[id],charges:{[id]:amt},createdAt:Date.now()});toast(`ย้าย ${baht(amt)} เข้ายอดเกินแล้ว`)}
+    else if(act==='unadmin'){const em=b.dataset.email;try{const{error}=await sb.rpc('admin_remove',{target_email:em});if(error)throw error;await reloadAdmins();toast(`ถอนสิทธิ์แอดมิน ${em} แล้ว`)}catch(x){toast(/admin_remove|function/i.test(x.message||'')?'ต้องรันโค้ด SQL admin-functions ก่อน':'ไม่สำเร็จ: '+(x.message||''))}}
     else if(act==='link'){const em=b.dataset.email.toLowerCase();const sel=document.querySelector(`select[data-link="${CSS.escape(b.dataset.email)}"]`);const m=S.members.find(x=>x.id===sel?.value);const old=S.members.find(x=>(x.email||'').toLowerCase()===em);
       if(old&&(!m||old.id!==m.id)){const{id:_o,...od}=old;await save('members',old.id,{...od,email:''})}
       if(m&&(!old||old.id!==m.id)){const{id:_,...d}=m;await save('members',m.id,{...d,email:em})}
@@ -702,7 +707,11 @@ async function loadAll(){
 let loadT=0;const reload=()=>{clearTimeout(loadT);loadT=setTimeout(loadAll,400)};
 var users=null;
 async function loadUsers(){const{data,error}=await sb.rpc('list_users');users=error?{err:error.message}:data;renderUsers()}
-function renderUsers(){const box=$('userList');if(!box||!users)return;if(users.err){box.innerHTML=`<p class="mute">ยังดูรายชื่อไม่ได้ (ต้องรันโค้ด SQL list_users ก่อน)</p>`;return}
+async function reloadAdmins(){const{data}=await sb.from('admins').select('email');admins=(data||[]).map(a=>a.email.toLowerCase());renderAdmins()}
+function renderAdmins(){const box=$('adminList');if(!box)return;const myE=(me?.email||'').toLowerCase();
+  box.innerHTML=admins.length?`<div class="admlist">${admins.map(e=>{const m=S.members.find(x=>(x.email||'').toLowerCase()===e);return`<div class="admrow"><span><b>${m?esc(m.name):esc(e.split('@')[0])}</b><small>${esc(e)}</small></span>${e===myE?'<span class="role adm-r">คุณ</span>':`<button class="sm danger" type="button" data-act="unadmin" data-email="${esc(e)}">ถอนสิทธิ์</button>`}</div>`}).join('')}</div>`:'<p class="empty">–</p>';
+  const sel=$('admEmail');if(sel&&Array.isArray(users)){const v=sel.value;sel.innerHTML='<option value="">— เลือกบัญชีที่สมัครแล้ว —</option>'+users.filter(u=>!admins.includes((u.email||'').toLowerCase())).map(u=>{const m=S.members.find(x=>(x.email||'').toLowerCase()===(u.email||'').toLowerCase());return`<option value="${esc(u.email)}">${esc(u.email)}${m?' ('+esc(m.name)+')':''}</option>`}).join('');sel.value=[...sel.options].some(o=>o.value===v)?v:''}}
+function renderUsers(){renderAdmins();const box=$('userList');if(!box||!users)return;if(users.err){box.innerHTML=`<p class="mute">ยังดูรายชื่อไม่ได้ (ต้องรันโค้ด SQL list_users ก่อน)</p>`;return}
   const dt=s=>s?new Date(s).toLocaleString('th-TH',{day:'numeric',month:'short',year:'2-digit',hour:'2-digit',minute:'2-digit'}):'–';
   const free=S.members.filter(m=>!m.email);
   {const sel=$('pwEmail');if(sel){const v=sel.value;sel.innerHTML='<option value="">— เลือก —</option>'+users.map(u=>{const m=S.members.find(x=>(x.email||'').toLowerCase()===(u.email||'').toLowerCase());return`<option value="${esc(u.email)}">${esc(u.email)}${m?' ('+esc(m.name)+')':''}</option>`}).join('');sel.value=v}}
@@ -711,7 +720,7 @@ async function start(session){
   me=session?.user||null;
   document.body.classList.toggle('out',!me);if(!me){$('login').hidden=false;document.querySelector('main').hidden=true;$('gsub').textContent='ระบบจัดการค่าลูกแบดของก๊วน';return}
   $('login').hidden=true;document.querySelector('main').hidden=false;
-  const{data:ad}=await sb.from('admins').select('email');canEdit=(ad||[]).some(a=>a.email.toLowerCase()===me.email.toLowerCase());roleKnown=true;
+  const{data:ad}=await sb.from('admins').select('email');admins=(ad||[]).map(a=>a.email.toLowerCase());canEdit=(ad||[]).some(a=>a.email.toLowerCase()===me.email.toLowerCase());roleKnown=true;
   document.body.classList.toggle('viewer',!canEdit);
   await loadAll();if(canEdit)loadUsers();
   sb.channel('docs').on('postgres_changes',{event:'*',schema:'public',table:'docs'},reload).subscribe();
@@ -737,6 +746,8 @@ $('fLogin').addEventListener('submit',async e=>{e.preventDefault();const up=e.su
   const r=up?await sb.auth.signUp({email,password}):await sb.auth.signInWithPassword({email,password});
   if(r.error){$('lMsg').textContent=(up?'สมัครไม่สำเร็จ: ':'เข้าระบบไม่สำเร็จ: ')+(/fetch/i.test(r.error.message)?'ต่อเซิร์ฟเวอร์ไม่ได้ ('+(window.APP_CONFIG||{}).url+')':/Invalid login/i.test(r.error.message)?'อีเมลหรือรหัสผ่านไม่ถูกต้อง':/registered/i.test(r.error.message)?'อีเมลนี้สมัครแล้ว กด "เข้าสู่ระบบ" แทน':r.error.message);return}
   if(up&&!r.data.session){$('lMsg').textContent='สมัครแล้ว แต่ระบบยังต้องยืนยันอีเมล แจ้งแอดมินให้ปิด Confirm email'}else $('lMsg').textContent=''});
+$('fAdm').addEventListener('submit',async e=>{e.preventDefault();const em=$('admEmail').value;if(!em)return;const b=$('admSave');busy(b,true);
+  try{const{error}=await sb.rpc('admin_add',{target_email:em});if(error)throw error;await reloadAdmins();toast(`ตั้ง ${em} เป็นแอดมินแล้ว`)}catch(x){toast(/admin_add|function/i.test(x.message||'')?'ต้องรันโค้ด SQL admin-functions ก่อน':'ไม่สำเร็จ: '+(x.message||''))}busy(b,false)});
 $('pwGen').onclick=()=>{const c='abcdefghjkmnpqrstuvwxyz23456789';$('pwNew').value=Array.from(crypto.getRandomValues(new Uint32Array(8)),n=>c[n%c.length]).join('')};
 $('fPw').addEventListener('submit',async e=>{e.preventDefault();const b=$('pwSave');busy(b,true);const em=$('pwEmail').value,pw=$('pwNew').value;
   try{const{error}=await sb.rpc('admin_set_password',{target_email:em,new_password:pw});if(error)throw error;toast('ตั้งรหัสแล้ว ส่งรหัสให้เจ้าของบัญชีได้เลย');}

@@ -104,7 +104,7 @@ td.n,th.n{text-align:end;white-space:nowrap}
 .item{border-top:1px solid var(--line);padding:10px 0}.item summary{cursor:pointer;min-height:32px}.item ol{margin:6px 0 0;padding-inline-start:22px;columns:2 180px}.item li{padding:2px 0}
 body.viewer nav a:not([data-t=overview]):not([data-t=pay]){display:none}.tile.zero{display:none}body.viewer .top{padding-bottom:6px}body.viewer #s-overview .grid2{grid-template-columns:minmax(0,1fr)}
 @media(max-width:600px){.top{padding-top:16px}.top h1{font-size:26px}.top .sub{font-size:14px;margin-bottom:12px}.board{gap:6px}.tile{padding:8px 10px}.tile b{font-size:20px}.tile span{font-size:12px;line-height:1.3;display:block}.card{padding:12px}.item ol{columns:1}main{padding-top:12px}}
-#s-overview.on{display:flex;flex-direction:column;gap:20px}#s-overview>*{margin:0!important}#s-overview>.grid2{order:1}#fDrop{order:2}#s-overview>.paybox{order:3}
+#s-overview.on{display:flex;flex-direction:column;gap:20px}#s-overview>*{margin:0!important}#s-overview>.grid2{order:1}#fDrop{order:2}#s-overview>.paybox{order:3}#s-overview>.cutbox{order:9}
 .top .in{position:relative}body.out .board,body.out nav,body.out .acct{display:none}body.out .top{padding-bottom:56px;text-align:center}body.out .top h1{padding:0}body.out .top .sub{margin-bottom:0}.login{max-width:400px;width:calc(100% - 32px);margin:-40px auto 24px;padding:24px;position:relative;z-index:11;box-shadow:0 10px 30px rgba(0,0,0,.12)}.login h2{font-size:22px}.full{width:100%;margin-top:16px;min-height:48px;font-size:16px}.alt{text-align:center;margin:14px 0 4px}.link{border:0;background:none;color:var(--court2);text-decoration:underline;padding:0 4px;min-height:auto;font:inherit;font-weight:600}.small{font-size:13px;text-align:center;margin:0}.acct{position:absolute;top:0;right:0;z-index:5;font-size:14px}.acct summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);border-radius:99px;padding:4px 12px 4px 4px;min-height:36px}.acct summary::-webkit-details-marker{display:none}.acct .av{width:28px;height:28px;border-radius:50%;background:var(--yel);color:#14532d;display:grid;place-items:center;font-weight:700}.acct .menu{position:absolute;right:0;top:calc(100% + 6px);background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:12px;min-width:220px;box-shadow:0 8px 24px rgba(0,0,0,.2)}.acct .menu p{margin:0 0 8px;overflow-wrap:anywhere}.top h1{padding-right:120px}@media(max-width:600px){.acct .nm{display:none}.acct summary{padding:4px}.top h1{padding-right:44px}}
 @media(max-width:600px){.top svg.lines{display:none}.row{grid-template-columns:minmax(0,1fr)}nav{position:fixed;left:0;right:0;bottom:0;z-index:15;display:flex;gap:0;overflow:visible;background:var(--card);border-top:1px solid var(--line);box-shadow:0 -4px 18px rgba(0,0,0,.08);padding:4px 4px calc(4px + env(safe-area-inset-bottom))}nav>a,#moreBtn{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;border:0;background:none;border-radius:12px;color:var(--mute);opacity:1;font:500 12px/1.2 Kanit,sans-serif;text-decoration:none;cursor:pointer}nav svg{display:block}nav .lg{display:none}nav .sh{display:inline}nav>a.on,#moreBtn.on{color:#14532d;background:var(--ld8)}#moreBtn{display:flex}#moreBtn[hidden]{display:none}#moreBox{display:none;position:absolute;right:8px;bottom:calc(100% + 8px);background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.18);padding:6px;min-width:190px}nav.open #moreBox{display:block}#moreBox a{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:10px;color:var(--ink);opacity:1;font:500 16px Kanit,sans-serif;text-decoration:none}#moreBox a.on{background:var(--ld8);color:#14532d}body.viewer #moreBtn{display:none}body{padding-bottom:calc(72px + env(safe-area-inset-bottom))}body.out{padding-bottom:0}.toast{bottom:calc(84px + env(safe-area-inset-bottom))}.card h2{font-size:18px}.tile b{font-size:22px}}
 .bills{margin-top:8px}.bills .lbl{margin-top:4px}.bill{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:6px 0;cursor:pointer;color:var(--ink);font-size:15px}.bill input{width:20px;height:20px;min-height:0;flex:none}.bill span{flex:1}.bill b{white-space:nowrap}.bill:has(input:checked){border-color:var(--court2);background:var(--ld14)}.bill.chk{border-color:var(--court2);background:var(--ld14)}
@@ -145,7 +145,7 @@ textarea.out{min-height:180px;font-size:14px}
 <a href="#payments" data-t="payments"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r=".8"/><circle cx="4" cy="12" r=".8"/><circle cx="4" cy="18" r=".8"/></svg><span class="l"><span class="lg">ยอดบิล</span><span class="sh">ยอดบิล</span></span></a>
 <button type="button" id="moreBtn" class="adm" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/></svg><span class="l">เพิ่มเติม</span></button>
 <a href="manual.html" class="ext vonly"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5zM4 19a2 2 0 0 1 2-2h13"/></svg><span class="l">คู่มือ</span></a>
-<div id="moreBox"><a href="#advance" data-t="advance"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a1 1 0 0 1-1-1V7zM4 7l11-3v3"/><circle cx="16" cy="13.5" r="1.2"/></svg><span class="l">เบิก ADV</span></a><a href="#members" data-t="members"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"/></svg><span class="l">สมาชิก</span></a><a href="#accounts" data-t="accounts"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/><path d="M17 3.5l1.5 1.5L21 2.5"/></svg><span class="l">บัญชีผู้ใช้</span></a><a href="#cutoff" data-t="cutoff"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="7" r="2.5"/><circle cx="6" cy="17" r="2.5"/><path d="M8 8.5 20 18M8 15.5 20 6"/></svg><span class="l">ตัดยอด</span></a><a href="manual.html" class="ext"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5zM4 19a2 2 0 0 1 2-2h13"/></svg>คู่มือการใช้งาน</a></div>
+<div id="moreBox"><a href="#advance" data-t="advance"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a1 1 0 0 1-1-1V7zM4 7l11-3v3"/><circle cx="16" cy="13.5" r="1.2"/></svg><span class="l">เบิก ADV</span></a><a href="#members" data-t="members"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"/></svg><span class="l">สมาชิก</span></a><a href="#accounts" data-t="accounts"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/><path d="M17 3.5l1.5 1.5L21 2.5"/></svg><span class="l">บัญชีผู้ใช้</span></a><a href="manual.html" class="ext"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5zM4 19a2 2 0 0 1 2-2h13"/></svg>คู่มือการใช้งาน</a></div>
 </nav>
 </div>
 </header>
@@ -189,6 +189,17 @@ textarea.out{min-height:180px;font-size:14px}
 </form>
 <p class="mute" id="setRO"></p>
 </div>
+</div>
+<div class="grid2 adm cutbox" id="cutBox">
+<form class="card adm" id="fCut">
+<h2>ตัดยอด</h2>
+<p class="mute">ตัดยอดคือการปิดงวด (เช่น สิ้นเดือน) ระบบจะบันทึกยอดค้างของทุกคน ณ วันนั้นไว้เป็นหลักฐาน ยอดที่ยังค้างจะยกไปงวดถัดไป ไม่หายไป</p>
+<label for="cDate">ตัดยอด ณ วันที่</label><input id="cDate" type="date" required>
+<label for="cNote">หมายเหตุ</label><input id="cNote" maxlength="100" placeholder="เช่น ปิดงวดเดือน ธ.ค.">
+<div class="calc" id="cPrev"></div>
+<div class="btns"><button class="pri">บันทึกการตัดยอด</button></div>
+</form>
+<div class="card adm"><h2>ประวัติการตัดยอด</h2><div id="cutList"></div></div>
 </div>
 </section>
 
@@ -335,19 +346,7 @@ textarea.out{min-height:180px;font-size:14px}
 <form id="fAdm" class="row" style="margin-top:10px;align-items:end"><div><label for="admEmail">เพิ่มแอดมิน</label><select id="admEmail" required></select></div><div class="btns" style="margin:0"><button class="pri" id="admSave">ตั้งเป็นแอดมิน</button></div></form></div>
 </section>
 
-<section id="s-cutoff">
-<div class="grid2">
-<form class="card adm" id="fCut">
-<h2>ตัดยอด</h2>
-<p class="mute">ตัดยอดคือการปิดงวด (เช่น สิ้นเดือน) ระบบจะบันทึกยอดค้างของทุกคน ณ วันนั้นไว้เป็นหลักฐาน ยอดที่ยังค้างจะยกไปงวดถัดไป ไม่หายไป</p>
-<label for="cDate">ตัดยอด ณ วันที่</label><input id="cDate" type="date" required>
-<label for="cNote">หมายเหตุ</label><input id="cNote" maxlength="100" placeholder="เช่น ปิดงวดเดือน ธ.ค.">
-<div class="calc" id="cPrev"></div>
-<div class="btns"><button class="pri">บันทึกการตัดยอด</button></div>
-</form>
-<div class="card"><h2>ประวัติการตัดยอด</h2><div id="cutList"></div></div>
-</div>
-</section>
+
 <footer class="foot"><a href="manual.html">📖 วิธีใช้หน้านี้</a></footer>
 </main>
 
@@ -532,7 +531,7 @@ function applyRO(){document.querySelectorAll('.adm').forEach(e=>e.hidden=!canEdi
   <div class="mrows"><button class="mrow out" id="logout" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l-5-5 5-5M5 12h11"/></svg>ออกจากระบบ</button></div></div>`}document.body.classList.toggle('viewer',!canEdit);if(roleKnown&&!canEdit&&location.hash&&!['#overview','#pay'].includes(location.hash)){location.hash='overview'}$('qRO').hidden=canEdit||!!myMember;$('roNote').hidden=true}
 
 /* ---- tabs ---- */
-function tab(){const t=(location.hash||'#pay').slice(1);const ok=['overview','pay','sessions','payments','advance','members','accounts','cutoff'].includes(t)?t:'pay';document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id==='s-'+ok));document.body.dataset.tab=ok;document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.t===ok));$('moreBtn').classList.toggle('on',['advance','members','accounts','cutoff'].includes(ok));$('nav').classList.remove('open');$('moreBtn').setAttribute('aria-expanded','false');if(innerWidth<=600&&scrollY>200)scrollTo(0,0)}
+function tab(){const t=(location.hash||'#pay').slice(1);const ok=(t==='cutoff'?'overview':['overview','pay','sessions','payments','advance','members','accounts'].includes(t)?t:'pay');document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id==='s-'+ok));document.body.dataset.tab=ok;document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.t===ok));$('moreBtn').classList.toggle('on',['advance','members','accounts'].includes(ok));$('nav').classList.remove('open');$('moreBtn').setAttribute('aria-expanded','false');if(innerWidth<=600&&scrollY>200)scrollTo(0,0)}
 addEventListener('hashchange',tab);tab();
 
 /* ---- writes ---- */

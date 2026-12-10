@@ -345,7 +345,7 @@ textarea.out{min-height:180px;font-size:14px}
 <div class="card"><h2>ประวัติการตัดยอด</h2><div id="cutList"></div></div>
 </div>
 </section>
-<footer class="foot"><a href="manual.html">คู่มือการใช้งาน</a></footer>
+<footer class="foot"><a href="manual.html">📖 วิธีใช้หน้านี้</a></footer>
 </main>
 
 <div class="modal" id="modal" role="dialog" aria-label="ดูสลิป"><img id="modalImg" alt="สลิป"></div>
@@ -726,6 +726,8 @@ async function start(session){
   sb.channel('docs').on('postgres_changes',{event:'*',schema:'public',table:'docs'},reload).subscribe();
   setInterval(loadAll,60000);
 }
+window.manAnchor=()=>{const t=document.body.dataset.tab||'pay';return({pay:canEdit?'daily-3':'pay-1',overview:canEdit?'daily-5':'pay-2',sessions:'daily-2',payments:'daily-6',advance:'money-2',members:'people-1',cutoff:'money-4'})[t]||''};
+document.addEventListener('click',e=>{const a=e.target.closest('a[href^="manual.html"]');if(a&&!document.body.classList.contains('out'))a.href='manual.html#'+manAnchor()},true);
 $('moreBtn').onclick=e=>{e.stopPropagation();const o=$('nav').classList.toggle('open');$('moreBtn').setAttribute('aria-expanded',o)};
 document.addEventListener('click',e=>{if(!e.target.closest('#nav'))$('nav').classList.remove('open')});
 $('saveQr').onclick=async()=>{try{const b=await(await fetch('qr.jpg')).blob();const f=new File([b],'qr-badyoyo.jpg',{type:'image/jpeg'});

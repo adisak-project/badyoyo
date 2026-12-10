@@ -192,7 +192,7 @@ textarea.out{min-height:180px;font-size:14px}
 <p class="mute" id="setRO"></p>
 </div>
 </div>
-<div class="card adm cutbox" id="expBox" style="margin-bottom:20px"><h2>ส่งออกข้อมูล</h2><p class="mute">ยอดค้าง บิลรายคน การจ่ายเงิน เงินออกจากกองกลาง และสรุป ADV / ยอดเกิน ณ วันนี้</p><div class="btns"><button type="button" class="pri" id="expXlsx">📊 Excel (.xlsx)</button><button type="button" id="expPdf">📄 PDF / พิมพ์</button></div></div>
+<div class="card adm cutbox" id="expBox" style="margin-bottom:20px"><h2>ส่งออกข้อมูล</h2><p class="mute">ยอดค้าง บิลรายคน การจ่ายเงิน เงินออกจากกองกลาง และสรุป ADV / ยอดเกิน ณ วันนี้</p><div class="btns"><button type="button" class="pri" id="expXlsx">📊 Excel (.xlsx)</button></div></div>
 <div class="grid2 adm cutbox" id="cutBox">
 <form class="card adm" id="fCut">
 <h2>ตัดยอด</h2>
@@ -719,10 +719,6 @@ function exportSheets(){const B=balances(),AL=alloc(),sp=split(),T=today();
 $('expXlsx').onclick=async()=>{const b=$('expXlsx');busy(b,true);try{if(!window.XLSX)await loadJs('https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js');
   const wb=XLSX.utils.book_new();for(const sh of exportSheets()){const ws=XLSX.utils.aoa_to_sheet([sh.head,...sh.rows]);ws['!cols']=sh.head.map((h,i)=>({wch:Math.min(50,Math.max(h.length+2,...sh.rows.map(r=>String(r[i]??'').length+2)))}));XLSX.utils.book_append_sheet(wb,ws,sh.name)}
   const buf=XLSX.write(wb,{bookType:'xlsx',type:'array'});const url=URL.createObjectURL(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));const a=document.createElement('a');a.href=url;a.download=`badminton-${today()}.xlsx`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);toast('ดาวน์โหลด Excel แล้ว')}catch(x){toast('ส่งออกไม่สำเร็จ ลองใหม่อีกครั้ง')}busy(b,false)};
-$('expPdf').onclick=()=>{const w=window.open('','_blank');if(!w){toast('เบราว์เซอร์บล็อกหน้าต่างใหม่ อนุญาต pop-up แล้วลองอีกครั้ง');return}
-  const f=v=>typeof v==='number'?v.toLocaleString('th-TH',{maximumFractionDigits:2}):/^\d{4}-\d\d-\d\d$/.test(v||'')?thd(v):esc(String(v??''));const name=esc(S.settings.groupName||document.title);
-  w.document.write(`<!doctype html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${name} ${today()}</title><style>body{font-family:system-ui,'Noto Sans Thai',sans-serif;margin:24px;color:#111;font-size:12px}h1{font-size:18px;margin:0 0 4px}h2{font-size:14px;margin:22px 0 6px}table{border-collapse:collapse;width:100%}th,td{border:1px solid #bbb;padding:4px 6px;text-align:left;vertical-align:top}th{background:#eee}td.n{text-align:right}.mute{color:#666}@media print{.np{display:none}h2{break-after:avoid}tr{break-inside:avoid}}</style></head><body><div class="np" style="margin-bottom:12px"><button onclick="print()" style="font-size:16px;padding:8px 16px">พิมพ์ / บันทึกเป็น PDF</button></div><h1>${name}</h1><div class="mute">รายงาน ณ วันที่ ${thd(today())}</div>${exportSheets().map(sh=>`<h2>${sh.name}</h2>${sh.rows.length?`<table><thead><tr>${sh.head.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${sh.rows.map(r=>`<tr>${r.map(v=>`<td${typeof v==='number'?' class="n"':''}>${f(v)}</td>`).join('')}</tr>`).join('')}</tbody></table>`:'<p class="mute">ไม่มีรายการ</p>'}`).join('')}</body></html>`);
-  w.document.close();setTimeout(()=>{try{w.print()}catch(_){}},400)};
 $('fCut').addEventListener('submit',async e=>{e.preventDefault();const d=$('cDate').value,B=balances(d),bal={};let t=0;for(const[id,v]of Object.entries(B)){if(Math.abs(v.owe)>0.004){bal[id]=v.owe;if(v.owe>0)t+=v.owe}}
   try{await save('cutoffs',uid(),{date:d,note:$('cNote').value.trim(),balances:bal,totalOwe:r2(t),pool:pool(),createdAt:Date.now()});toast('ตัดยอดแล้ว');$('cNote').value=''}catch(x){fail(x)}});
 $('cDate').addEventListener('input',renderCutPrev);

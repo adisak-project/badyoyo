@@ -363,6 +363,8 @@ const num=v=>{const n=parseFloat(v);return isFinite(n)?n:0};
 const r2=n=>Math.round(n*100)/100;
 const baht=n=>(Math.round(n*100)/100).toLocaleString('th-TH',{maximumFractionDigits:2})+' ฿';
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+/* bills dated in the future stay hidden (not owed, not deducted from ADV) until their day */
+const liveSes=()=>{const t=today();return S.sessions.filter(x=>!x.date||x.date<=t)};
 const thd=s=>s?new Date(s+'T00:00:00').toLocaleDateString('th-TH',{day:'numeric',month:'short',year:'2-digit'}):'';
 const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('show'),2600)};
 const COLS=['members','sessions','payments','advances','cutoffs'];
@@ -391,7 +393,7 @@ const byJoin=(a,b)=>((S.members.find(m=>m.id===a)?.createdAt||0)-(S.members.find
 const shortName=s=>s.kind==='surplus'?(s.title||'ยอดเกิน'):s.kind==='fixed'?(/adv/i.test(s.title||'')?'ADV':(s.title||'เงินเก็บ')):(/ลูก/.test(s.title||'')||num(s.shuttleCount)?'ค่าลูก':(s.title||'ค่าใช้จ่าย'));
 /* pay off each person's items oldest first, so every item shows paid or not */
 function alloc(){
-  const items=[...S.sessions].sort((a,b)=>a.date.localeCompare(b.date)||(a.createdAt||0)-(b.createdAt||0)).map(s=>({id:s.id,kind:s.kind||'split',title:s.title||shortName(s),short:shortName(s),date:s.date,per:sesCalc(s).per,rows:Object.fromEntries(Object.entries(s.charges||{}).map(([id,v])=>[id,{amt:num(v),left:num(v)}]))}));
+  const items=[...liveSes()].sort((a,b)=>a.date.localeCompare(b.date)||(a.createdAt||0)-(b.createdAt||0)).map(s=>({id:s.id,kind:s.kind||'split',title:s.title||shortName(s),short:shortName(s),date:s.date,per:sesCalc(s).per,rows:Object.fromEntries(Object.entries(s.charges||{}).map(([id,v])=>[id,{amt:num(v),left:num(v)}]))}));
   const paid={},byId=Object.fromEntries(items.map(it=>[it.id,it]));
   /* payments that name their bills pay those first; the rest pays oldest bills first */
   for(const p of S.payments){if(p.status!=='verified')continue;let amt=r2(num(p.amount)-num(p.toSurplus));
@@ -402,25 +404,25 @@ function alloc(){
 }
 function balances(upTo){
   const b={};const add=(id,k,v)=>{b[id]=b[id]||{charge:0,paid:0,pend:0};b[id][k]+=v};
-  for(const s of S.sessions){if(upTo&&s.date>upTo)continue;for(const[id,v]of Object.entries(s.charges||{}))add(id,'charge',num(v))}
+  for(const s of liveSes()){if(upTo&&s.date>upTo)continue;for(const[id,v]of Object.entries(s.charges||{}))add(id,'charge',num(v))}
   for(const p of S.payments){if(upTo&&p.date>upTo)continue;if(p.status==='verified')add(p.memberId,'paid',r2(num(p.amount)-num(p.toSurplus)));else if(p.status!=='rejected')add(p.memberId,'pend',num(p.amount))}
   for(const v of Object.values(b))v.owe=r2(v.charge-v.paid);
   return b;
 }
 function advOwed(){
   const o={};const add=(id,v)=>{o[id]=r2((o[id]||0)+v)};
-  for(const s of S.sessions)if(s.kind!=='fixed'&&s.paidBy&&s.paidBy!=='pool')add(s.paidBy,sesCalc(s).gross);
+  for(const s of liveSes())if(s.kind!=='fixed'&&s.paidBy&&s.paidBy!=='pool')add(s.paidBy,sesCalc(s).gross);
   for(const a of S.advances){if(a.kind==='advance')add(a.personId,num(a.amount));else if(a.kind==='repay'&&a.status!=='rejected')add(a.personId,-num(a.amount))}
   return o;
 }
-function advTarget(){return r2(S.sessions.filter(s=>s.kind==='fixed').reduce((a,s)=>a+sesCalc(s).collected,0)+num(S.settings.openingPool))}
+function advTarget(){return r2(liveSes().filter(s=>s.kind==='fixed').reduce((a,s)=>a+sesCalc(s).collected,0)+num(S.settings.openingPool))}
 /* rule: cash refills ADV up to target first; only money beyond target is surplus */
 /* drop-in money (surplus items) never enters ADV; discounts are paid out of surplus */
-function split(){const cash=pool(),t=advTarget();let direct=num(S.settings.openingSurplus);for(const it of alloc().items)if(it.kind==='surplus')for(const r of Object.values(it.rows))direct+=r.amt-r.left;for(const s of S.sessions)if((s.kind||'split')==='split')direct-=num(s.discount);for(const a of S.advances)if(a.kind==='withdraw'&&a.from==='surplus'&&a.status!=='rejected')direct-=num(a.amount);direct=r2(direct);const mem=r2(cash-direct);return{cash,tgt:t,adv:t?r2(Math.min(mem,t)):mem,sur:r2(direct+(t?Math.max(0,mem-t):0))}}
+function split(){const cash=pool(),t=advTarget();let direct=num(S.settings.openingSurplus);for(const it of alloc().items)if(it.kind==='surplus')for(const r of Object.values(it.rows))direct+=r.amt-r.left;for(const s of liveSes())if((s.kind||'split')==='split')direct-=num(s.discount);for(const a of S.advances)if(a.kind==='withdraw'&&a.from==='surplus'&&a.status!=='rejected')direct-=num(a.amount);direct=r2(direct);const mem=r2(cash-direct);return{cash,tgt:t,adv:t?r2(Math.min(mem,t)):mem,sur:r2(direct+(t?Math.max(0,mem-t):0))}}
 function pool(){
   let p=num(S.settings.openingPool)+num(S.settings.openingSurplus);
   for(const x of S.payments)if(x.status==='verified')p+=num(x.amount);
-  for(const s of S.sessions)if(!s.paidBy||s.paidBy==='pool')p-=sesCalc(s).gross;
+  for(const s of liveSes())if(!s.paidBy||s.paidBy==='pool')p-=sesCalc(s).gross;
   for(const a of S.advances)if((a.kind==='repay'||a.kind==='withdraw')&&a.status!=='rejected')p-=num(a.amount);
   return r2(p);
 }
@@ -438,14 +440,14 @@ function render(){
   const pend=S.payments.filter(p=>p.status==='pending');
   const advTot=Object.values(A).reduce((a,v)=>a+Math.max(0,v),0);
   $('gname').textContent=S.settings.groupName||'ก๊วนตีแบดโยโย';
-  $('gsub').textContent=`แอดมิน: ${S.settings.adminName||'เต๋า'} · สมาชิก ${S.members.filter(m=>m.active!==false&&m.type!=='dropin').length} คน${S.members.some(m=>m.type==='dropin')?` · ขาจร ${S.members.filter(m=>m.type==='dropin').length}`:''} · เรียกเก็บ ${S.sessions.filter(s=>s.kind!=='surplus').length} รายการ · ตัดยอดล่าสุด ${S.cutoffs.length?thd(lastCut().date):'ยังไม่เคย'}`;
+  $('gsub').textContent=`แอดมิน: ${S.settings.adminName||'เต๋า'} · สมาชิก ${S.members.filter(m=>m.active!==false&&m.type!=='dropin').length} คน${S.members.some(m=>m.type==='dropin')?` · ขาจร ${S.members.filter(m=>m.type==='dropin').length}`:''} · เรียกเก็บ ${liveSes().filter(s=>s.kind!=='surplus').length} รายการ · ตัดยอดล่าสุด ${S.cutoffs.length?thd(lastCut().date):'ยังไม่เคย'}`;
   $('tOwe').textContent=baht(totOwe);$('tPend').textContent=pend.length?`รอตรวจ ${pend.length} รายการ`:'';const{adv,sur,tgt,cash}=split();$('tSur').textContent=baht(sur);$('tSurSub').textContent=sur>0?'จากขาจร / เศษปัด · ใช้เป็นส่วนลดครั้งหน้า':'จากขาจร / เศษปัด';$('tPool').textContent=baht(adv);{const gap=r2(tgt-adv);$('tPoolFull').textContent=tgt?(gap>0.004?`เป้า ${baht(tgt)} · ขาดอีก ${baht(gap)}`:`เป้า ${baht(tgt)} · ครบแล้ว${gap<-0.004?' (เกิน '+baht(-gap)+')':''}`):(totOwe>0?`ถ้าเก็บครบจะเป็น ${baht(pool()+totOwe)}`:'');}$('tAdv').textContent=baht(advTot);$('tAdv').closest('.tile').classList.toggle('zero',advTot<0.004);
 
   // overview
   const rows=Object.entries(B).filter(([,v])=>Math.abs(v.owe)>0.004||v.pend>0).sort((a,b)=>b[1].owe-a[1].owe);
   const AL=alloc(),gname=S.settings.groupName||'ก๊วนตีแบดโยโย';
   const owers=Object.entries(B).filter(([,v])=>v.owe>0.004).sort((a,b)=>b[1].owe-a[1].owe);
-  const why=id=>AL.items.filter(it=>it.rows[id]&&it.rows[id].left>0.004).map(it=>`${it.short} ${baht(it.rows[id].left)}`).join(' + ');
+  const why=id=>AL.items.filter(it=>it.rows[id]&&it.rows[id].left>0.004).map(it=>{const r=it.rows[id];return`${it.short} ${r.left<r.amt-0.004?`เหลือ ${baht(r.left)} (จาก ${baht(r.amt)})`:baht(r.left)}`}).join(' + ');
   let html=owers.length?`<table class="stack"><thead><tr><th>ชื่อ</th><th>ค้างค่าอะไร</th><th class="n">รวมค้าง</th></tr></thead><tbody>${owers.map(([id,v])=>`<tr><td>${esc(mName(id))}</td><td>${esc(why(id))}${v.pend?`<div class="mute">รอตรวจ ${baht(v.pend)}</div>`:''}</td><td class="n neg">${baht(v.owe)}</td></tr>`).join('')}</tbody></table>`:'<p class="empty">ไม่มีใครค้าง</p>';
   html+=AL.items.filter(it=>it.kind!=='surplus'||Object.values(it.rows).some(r=>r.left>0.004)).map(it=>{const ids=Object.keys(it.rows).sort(byJoin);const done=ids.filter(id=>it.rows[id].left<=0.004).length;return`<details class="item" ${done<ids.length?'open':''}><summary><b>${esc(it.title)}</b> <span class="mute">${thd(it.date)} · คนละ ${baht(it.per)} · จ่ายแล้ว ${done}/${ids.length}</span></summary><ol>${ids.map(id=>{const r=it.rows[id],ok=r.left<=0.004;return`<li>${esc(mName(id))} ${ok?'<span class="p-ok">✅</span>':`<span class="neg">ค้าง ${baht(r.left)}</span>`}</li>`}).join('')}</ol></details>`}).join('');
   const credits=Object.entries(B).filter(([id,v])=>v.owe<-0.004&&S.members.find(m=>m.id===id)?.type!=='dropin');
@@ -463,7 +465,7 @@ function render(){
 
   // sessions
   const ses=[...S.sessions].sort((a,b)=>b.date.localeCompare(a.date)||(b.createdAt||0)-(a.createdAt||0));
-  $('sesList').innerHTML=ses.length?`<table class="stack"><thead><tr><th>วันที่</th><th>รายละเอียด</th><th class="n">รวม</th><th class="n">ต่อคน</th><th></th></tr></thead><tbody>${ses.map(s=>{const c=sesCalc(s);return`<tr><td>${thd(s.date)}</td><td>${esc(s.title||'')}<div class="mute">${esc(sesDesc(s))} · ${c.n} คน</div><div class="mute">${(s.attendees||[]).map(id=>esc(mName(id))).join(', ')}</div></td><td class="n">${baht(c.fixed?c.collected:c.total)}</td><td class="n">${baht(c.per)}</td><td class="n adm"><button class="sm" data-act="editSes" data-id="${esc(s.id)}">แก้</button> <button class="sm danger" data-act="del" data-col="sessions" data-id="${esc(s.id)}">ลบ</button></td></tr>`}).join('')}</tbody></table>`:'<p class="empty">ยังไม่มีรอบตี เริ่มจากเพิ่มสมาชิก แล้วบันทึกรอบแรก</p>';
+  $('sesList').innerHTML=ses.length?`<table class="stack"><thead><tr><th>วันที่</th><th>รายละเอียด</th><th class="n">รวม</th><th class="n">ต่อคน</th><th></th></tr></thead><tbody>${ses.map(s=>{const c=sesCalc(s);return`<tr><td>${thd(s.date)}${s.date>today()?'<div><span class="pill p-pend">ยังไม่ถึงรอบ</span></div>':''}</td><td>${esc(s.title||'')}<div class="mute">${esc(sesDesc(s))} · ${c.n} คน</div><div class="mute">${(s.attendees||[]).map(id=>esc(mName(id))).join(', ')}</div></td><td class="n">${baht(c.fixed?c.collected:c.total)}</td><td class="n">${baht(c.per)}</td><td class="n adm"><button class="sm" data-act="editSes" data-id="${esc(s.id)}">แก้</button> <button class="sm danger" data-act="del" data-col="sessions" data-id="${esc(s.id)}">ลบ</button></td></tr>`}).join('')}</tbody></table>`:'<p class="empty">ยังไม่มีรอบตี เริ่มจากเพิ่มสมาชิก แล้วบันทึกรอบแรก</p>';
 
   // payments
   const pf=$('pFilt').value,pm=$('pFiltM').value;
@@ -473,14 +475,14 @@ function render(){
   // advances
   const ad=Object.entries(A).filter(([,v])=>Math.abs(v)>0.004);
   $('advSum').innerHTML=ad.length?`<table class="stack"><thead><tr><th>ชื่อ</th><th class="n">ก๊วนต้องโอนคืน</th></tr></thead><tbody>${ad.map(([id,v])=>`<tr><td>${esc(mName(id))}</td><td class="n ${v>0?'neg':'pos'}">${v<0?'โอนเกิน ':''}${baht(Math.abs(v))}</td></tr>`).join('')}</tbody></table>`:'<p class="empty">ไม่มียอดค้างโอนคืน</p>';
-  const auto=S.sessions.filter(s=>s.kind!=='fixed'&&s.paidBy&&s.paidBy!=='pool').map(s=>({id:'ses-'+s.id,kind:'advance',personId:s.paidBy,amount:sesCalc(s).total,date:s.date,purpose:'จ่ายรอบตี '+(s.title||''),auto:true}));
+  const auto=liveSes().filter(s=>s.kind!=='fixed'&&s.paidBy&&s.paidBy!=='pool').map(s=>({id:'ses-'+s.id,kind:'advance',personId:s.paidBy,amount:sesCalc(s).total,date:s.date,purpose:'จ่ายรอบตี '+(s.title||''),auto:true}));
   const advs=[...S.advances,...auto].sort((a,b)=>b.date.localeCompare(a.date));
   $('advList').innerHTML=advs.length?`<table class="stack"><thead><tr><th>วันที่</th><th>รายการ</th><th class="n">จำนวน</th><th>สลิป</th><th></th></tr></thead><tbody>${advs.map(a=>`<tr><td>${thd(a.date)}</td><td>${a.kind==='repay'?'<span class="pill p-ok">โอนคืน</span>':a.kind==='withdraw'?(a.from==='surplus'?'<span class="pill p-rej">เบิกยอดเกิน</span>':'<span class="pill p-rej">เบิก ADV</span>'):'<span class="pill p-pend">สำรองจ่าย</span>'} ${a.from==='surplus'&&a.personId==='pool'?'':esc(mName(a.personId))}<div class="mute">${esc(a.purpose||'')}</div></td><td class="n">${baht(num(a.amount))}</td><td>${a.auto?'<span class="mute">จากรอบตี</span>':slipHtml(a.slipId)}</td><td class="n adm">${a.auto?'':`${a.slipId?'':`<button class="sm" data-act="late" data-col="advances" data-id="${esc(a.id)}">แนบสลิป</button> `}<button class="sm danger" data-act="del" data-col="advances" data-id="${esc(a.id)}">ลบ</button>`}</td></tr>`).join('')}</tbody></table>`:'<p class="empty">ยังไม่มีรายการ</p>';
 
   // members
   const q=$('mSearch').value.trim().toLowerCase(),mf=$('mFilt').value;
   const mem=S.members.filter(m=>(!mf||m.type===mf)&&(!q||m.name.toLowerCase().includes(q))).sort((a,b)=>(a.active===false)-(b.active===false)||a.type.localeCompare(b.type)||a.name.localeCompare(b.name,'th'));
-  $('memList').innerHTML=mem.length?`<table class="stack"><thead><tr><th>ชื่อ</th><th>ประเภท</th><th class="n">มาตี</th><th class="n">คงค้าง</th><th></th></tr></thead><tbody>${mem.map(m=>{const v=B[m.id];const cnt=S.sessions.filter(s=>(s.attendees||[]).includes(m.id)).length;return`<tr><td>${esc(m.name)}${m.active===false?' <span class="mute">(พัก)</span>':''}<div class="mute">${esc(m.phone||'')} ${esc(m.note||'')}</div>${(m.bankNames||[]).length?`<div class="mute adm">🏦 ${esc(m.bankNames.join(', '))}</div>`:''}</td><td>${m.type==='dropin'?'<span class="pill p-drop">ขาจร</span>':'<span class="pill p-reg">ขาประจำ</span>'}</td><td class="n">${cnt} รอบ</td><td class="n ${v&&v.owe>0?'neg':''}">${v?baht(v.owe):'0 ฿'}</td><td class="n adm"><button class="sm" data-act="editMem" data-id="${esc(m.id)}">แก้</button> <button class="sm danger" data-act="del" data-col="members" data-id="${esc(m.id)}">ลบ</button></td></tr>`}).join('')}</tbody></table>`:'<p class="empty">ยังไม่มีสมาชิก</p>';
+  $('memList').innerHTML=mem.length?`<table class="stack"><thead><tr><th>ชื่อ</th><th>ประเภท</th><th class="n">มาตี</th><th class="n">คงค้าง</th><th></th></tr></thead><tbody>${mem.map(m=>{const v=B[m.id];const cnt=liveSes().filter(s=>(s.attendees||[]).includes(m.id)).length;return`<tr><td>${esc(m.name)}${m.active===false?' <span class="mute">(พัก)</span>':''}<div class="mute">${esc(m.phone||'')} ${esc(m.note||'')}</div>${(m.bankNames||[]).length?`<div class="mute adm">🏦 ${esc(m.bankNames.join(', '))}</div>`:''}</td><td>${m.type==='dropin'?'<span class="pill p-drop">ขาจร</span>':'<span class="pill p-reg">ขาประจำ</span>'}</td><td class="n">${cnt} รอบ</td><td class="n ${v&&v.owe>0?'neg':''}">${v?baht(v.owe):'0 ฿'}</td><td class="n adm"><button class="sm" data-act="editMem" data-id="${esc(m.id)}">แก้</button> <button class="sm danger" data-act="del" data-col="members" data-id="${esc(m.id)}">ลบ</button></td></tr>`}).join('')}</tbody></table>`:'<p class="empty">ยังไม่มีสมาชิก</p>';
 
   // cutoffs
   renderCutPrev();
@@ -490,7 +492,7 @@ function render(){
   applyRO();fillSlips();renderUsers();
 }
 function payAllocDetail(){
-  const items=[...S.sessions].sort((a,b)=>a.date.localeCompare(b.date)||(a.createdAt||0)-(b.createdAt||0)).map(s=>({s,rows:Object.fromEntries(Object.entries(s.charges||{}).map(([id,v])=>[id,{left:num(v)}]))}));
+  const items=[...liveSes()].sort((a,b)=>a.date.localeCompare(b.date)||(a.createdAt||0)-(b.createdAt||0)).map(s=>({s,rows:Object.fromEntries(Object.entries(s.charges||{}).map(([id,v])=>[id,{left:num(v)}]))}));
   const byId=Object.fromEntries(items.map(it=>[it.s.id,it])),piece={},extra=[],left={};const add=(bid,p,amt)=>{(piece[bid]=piece[bid]||[]).push({p,amt:r2(amt)})};
   const ver=S.payments.filter(p=>p.status==='verified').sort((a,b)=>a.date.localeCompare(b.date)||(a.createdAt||0)-(b.createdAt||0));
   for(const p of ver){let amt=r2(num(p.amount)-num(p.toSurplus));for(const bid of p.billIds||[]){const r=byId[bid]?.rows[p.memberId];if(!r||amt<=0)continue;const c=Math.min(amt,r.left);if(c>0){r.left=r2(r.left-c);amt=r2(amt-c);add(bid,p,c)}}left[p.id]=amt;if(num(p.toSurplus)>0)extra.push({p,amt:num(p.toSurplus),k:'sur'})}
@@ -609,7 +611,7 @@ $('mCancel').onclick=resetMem;
 $('fSes').addEventListener('submit',async e=>{e.preventDefault();const s=formSes();if(!s.attendees.length){toast('เลือกคนที่มาตีอย่างน้อย 1 คน');return}const b=$('sSave');
   if((s.kind||'split')==='split'&&(!s.paidBy||s.paidBy==='pool')){const hit=advSpendNear(sesCalc(s).gross,s.date,editSes&&editSes.id);if(hit&&askTwice(b,`มี ${hit} อยู่แล้ว ถ้าเป็นของชิ้นเดียวกันอย่าบันทึกซ้ำ · ถ้าคนละรายการ กดบันทึกรอบอีกครั้ง`))return}
   busy(b,true);
-  try{const id=editSes?editSes.id:uid();s.charges=sesCalc(s).charges;s.createdAt=editSes?.createdAt||Date.now();await save('sessions',id,s);toast((editSes?'แก้ไขแล้ว':'บันทึกแล้ว')+' · คนละ '+baht(sesCalc(s).per));resetSes()}catch(x){fail(x)}busy(b,false)});
+  try{const id=editSes?editSes.id:uid();s.charges=sesCalc(s).charges;s.createdAt=editSes?.createdAt||Date.now();await save('sessions',id,s);toast((editSes?'แก้ไขแล้ว':'บันทึกแล้ว')+' · คนละ '+baht(sesCalc(s).per)+(s.date>today()?` · จะขึ้นยอดให้สมาชิกวันที่ ${thd(s.date)}`:''));resetSes()}catch(x){fail(x)}busy(b,false)});
 function resetSes(){editSes=null;const keep={p:$('sPrice').value};$('fSes').reset();$('sPrice').value=keep.p;$('sDate').value=today();$('sCourt').value=0;$('sDrop').value=0;$('sShip').value=0;$('sDisc').value=0;$('sRound').checked=true;$('sPeople').querySelectorAll('input').forEach(i=>i.checked=false);delete $('sPeople').dataset.loaded;$('sesTitle').textContent='เพิ่มรอบตี / รายการเรียกเก็บ';$('sCancel').hidden=true;renderCalc()}
 $('sCancel').onclick=resetSes;
 $('fSes').addEventListener('input',renderCalc);

@@ -368,6 +368,8 @@ const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth
 /* bills dated in the future stay hidden (not owed, not deducted from ADV) until their day */
 /* bill order for paying: by date; on the same day the ADV deposit bill comes first */
 const billOrder=(a,b)=>a.date.localeCompare(b.date)||((a.kind==='fixed')?0:1)-((b.kind==='fixed')?0:1)||(a.createdAt||0)-(b.createdAt||0);
+/* which bills a payment targets: the ones ticked; if none were ticked and the amount equals exactly one of the member's bills, that bill (e.g. 250 = ADV deposit) */
+function payBills(p){if(p.billIds&&p.billIds.length)return p.billIds;const amt=r2(num(p.amount)-num(p.toSurplus));const hit=liveSes().sort(billOrder).find(x=>x.charges&&Math.abs(num(x.charges[p.memberId])-amt)<0.005&&amt>0);return hit?[hit.id]:[]}
 const liveSes=()=>{const t=today();return S.sessions.filter(x=>!x.date||x.date<=t)};
 const thd=s=>s?new Date(s+'T00:00:00').toLocaleDateString('th-TH',{day:'numeric',month:'short',year:'2-digit'}):'';
 const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('show'),2600)};
@@ -401,7 +403,7 @@ function alloc(){
   const paid={},byId=Object.fromEntries(items.map(it=>[it.id,it]));
   /* payments that name their bills pay those first; the rest pays oldest bills first */
   for(const p of S.payments){if(p.status!=='verified')continue;let amt=r2(num(p.amount)-num(p.toSurplus));
-    for(const bid of p.billIds||[]){const r=byId[bid]?.rows[p.memberId];if(!r)continue;const c=Math.min(amt,r.left);r.left=r2(r.left-c);amt-=c}
+    for(const bid of payBills(p)){const r=byId[bid]?.rows[p.memberId];if(!r)continue;const c=Math.min(amt,r.left);r.left=r2(r.left-c);amt-=c}
     paid[p.memberId]=(paid[p.memberId]||0)+amt}
   for(const it of items)for(const[id,r]of Object.entries(it.rows)){const c=Math.min(paid[id]||0,r.left);r.left=r2(r.left-c);paid[id]=(paid[id]||0)-c}
   return{items};
@@ -499,7 +501,7 @@ function payAllocDetail(){
   const items=[...liveSes()].sort(billOrder).map(s=>({s,rows:Object.fromEntries(Object.entries(s.charges||{}).map(([id,v])=>[id,{left:num(v)}]))}));
   const byId=Object.fromEntries(items.map(it=>[it.s.id,it])),piece={},extra=[],left={};const add=(bid,p,amt)=>{(piece[bid]=piece[bid]||[]).push({p,amt:r2(amt)})};
   const ver=S.payments.filter(p=>p.status==='verified').sort((a,b)=>a.date.localeCompare(b.date)||(a.createdAt||0)-(b.createdAt||0));
-  for(const p of ver){let amt=r2(num(p.amount)-num(p.toSurplus));for(const bid of p.billIds||[]){const r=byId[bid]?.rows[p.memberId];if(!r||amt<=0)continue;const c=Math.min(amt,r.left);if(c>0){r.left=r2(r.left-c);amt=r2(amt-c);add(bid,p,c)}}left[p.id]=amt;if(num(p.toSurplus)>0)extra.push({p,amt:num(p.toSurplus),k:'sur'})}
+  for(const p of ver){let amt=r2(num(p.amount)-num(p.toSurplus));for(const bid of payBills(p)){const r=byId[bid]?.rows[p.memberId];if(!r||amt<=0)continue;const c=Math.min(amt,r.left);if(c>0){r.left=r2(r.left-c);amt=r2(amt-c);add(bid,p,c)}}left[p.id]=amt;if(num(p.toSurplus)>0)extra.push({p,amt:num(p.toSurplus),k:'sur'})}
   for(const it of items)for(const[mid,r]of Object.entries(it.rows)){for(const p of ver){if(r.left<=0)break;if(p.memberId!==mid||!(left[p.id]>0))continue;const c=Math.min(left[p.id],r.left);r.left=r2(r.left-c);left[p.id]=r2(left[p.id]-c);add(it.s.id,p,c)}}
   for(const p of ver)if(left[p.id]>0.004)extra.push({p,amt:left[p.id],k:'cr'});
   for(const p of S.payments)if(p.status!=='verified'){const bs=(p.billIds||[]).filter(b=>byId[b]);if(bs.length)bs.forEach(b=>add(b,p,null));else extra.push({p,amt:num(p.amount),k:'none'})}

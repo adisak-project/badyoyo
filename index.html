@@ -589,7 +589,8 @@ async function upload(file,dupOk){
   if(file.type.startsWith('image/')&&file.type!=='image/gif'){try{const bmp=await createImageBitmap(file);const k=Math.min(1,1600/Math.max(bmp.width,bmp.height));const c=document.createElement('canvas');c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.82))||file}catch(e){blob=file}}
   const path=uid()+(blob.type==='application/pdf'?'.pdf':'.jpg');const{error}=await sb.storage.from('slips').upload(path,blob,{contentType:blob.type||'image/jpeg'});if(error)throw error;return path;
 }
-function busy(btn,on){btn.disabled=on;if(on){btn.dataset.t=btn.textContent;btn.textContent='กำลังบันทึก…'}else if(btn.dataset.t)btn.textContent=btn.dataset.t}
+document.addEventListener('submit',e=>{const f=e.target;if(f.dataset.busy==='1'){e.preventDefault();e.stopImmediatePropagation()}},true);
+function busy(btn,on){btn.disabled=on;if(btn.form){if(on)btn.form.dataset.busy='1';else delete btn.form.dataset.busy}if(on){btn.dataset.t=btn.textContent;btn.textContent='กำลังบันทึก…'}else if(btn.dataset.t)btn.textContent=btn.dataset.t}
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const fail=e=>{if(e&&e.silent)return;console.error(e);toast('บันทึกไม่สำเร็จ: '+((e&&e.message)||'ลองใหม่อีกครั้ง'))};
 
@@ -655,12 +656,14 @@ $('fDrop').addEventListener('submit',async e=>{e.preventDefault();const b=$('dSa
 let wSrc='adv';
 function renderWd(){const sur=wSrc==='surplus',sp=split();$('wSplitL').style.display=sur?'none':'';const regs=S.members.filter(m=>m.type!=='dropin'&&m.active!==false);const a=num($('wAmt').value),per=regs.length?Math.ceil(a/regs.length-1e-9):0;
   $('wAvail').textContent=sur?'ยอดเกินสะสมตอนนี้ '+baht(sp.sur):'เงิน ADV ตอนนี้ '+baht(sp.adv);
-  $('wCalc').textContent=!a?'':sur?(a>sp.sur+0.004?`ยอดเกินสะสมมีไม่พอ (มี ${baht(sp.sur)})`:`ยอดเกินสะสมลดลง ${baht(a)} เหลือ ${baht(r2(sp.sur-a))} · ไม่ต้องเรียกเก็บคืน`):$('wSplit').checked?`ADV ลดลง ${baht(a)} แล้วเรียกเก็บคืนจากสมาชิกประจำ ${regs.length} คน คนละ ${baht(per)}`:`ADV ลดลง ${baht(a)} (ไม่เรียกเก็บคืน)`}
+  $('wCalc').textContent=!a?'':sur?(a>sp.sur+0.004?`ยอดเกินสะสมมีไม่พอ (มี ${baht(sp.sur)})`:`ยอดเกินสะสมลดลง ${baht(a)} เหลือ ${baht(r2(sp.sur-a))} · ไม่ต้องเรียกเก็บคืน`):(a>sp.adv+0.004?`⚠️ เงิน ADV มีแค่ ${baht(sp.adv)} เบิกแล้วจะติดลบ · `:'')+($('wSplit').checked?`ADV ลดลง ${baht(a)} แล้วเรียกเก็บคืนจากสมาชิกประจำ ${regs.length} คน คนละ ${baht(per)}`:`ADV ลดลง ${baht(a)} (ไม่เรียกเก็บคืน)`)}
 $('wSrcSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('wSrcSeg').querySelectorAll('button').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-checked',x===b)});wSrc=b.dataset.v;renderWd()});
 $('fWd').addEventListener('input',renderWd);
 $('fWd').addEventListener('submit',async e=>{e.preventDefault();const b=$('wSave');busy(b,true);
   try{const amt=num($('wAmt').value),date=$('wDate').value,what=$('wWhat').value.trim(),who=$('wWho').value,sur=wSrc==='surplus';
     if(sur&&amt>split().sur+0.004){toast('ยอดเกินสะสมมีไม่พอ');throw{silent:1}}
+    {const recent=Date.now()-15*60e3;const dup=[...S.sessions.filter(x=>'receiver' in x).map(x=>({a:num(x.shuttlePrice),d:x.date,c:x.createdAt})),...S.advances.filter(x=>x.kind==='withdraw').map(x=>({a:num(x.amount),d:x.date,c:x.createdAt}))].some(x=>Math.abs(x.a-amt)<.01&&x.d===date&&(x.c||0)>recent);
+     if(dup&&b.dataset.sure!=='1'){b.dataset.sure='1';toast(`เพิ่งเบิก ${baht(amt)} วันเดียวกันไปแล้ว ถ้าตั้งใจเบิกซ้ำ กดบันทึกอีกครั้ง`);setTimeout(()=>{b.dataset.sure=''},10000);throw{silent:1}}b.dataset.sure=''}
     const f=$('wSlip').files[0];const slipId=await upload(f);if(f&&!slipId)throw{silent:1};
     if(sur)await save('advances',uid(),{kind:'withdraw',from:'surplus',personId:who||'pool',amount:amt,date,purpose:what,slipId:slipId||'',status:'verified',createdAt:Date.now()});
     else if($('wSplit').checked){const regs=S.members.filter(m=>m.type!=='dropin'&&m.active!==false).map(m=>m.id);const s={kind:'split',date,title:what||'เบิก ADV',shuttleCount:1,shuttlePrice:amt,shipping:0,discount:0,courtFee:0,dropinExtra:0,roundUp:true,paidBy:'pool',attendees:regs,receiver:who,slipId:slipId||'',createdAt:Date.now()};s.charges=sesCalc(s).charges;await save('sessions',uid(),s)}

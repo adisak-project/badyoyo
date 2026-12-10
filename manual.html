@@ -31,18 +31,28 @@ figcaption{font-size:14px;color:var(--mute);margin-top:6px}
 .ph ul{list-style:none;margin:0;padding:6px 0}.ph li{padding:9px 16px;margin:0;border-bottom:1px solid #f0f0f0}.ph li.hl{background:#fff3b0;font-weight:600;outline:2px solid #f59e0b;outline-offset:-2px}
 .ph .sheet{background:#f2f2f7;padding:10px}.ph .sheet li{background:#fff;border-radius:0}.ph .sheet ul{border-radius:12px;overflow:hidden;padding:0}
 .ph .ttl{padding:10px 16px 0;font-weight:600}
+.toc{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin:8px 0 10px}
+.toc a{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;align-items:center;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--card);text-decoration:none;color:var(--ink);position:relative}
+.toc a:hover{border-color:#1d6b3b}.toc .ic{grid-row:span 2;font-size:26px}.toc b{font:600 17px Kanit,sans-serif}.toc small{color:var(--mute);font-size:13px;line-height:1.4}
+.toc em{display:inline-block;margin-left:8px;vertical-align:2px;font:500 11px Kanit,sans-serif;font-style:normal;background:#facc15;color:#14532d;border-radius:99px;padding:1px 8px}
+section.cat{margin-top:34px}section.cat>h2{display:flex;align-items:center;gap:10px;flex-wrap:wrap}section.cat>h2 .ic{font-size:26px}
+.who{font:500 12px Kanit,sans-serif;border-radius:99px;padding:2px 10px;background:var(--ld5)}.who.a{background:#facc15;color:#14532d}
+.lead{color:var(--mute);margin:0 0 6px}
+section.cat h3{scroll-margin-top:60px}section.cat>h3:before{content:'';display:inline-block;width:6px;height:18px;background:#1d6b3b;border-radius:3px;margin-right:8px;vertical-align:-2px}
+details{border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:8px 0;background:var(--card)}details summary{cursor:pointer;font-weight:600}details p{margin:8px 0 0}
+.top-btn{position:fixed;right:14px;bottom:14px;width:44px;height:44px;border-radius:50%;background:#14532d;color:#fff;display:grid;place-items:center;text-decoration:none;font-size:20px;box-shadow:0 4px 14px rgba(0,0,0,.2)}
 </style>
 </head>
 <body>
 <header>
 <h1>คู่มือ ก๊วนตีแบดโยโย</h1>
 <p>เว็บจัดการค่าลูกแบด เงิน ADV และสลิปโอน (ภาพในคู่มือเป็นข้อมูลตัวอย่าง) · <a href="./" style="color:#facc15">กลับไปที่เว็บ</a></p>
-<nav><a href="#member">สำหรับสมาชิก</a><a href="#admin">สำหรับแอดมิน</a><a href="#rules">กติกาเงิน</a><a href="#line">ข้อความส่งไลน์</a></nav>
 </header>
 <main>
-
-<h2 id="member">สำหรับสมาชิก</h2>
-<h3>1. สมัครใช้งาน (ทำครั้งเดียว)</h3>
+<h2 style="border:0;margin-top:10px">เลือกหมวด</h2>
+<div class="toc"><a href="#start"><span class="ic">🚀</span><b>เริ่มต้นใช้งาน</b><small>สมัคร เข้าระบบ รู้จักหน้าจอ และเพิ่มไอคอนบนมือถือ</small></a><a href="#pay"><span class="ic">💳</span><b>จ่ายเงินและดูยอด</b><small>สมาชิกโอนเงิน แนบสลิป และเช็กว่าใครค้างอะไร</small></a><a href="#daily"><span class="ic">🏸</span><b>งานประจำของแอดมิน<em>แอดมิน</em></b><small>สิ่งที่ทำทุกรอบตี: สร้างบิล รับเงิน ตรวจสลิป ทวงเงิน</small></a><a href="#money"><span class="ic">💰</span><b>เงิน ADV ยอดเกิน และการตัดยอด<em>แอดมิน</em></b><small>กติกาเงินกองกลาง การเบิก ADV และการปิดงวด</small></a><a href="#people"><span class="ic">👥</span><b>สมาชิกและบัญชี<em>แอดมิน</em></b><small>เพิ่มคน ผูกอีเมล ชื่อบัญชีธนาคาร รหัสผ่าน และแอดมิน</small></a><a href="#system"><span class="ic">⚙️</span><b>ตั้งค่าและดูแลระบบ<em>แอดมิน</em></b><small>ชื่อก๊วน ช่องทางโอน และงานดูแลนานๆ ครั้ง</small></a><a href="#faq"><span class="ic">❓</span><b>คำถามที่พบบ่อย</b><small>ปัญหาที่เจอบ่อยและวิธีแก้</small></a><a href="#line"><span class="ic">💬</span><b>ข้อความส่งไลน์</b><small>คัดลอกไปแปะในกลุ่ม</small></a></div>
+<section class="cat" id="start"><h2><span class="ic">🚀</span>เริ่มต้นใช้งาน<span class="who m">ทุกคน</span></h2><p class="lead">สมัคร เข้าระบบ รู้จักหน้าจอ และเพิ่มไอคอนบนมือถือ</p>
+<h3 id="start-1">สมัครใช้งาน (ทำครั้งเดียว)</h3>
 <ol>
 <li>แจ้งอีเมลของคุณให้แอดมิน (เต๋า) ก่อน</li>
 <li>เปิด <a href="./">adisak-project.github.io/badyoyo</a></li>
@@ -51,11 +61,23 @@ figcaption{font-size:14px;color:var(--mute);margin-top:6px}
 </ol>
 <figure class="shot"><img src="img/login.jpg" alt="หน้าเข้าสู่ระบบ" loading="lazy"><figcaption>หน้าเข้าสู่ระบบ</figcaption></figure>
 <div class="box tip">ลืมรหัสผ่าน แจ้งแอดมินในไลน์กลุ่ม แอดมินจะตั้งรหัสใหม่ให้</div>
-
-<h3>2. หน้าแรกและเมนู</h3>
+<h3 id="start-2">หน้าจอและเมนู</h3>
 <p>ยอดรวมของก๊วนอยู่ด้านบนของหน้า <b class="m">สรุปยอด</b> เมนูอยู่<b>แถบล่างของจอ</b> สมาชิกจะเห็น 2 เมนูคือ <b class="m">จ่ายบิล</b> และ <b class="m">สรุปยอด</b> ปุ่มวงกลมมุมขวาบนคือบัญชีของคุณ กดแล้วจะเห็นอีเมลและปุ่มออกจากระบบ คู่มืออยู่ที่เมนู <b class="m">คู่มือ</b> ในแถบล่าง</p>
 <div class="pair"><figure class="shot"><img src="img/m-home.jpg" alt="หน้าแรก เมนูอยู่แถบล่าง" loading="lazy"><figcaption>หน้าแรก เมนูอยู่แถบล่าง</figcaption></figure><figure class="shot"><img src="img/m-menu.jpg" alt="กดวงกลมมุมขวาบน" loading="lazy"><figcaption>กดวงกลมมุมขวาบน</figcaption></figure></div>
-<h3>3. จ่ายบิล</h3>
+<h3 id="start-3">เพิ่มไอคอนบนมือถือ</h3>
+<p>ถ้าเปิดจากไลน์ ให้กด ⋮ แล้วเลือก "เปิดในเบราว์เซอร์" ก่อน</p>
+<div class="pair">
+<div><b>Android (Chrome)</b>
+<div class="ph"><div class="bar"><span>adisak-project.github.io</span><span>⋮ ←กด</span></div><ul><li>แท็บใหม่</li><li>ประวัติ</li><li>บุ๊กมาร์ก</li><li>แชร์…</li><li class="hl">📲 เพิ่มลงในหน้าจอหลัก</li><li>เดสก์ท็อปไซต์</li></ul></div>
+<p>กด ⋮ มุมขวาบน → <b class="m">เพิ่มลงในหน้าจอหลัก</b> → <b class="m">ติดตั้ง</b> หรือ <b class="m">เพิ่ม</b></p></div>
+<div><b>iPhone (Safari)</b>
+<div class="ph"><div class="sheet"><div class="ttl">ก๊วนตีแบดโยโย</div><ul><li>คัดลอก</li><li>เพิ่มบุ๊กมาร์ก</li><li class="hl">➕ เพิ่มไปยังหน้าจอโฮม</li><li>ค้นหาบนหน้า</li></ul></div><div class="bar" style="justify-content:center">ปุ่มแชร์ ⬆ อยู่แถบล่าง</div></div>
+<p>กดปุ่มแชร์ ⬆ → เลื่อนลง → <b class="m">เพิ่มไปยังหน้าจอโฮม</b> → <b class="m">เพิ่ม</b></p></div>
+</div>
+<p>จะได้ไอคอนลูกแบดสีเขียวชื่อ "แบดโยโย" บนหน้าจอ <img src="icon-192.png" alt="" width="40" height="40" style="vertical-align:middle;border-radius:10px"></p>
+</section>
+<section class="cat" id="pay"><h2><span class="ic">💳</span>จ่ายเงินและดูยอด<span class="who m">ทุกคน</span></h2><p class="lead">สมาชิกโอนเงิน แนบสลิป และเช็กว่าใครค้างอะไร</p>
+<h3 id="pay-1">จ่ายบิล + แนบสลิป</h3>
 <ol>
 <li>เข้าเมนู <b class="m">จ่ายบิล</b> ระบบจะเลือกชื่อคุณไว้ให้ และขึ้นรายการบิลที่ยังค้าง</li>
 <li>ติ๊กบิลที่จะจ่าย ยอดที่ต้องจ่ายจะขึ้นให้เอง</li>
@@ -69,42 +91,15 @@ figcaption{font-size:14px;color:var(--mute);margin-top:6px}
 <li>โอนเกินบิลที่ติ๊ก ส่วนที่เกินเข้า <b>ยอดเกินสะสม</b> ของก๊วน (ถ้า ADV ยังไม่ครบ 2,000 จะเติม ADV ก่อน)</li>
 </ul>
 <figure class="shot"><img src="img/qrbtn.jpg" alt="ปุ่มบันทึก QR อยู่ใต้รูป QR" loading="lazy"><figcaption>ปุ่มบันทึก QR อยู่ใต้รูป QR</figcaption></figure><figure class="shot"><img src="img/m-bills.jpg" alt="ติ๊กบิล แนบสลิป แล้วกดส่ง" loading="lazy"><figcaption>ติ๊กบิล แนบสลิป แล้วกดส่ง</figcaption></figure>
-
-<h3>4. ดูยอด</h3>
+<h3 id="pay-2">ดูยอดค้าง</h3>
 <p>เมนู <b class="m">สรุปยอด</b> บอกว่าใครค้างค่าอะไร และรายชื่อแต่ละบิลมี ✅ หน้าคนที่จ่ายแล้ว</p>
 <figure class="shot"><img src="img/m-owe.jpg" alt="หน้าสรุปยอด" loading="lazy"><figcaption>หน้าสรุปยอด</figcaption></figure>
-
-<h3>5. เพิ่มไอคอนบนมือถือ</h3>
-<p>ถ้าเปิดจากไลน์ ให้กด ⋮ แล้วเลือก "เปิดในเบราว์เซอร์" ก่อน</p>
-<div class="pair">
-<div><b>Android (Chrome)</b>
-<div class="ph"><div class="bar"><span>adisak-project.github.io</span><span>⋮ ←กด</span></div><ul><li>แท็บใหม่</li><li>ประวัติ</li><li>บุ๊กมาร์ก</li><li>แชร์…</li><li class="hl">📲 เพิ่มลงในหน้าจอหลัก</li><li>เดสก์ท็อปไซต์</li></ul></div>
-<p>กด ⋮ มุมขวาบน → <b class="m">เพิ่มลงในหน้าจอหลัก</b> → <b class="m">ติดตั้ง</b> หรือ <b class="m">เพิ่ม</b></p></div>
-<div><b>iPhone (Safari)</b>
-<div class="ph"><div class="sheet"><div class="ttl">ก๊วนตีแบดโยโย</div><ul><li>คัดลอก</li><li>เพิ่มบุ๊กมาร์ก</li><li class="hl">➕ เพิ่มไปยังหน้าจอโฮม</li><li>ค้นหาบนหน้า</li></ul></div><div class="bar" style="justify-content:center">ปุ่มแชร์ ⬆ อยู่แถบล่าง</div></div>
-<p>กดปุ่มแชร์ ⬆ → เลื่อนลง → <b class="m">เพิ่มไปยังหน้าจอโฮม</b> → <b class="m">เพิ่ม</b></p></div>
-</div>
-<p>จะได้ไอคอนลูกแบดสีเขียวชื่อ "แบดโยโย" บนหน้าจอ <img src="icon-192.png" alt="" width="40" height="40" style="vertical-align:middle;border-radius:10px"></p>
-
-<h2 id="admin">สำหรับแอดมิน</h2>
+</section>
+<section class="cat" id="daily"><h2><span class="ic">🏸</span>งานประจำของแอดมิน<span class="who a">แอดมิน</span></h2><p class="lead">สิ่งที่ทำทุกรอบตี: สร้างบิล รับเงิน ตรวจสลิป ทวงเงิน</p>
+<h3 id="daily-1">เมนูของแอดมิน</h3>
 <p>แอดมินเห็นเมนูครบ: จ่ายบิล · สรุปยอด · รอบตี / เรียกเก็บ · ยอดบิล · เบิก ADV · สมาชิก · ตัดยอด บนมือถือ 4 เมนูแรกอยู่แถบล่าง ส่วน เบิก ADV · สมาชิก · ตัดยอด · คู่มือ อยู่ในปุ่ม <b class="m">••• เพิ่มเติม</b></p>
 <figure class="shot"><img src="img/a-more.jpg" alt="แถบเมนูล่างของแอดมิน กด "เพิ่มเติม" เพื่อดูเมนูที่เหลือ" loading="lazy"><figcaption>แถบเมนูล่างของแอดมิน กด "เพิ่มเติม" เพื่อดูเมนูที่เหลือ</figcaption></figure>
-
-<h3>เพิ่มสมาชิก และให้เพื่อนล็อกอินได้</h3>
-<ol>
-<li>เมนู <b class="m">สมาชิก</b> → ใส่ชื่อ เลือก ขาประจำ / ขาจร → ใส่<b>อีเมล</b> → บันทึก</li>
-<li>ช่อง <b>ชื่อบัญชีธนาคาร</b>: ใส่ชื่อที่ขึ้นในสลิปของคนนั้น เช่น เต๋า = "อดิศักดิ์ จ." ถ้ามีหลายบัญชีให้คั่นด้วย , ระบบจะใช้จับว่าสลิปเป็นของใคร แอดมินแนบสลิปแล้วระบบเลือกชื่อให้เอง ถ้าชื่อในสลิปไม่ตรงกับคนที่เลือก รายการจะเข้า "รอตรวจ"</li>
-<li>เพื่อนสมัครด้วยอีเมลนั้น ก็จะเห็นยอดและแนบสลิปของตัวเองได้</li>
-<li>ถ้าเพื่อนสมัครด้วยอีเมลอื่น ดูที่กล่อง <b class="m">บัญชีที่สมัครเข้าระบบ</b> ท้ายหน้าสมาชิก แล้วเลือกชื่อ กด <b class="m">บันทึก</b> ผูกผิดคนก็เปลี่ยนหรือยกเลิกผูกที่ช่องเดียวกันได้</li>
-<li>แก้ชื่อสมาชิก: กด <b class="m">แก้</b> ในรายชื่อ เปลี่ยนชื่อแล้วบันทึก ชื่อใหม่ขึ้นทุกที่รวมถึงประวัติเก่า</li>
-<li>คนที่เลิกมา ให้แก้แล้วเอาติ๊ก "ยังมาตีอยู่" ออก (อย่าลบ ประวัติจะหาย)</li>
-</ol>
-<div class="pair"><figure class="shot"><img src="img/a-members.jpg" alt="ฟอร์มเพิ่มสมาชิก" loading="lazy"><figcaption>ฟอร์มเพิ่มสมาชิก</figcaption></figure><figure class="shot"><img src="img/a-users.jpg" alt="บัญชีที่สมัครเข้าระบบ และปุ่มผูก" loading="lazy"><figcaption>บัญชีที่สมัครเข้าระบบ และปุ่มผูก</figcaption></figure></div>
-
-<h3>เพื่อนลืมรหัสผ่าน</h3>
-<p>เมนู <b class="m">สมาชิก</b> → กล่อง <b>ตั้งรหัสผ่านใหม่ให้สมาชิก</b> เลือกบัญชี กด <b class="m">สุ่ม</b> (หรือพิมพ์เอง) → <b class="m">ตั้งรหัสผ่าน</b> แล้วส่งรหัสให้เพื่อนในไลน์ส่วนตัว</p>
-<figure class="shot"><img src="img/a-pw.jpg" alt="ตั้งรหัสผ่านใหม่ให้สมาชิก" loading="lazy"><figcaption>ตั้งรหัสผ่านใหม่ให้สมาชิก</figcaption></figure>
-<h3>สร้างบิลแต่ละรอบ</h3>
+<h3 id="daily-2">สร้างบิลแต่ละรอบ</h3>
 <ol>
 <li>เมนู <b class="m">รอบตี / เรียกเก็บ</b> → เลือกวันที่ (= รอบบิล) และตั้งชื่อ เช่น "ค่าลูก"</li>
 <li>เลือกแบบการเก็บเงิน
@@ -118,57 +113,29 @@ figcaption{font-size:14px;color:var(--mute);margin-top:6px}
 <li>ติ๊กคนที่ต้องจ่าย (ปุ่ม "เลือกขาประจำทั้งหมด") → บันทึก</li>
 </ol>
 <figure class="shot"><img src="img/a-sessions.jpg" alt="ฟอร์มสร้างบิล ระบบคำนวณยอดต่อคนให้ด้านล่าง" loading="lazy"><figcaption>ฟอร์มสร้างบิล ระบบคำนวณยอดต่อคนให้ด้านล่าง</figcaption></figure>
-
-<h3>บันทึกแทนสมาชิก (คนที่ไม่สะดวกเข้าแอป)</h3>
+<h3 id="daily-3">บันทึกแทนสมาชิก / รับเงินสด</h3>
 <ul>
 <li>เมนู <b class="m">จ่ายบิล</b> → เลือกชื่อ → ติ๊กบิล → แนบสลิป → ส่ง (แนบสลิปก่อนเลือกชื่อ ระบบจะเลือกชื่อให้จากชื่อบัญชีในสลิป)</li>
 <li>จ่ายเงินสด หรือไม่มีสลิป: ช่อง <b>ช่องทาง</b> เลือก <b class="m">เงินสด / ไม่มีสลิป</b> → ใส่ <b>จำนวนเงินที่รับ</b> → <b class="m">บันทึกเงินสด</b></li>
 <li>รายการที่แอดมินบันทึกแทนจะยืนยันทันที ไม่ต้องเข้ารอตรวจ</li>
-<li>เมนู <b class="m">ยอดบิล</b> ใช้ดูประวัติการจ่าย แยกตามรอบบิล ตรวจสลิป และยืนยัน/ไม่ผ่าน/ลบรายการ</li>
 </ul>
 <figure class="shot"><img src="img/a-onbehalf.jpg" alt="บันทึกแทนสมาชิก" loading="lazy"><figcaption>บันทึกแทนสมาชิก เลือกเงินสดได้</figcaption></figure>
-<figure class="shot"><img src="img/a-payments.jpg" alt="เมนูยอดบิล" loading="lazy"><figcaption>เมนูยอดบิล: ประวัติการจ่ายแยกตามรอบบิล</figcaption></figure>
 
-<h3>อนุมัติรายการรอตรวจ</h3>
-<p>เมนู <b class="m">สรุปยอด</b> → กล่อง <b>รายการรอตรวจ</b> เช็กยอดเงินเข้าบัญชี แล้วกด <b class="m">ยืนยัน</b> หรือ <b class="m">ไม่ผ่าน</b> ถ้าได้สลิปตามมาทีหลัง กด <b class="m">แนบสลิป</b></p>
-<figure class="shot"><img src="img/a-pending.jpg" alt="รายการรอตรวจ" loading="lazy"><figcaption>รายการรอตรวจ</figcaption></figure>
-
-<h3>รับเงินขาจร</h3>
+<h3 id="daily-4">รับเงินขาจร</h3>
 <p>เมนู <b class="m">จ่ายบิล</b> → กล่อง <b>รับเงินขาจร</b> พิมพ์ชื่อ (คนใหม่ระบบเพิ่มให้) ใส่จำนวนเงิน → บันทึก เงินเข้ายอดเกิน ไม่เข้า ADV</p>
 <figure class="shot"><img src="img/a-drop.jpg" alt="กล่องรับเงินขาจร ในเมนูจ่ายบิล" loading="lazy"><figcaption>กล่องรับเงินขาจร ในเมนูจ่ายบิล</figcaption></figure>
-
-<h3>เบิกเงิน ADV</h3>
-<p>เมนู <b class="m">เบิก ADV</b> → ใส่จำนวน วันที่ เบิกไปทำอะไร ใครรับเงิน แนบใบเสร็จ</p>
-<ul>
-<li>ติ๊ก <b>หารคืนจากสมาชิกประจำ</b>: ระบบออกบิลให้ทุกคนจ่ายคืน ADV ให้ครบ</li>
-<li>ไม่ติ๊ก: ADV ลดลงเฉยๆ</li>
-</ul>
-<figure class="shot"><img src="img/a-adv.jpg" alt="ฟอร์มเบิก ADV" loading="lazy"><figcaption>ฟอร์มเบิก ADV</figcaption></figure>
-
-<h3>โอนเกิน</h3>
-<p>ตอนนี้โอนเกินเข้ากองกลางให้เอง (เติม ADV ก่อน ที่เหลือเข้ายอดเกินสะสม) ถ้ายังมีเครดิตเก่าค้างจากก่อนเปลี่ยนกติกา จะขึ้นในหน้าสรุปยอด กด <b class="m">ย้ายเข้ายอดเกิน</b> เพื่อย้ายเข้ากองกลาง</p>
-
-<h3>ข้อความทวงเงิน</h3>
+<h3 id="daily-5">อนุมัติรายการรอตรวจ</h3>
+<p>เมนู <b class="m">สรุปยอด</b> → กล่อง <b>รายการรอตรวจ</b> เช็กยอดเงินเข้าบัญชี แล้วกด <b class="m">ยืนยัน</b> หรือ <b class="m">ไม่ผ่าน</b> ถ้าได้สลิปตามมาทีหลัง กด <b class="m">แนบสลิป</b></p>
+<figure class="shot"><img src="img/a-pending.jpg" alt="รายการรอตรวจ" loading="lazy"><figcaption>รายการรอตรวจ</figcaption></figure>
+<h3 id="daily-6">ดูยอดบิล (ใครจ่ายบิลไหนแล้ว)</h3>
+<p>เมนู <b class="m">ยอดบิล</b> แสดงประวัติการจ่ายแยกเป็นกล่องตามรอบบิล บอกว่าจ่ายครบกี่คน ใครจ่ายเท่าไร ตรวจสลิป และกดยืนยัน / ไม่ผ่าน / ลบ ได้ที่นี่</p>
+<figure class="shot"><img src="img/a-payments.jpg" alt="เมนูยอดบิล" loading="lazy"><figcaption>เมนูยอดบิล: ประวัติการจ่ายแยกตามรอบบิล</figcaption></figure>
+<h3 id="daily-7">ข้อความทวงเงิน</h3>
 <p>เมนู <b class="m">สรุปยอด</b> → กด <b class="m">คัดลอกข้อความ</b> แล้ววางในไลน์กลุ่ม จะเป็นรายชื่อ 1–8 มี ✅ เหมือนที่ใช้อยู่</p>
 <figure class="shot"><img src="img/a-remind.jpg" alt="ข้อความทวงเงิน กดคัดลอกแล้ววางในไลน์" loading="lazy"><figcaption>ข้อความทวงเงิน กดคัดลอกแล้ววางในไลน์</figcaption></figure>
-
-<h3>ตัดยอด (ปิดงวด)</h3>
-<p>เมนู <b class="m">ตัดยอด</b> → เลือกวันที่ → บันทึก ระบบเก็บยอดค้างของทุกคน ณ วันนั้นเป็นหลักฐาน ยอดค้างยกไปงวดหน้า ควรอนุมัติรายการรอตรวจก่อนตัดยอด</p>
-<figure class="shot"><img src="img/a-cutoff.jpg" alt="เมนูตัดยอด" loading="lazy"><figcaption>เมนูตัดยอด</figcaption></figure>
-
-<h3>ตั้งค่าก๊วน</h3>
-<p>เมนู <b class="m">สรุปยอด</b> → ตั้งค่าก๊วน: ชื่อก๊วน ช่องทางโอน (ขึ้นในข้อความทวง) และยอดเกินยกมา</p>
-<figure class="shot"><img src="img/a-settings.jpg" alt="ตั้งค่าก๊วน" loading="lazy"><figcaption>ตั้งค่าก๊วน</figcaption></figure>
-
-<h3>ดูแลระบบ (นานๆ ครั้ง)</h3>
-<ul>
-<li>ข้อมูลทั้งหมดอยู่ใน Supabase (โปรเจกต์ badyoyo) ดูดิบได้ที่ Table Editor → docs</li>
-<li>เพิ่มแอดมินคนใหม่: Supabase → SQL Editor รัน <code>insert into public.admins(email) values ('อีเมล');</code></li>
-<li>ถ้าปุ่มตั้งรหัสผ่านขึ้นว่า "ต้องรันโค้ด SQL" ให้รันไฟล์ new-functions.sql ใน Supabase → SQL Editor หนึ่งครั้ง</li>
-<li>Supabase ฟรีจะหยุดโปรเจกต์ถ้าไม่มีใครใช้ 7 วัน ถ้าเว็บโหลดไม่ขึ้น เข้า supabase.com แล้วกด Restore</li>
-</ul>
-
-<h2 id="rules">กติกาเงิน</h2>
+</section>
+<section class="cat" id="money"><h2><span class="ic">💰</span>เงิน ADV ยอดเกิน และการตัดยอด<span class="who a">แอดมิน</span></h2><p class="lead">กติกาเงินกองกลาง การเบิก ADV และการปิดงวด</p>
+<h3 id="money-1">กติกาเงิน</h3>
 <div class="box">
 <ul>
 <li><b>ADV</b> = เงินสำรองของสมาชิกประจำ 8 คน คนละ 250 รวม 2,000 ต้องกลับมาครบเสมอ</li>
@@ -178,8 +145,59 @@ figcaption{font-size:14px;color:var(--mute);margin-top:6px}
 <li>โอนเกินบิล ส่วนที่เกินเข้ากองกลาง: เติม ADV ให้ครบก่อน ที่เหลือเข้ายอดเกินสะสม</li>
 </ul>
 </div>
-
-<h2 id="line">ข้อความส่งไลน์กลุ่ม</h2>
+<h3 id="money-2">เบิกเงิน ADV</h3>
+<p>เมนู <b class="m">เบิก ADV</b> → ใส่จำนวน วันที่ เบิกไปทำอะไร ใครรับเงิน แนบใบเสร็จ</p>
+<ul>
+<li>ติ๊ก <b>หารคืนจากสมาชิกประจำ</b>: ระบบออกบิลให้ทุกคนจ่ายคืน ADV ให้ครบ</li>
+<li>ไม่ติ๊ก: ADV ลดลงเฉยๆ</li>
+</ul>
+<figure class="shot"><img src="img/a-adv.jpg" alt="ฟอร์มเบิก ADV" loading="lazy"><figcaption>ฟอร์มเบิก ADV</figcaption></figure>
+<h3 id="money-3">โอนเกิน</h3>
+<p>ตอนนี้โอนเกินเข้ากองกลางให้เอง (เติม ADV ก่อน ที่เหลือเข้ายอดเกินสะสม) ถ้ายังมีเครดิตเก่าค้างจากก่อนเปลี่ยนกติกา จะขึ้นในหน้าสรุปยอด กด <b class="m">ย้ายเข้ายอดเกิน</b> เพื่อย้ายเข้ากองกลาง</p>
+<h3 id="money-4">ตัดยอด (ปิดงวด)</h3>
+<p>เมนู <b class="m">ตัดยอด</b> → เลือกวันที่ → บันทึก ระบบเก็บยอดค้างของทุกคน ณ วันนั้นเป็นหลักฐาน ยอดค้างยกไปงวดหน้า ควรอนุมัติรายการรอตรวจก่อนตัดยอด</p>
+<figure class="shot"><img src="img/a-cutoff.jpg" alt="เมนูตัดยอด" loading="lazy"><figcaption>เมนูตัดยอด</figcaption></figure>
+</section>
+<section class="cat" id="people"><h2><span class="ic">👥</span>สมาชิกและบัญชี<span class="who a">แอดมิน</span></h2><p class="lead">เพิ่มคน ผูกอีเมล ชื่อบัญชีธนาคาร รหัสผ่าน และแอดมิน</p>
+<h3 id="people-1">เพิ่มสมาชิก และผูกบัญชี</h3>
+<ol>
+<li>เมนู <b class="m">สมาชิก</b> → ใส่ชื่อ เลือก ขาประจำ / ขาจร → ใส่<b>อีเมล</b> → บันทึก</li>
+<li>ช่อง <b>ชื่อบัญชีธนาคาร</b>: ใส่ชื่อที่ขึ้นในสลิปของคนนั้น เช่น เต๋า = "อดิศักดิ์ จ." ถ้ามีหลายบัญชีให้คั่นด้วย , ระบบจะใช้จับว่าสลิปเป็นของใคร แอดมินแนบสลิปแล้วระบบเลือกชื่อให้เอง ถ้าชื่อในสลิปไม่ตรงกับคนที่เลือก รายการจะเข้า "รอตรวจ"</li>
+<li>เพื่อนสมัครด้วยอีเมลนั้น ก็จะเห็นยอดและแนบสลิปของตัวเองได้</li>
+<li>ถ้าเพื่อนสมัครด้วยอีเมลอื่น ดูที่กล่อง <b class="m">บัญชีที่สมัครเข้าระบบ</b> ท้ายหน้าสมาชิก แล้วเลือกชื่อ กด <b class="m">บันทึก</b> ผูกผิดคนก็เปลี่ยนหรือยกเลิกผูกที่ช่องเดียวกันได้</li>
+<li>แก้ชื่อสมาชิก: กด <b class="m">แก้</b> ในรายชื่อ เปลี่ยนชื่อแล้วบันทึก ชื่อใหม่ขึ้นทุกที่รวมถึงประวัติเก่า</li>
+<li>คนที่เลิกมา ให้แก้แล้วเอาติ๊ก "ยังมาตีอยู่" ออก (อย่าลบ ประวัติจะหาย)</li>
+</ol>
+<div class="pair"><figure class="shot"><img src="img/a-members.jpg" alt="ฟอร์มเพิ่มสมาชิก" loading="lazy"><figcaption>ฟอร์มเพิ่มสมาชิก</figcaption></figure><figure class="shot"><img src="img/a-users.jpg" alt="บัญชีที่สมัครเข้าระบบ และปุ่มผูก" loading="lazy"><figcaption>บัญชีที่สมัครเข้าระบบ และปุ่มผูก</figcaption></figure></div>
+<h3 id="people-2">เพื่อนลืมรหัสผ่าน</h3>
+<p>เมนู <b class="m">สมาชิก</b> → กล่อง <b>ตั้งรหัสผ่านใหม่ให้สมาชิก</b> เลือกบัญชี กด <b class="m">สุ่ม</b> (หรือพิมพ์เอง) → <b class="m">ตั้งรหัสผ่าน</b> แล้วส่งรหัสให้เพื่อนในไลน์ส่วนตัว</p>
+<figure class="shot"><img src="img/a-pw.jpg" alt="ตั้งรหัสผ่านใหม่ให้สมาชิก" loading="lazy"><figcaption>ตั้งรหัสผ่านใหม่ให้สมาชิก</figcaption></figure>
+<h3 id="people-3">เพิ่ม / ถอนแอดมิน</h3>
+<p>เมนู <b class="m">สมาชิก</b> → กล่อง <b>แอดมิน</b> เลือกบัญชีที่สมัครแล้ว → <b class="m">ตั้งเป็นแอดมิน</b> ถ้าจะถอนสิทธิ์ กด <b class="m">ถอนสิทธิ์</b> ที่ชื่อนั้น (ถอนสิทธิ์ตัวเองไม่ได้ และต้องมีแอดมินอย่างน้อย 1 คน)</p>
+<figure class="shot"><img src="img/a-admins.jpg" alt="กล่องแอดมิน" loading="lazy"><figcaption>กล่องจัดการแอดมิน</figcaption></figure>
+</section>
+<section class="cat" id="system"><h2><span class="ic">⚙️</span>ตั้งค่าและดูแลระบบ<span class="who a">แอดมิน</span></h2><p class="lead">ชื่อก๊วน ช่องทางโอน และงานดูแลนานๆ ครั้ง</p>
+<h3 id="system-1">ตั้งค่าก๊วน</h3>
+<p>เมนู <b class="m">สรุปยอด</b> → ตั้งค่าก๊วน: ชื่อก๊วน ช่องทางโอน (ขึ้นในข้อความทวง) และยอดเกินยกมา</p>
+<figure class="shot"><img src="img/a-settings.jpg" alt="ตั้งค่าก๊วน" loading="lazy"><figcaption>ตั้งค่าก๊วน</figcaption></figure>
+<h3 id="system-2">ดูแลระบบ</h3>
+<ul>
+<li>ข้อมูลทั้งหมดอยู่ใน Supabase (โปรเจกต์ badyoyo) ดูดิบได้ที่ Table Editor → docs</li>
+<li>เพิ่มแอดมินคนใหม่: Supabase → SQL Editor รัน <code>insert into public.admins(email) values ('อีเมล');</code></li>
+<li>ถ้าปุ่มตั้งรหัสผ่านขึ้นว่า "ต้องรันโค้ด SQL" ให้รันไฟล์ new-functions.sql ใน Supabase → SQL Editor หนึ่งครั้ง</li>
+<li>Supabase ฟรีจะหยุดโปรเจกต์ถ้าไม่มีใครใช้ 7 วัน ถ้าเว็บโหลดไม่ขึ้น เข้า supabase.com แล้วกด Restore</li>
+<li>มีตัวปลุกอัตโนมัติบน GitHub ทุก 2 วัน (Actions → Supabase keep-alive) ถ้าขึ้นกากบาทแดง GitHub จะส่งอีเมลแจ้ง</li>
+</ul>
+</section>
+<section class="cat" id="faq"><h2><span class="ic">❓</span>คำถามที่พบบ่อย</h2>
+<details><summary>ค้าง 2 บิล แต่อยากจ่ายบิลหลังก่อน ได้ไหม</summary><p>ได้ ติ๊กเฉพาะบิลที่จะจ่าย ระบบหักบิลนั้นก่อน บิลอื่นยังค้างอยู่ ถ้าไม่ติ๊กอะไร ระบบหักบิลเก่าสุดก่อน</p></details>
+<details><summary>โอนเกินยอดบิล เงินส่วนเกินไปไหน</summary><p>เข้ากองกลาง: เติม ADV ให้ครบ 2,000 ก่อน ที่เหลือเข้ายอดเกินสะสม ใช้เป็นส่วนลดค่าลูกครั้งหน้า</p></details>
+<details><summary>ทำไมรายการขึ้น "รอตรวจ"</summary><p>ไม่มีสลิป, สลิปซ้ำ, อ่านยอดในสลิปไม่ได้, ยอดไม่ตรงกับสลิป หรือชื่อในสลิปไม่ตรงกับคนที่เลือก แอดมินตรวจแล้วกดยืนยันได้ที่ สรุปยอด หรือ ยอดบิล</p></details>
+<details><summary>ส่งสลิปผิดใบ / ส่งซ้ำ ทำยังไง</summary><p>แจ้งแอดมิน แอดมินกด ไม่ผ่าน หรือ ลบ รายการนั้นที่เมนู ยอดบิล แล้วส่งใหม่</p></details>
+<details><summary>ขาจรจ่ายยังไง</summary><p>แอดมินบันทึกที่กล่อง "รับเงินขาจร" ในเมนูจ่ายบิล เงินเข้ายอดเกิน ไม่เข้า ADV</p></details>
+<details><summary>เว็บเปิดไม่ขึ้น / ขึ้นว่าโหลดข้อมูลไม่สำเร็จ</summary><p>ลองรีเฟรช ถ้ายังไม่ได้ แจ้งแอดมินเข้า supabase.com ดูว่าโปรเจกต์ถูกหยุดไหม แล้วกด Restore</p></details>
+</section>
+<section class="cat" id="line"><h2><span class="ic">💬</span>ข้อความส่งไลน์กลุ่ม</h2>
 <pre id="lineText">📢 ก๊วนตีแบดโยโย มีเว็บดูยอดค่าลูกแล้ว
 🔗 https://adisak-project.github.io/badyoyo/
 
@@ -192,6 +210,8 @@ figcaption{font-size:14px;color:var(--mute);margin-top:6px}
 
 คู่มือเต็ม: https://adisak-project.github.io/badyoyo/manual.html</pre>
 <button id="copy">คัดลอกข้อความ</button> <span id="ok"></span>
+</section>
+<a class="top-btn" href="#" aria-label="กลับขึ้นบน">↑</a>
 </main>
 <script>
 document.getElementById('copy').onclick=async()=>{try{await navigator.clipboard.writeText(document.getElementById('lineText').textContent);document.getElementById('ok').textContent='คัดลอกแล้ว'}catch(e){document.getElementById('ok').textContent='กดค้างที่ข้อความเพื่อคัดลอก'}};

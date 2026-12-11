@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="build" content="20261211041947">
+<meta name="build" content="20261211042912">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#14532d">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -544,7 +544,7 @@ function poolOut(){const out=[];for(const x of S.sessions)if((x.kind||'split')==
 /* short line under the name: the sender name read from the slip; cash marked; review reasons kept */
 const subOf=p=>{const n=p.note||'';const snd=p.slipSender||((n.match(/ผู้โอนในสลิป: (.*)$/)||[])[1]||'').trim();
   const rest=n.replace(/ไม่เห็นชื่อบัญชีก๊วนในสลิป/g,'ไม่พบชื่อผู้รับ ('+recvLabel()+') ในสลิป').replace(/ ?· ?ผู้โอนในสลิป: .*$/,'').replace(/แนบสลิปจากหน้าโอนเงิน|แอดมินบันทึกแทน|\(เงินสด\)|รอแอดมินตรวจ/g,'').replace(/^[\s·]+|[\s·]+$/g,'').replace(/(\s*·\s*)+/g,' · ');
-  const a=[];if(p.method==='cash')a.push('เงินสด');if(snd)a.push(esc(p.slipNameFixed?snd:exactName(snd,p.memberId))+(p.slipId?` <button type="button" class="editnm adm" data-act="editSender" data-id="${esc(p.id)}" title="แก้ชื่อ">✏️</button>`:''));else if(p.slipId)a.push(`<button type="button" class="editnm adm" data-act="editSender" data-id="${esc(p.id)}">✏️ ใส่ชื่อในสลิป</button>`);let h=a.join(' · ');if(rest)h+=`${h?'<br>':''}<span class="warn">⚠️ ${esc(rest)}</span>`;return h};
+  const a=[];if(p.method==='cash')a.push('เงินสด');if(snd)a.push(esc(p.slipNameFixed?snd:exactName(snd,p.memberId))+(p.slipId?` <button type="button" class="editnm adm" data-act="editSender" data-id="${esc(p.id)}" title="แก้ชื่อ">✏️</button>`:''));else if(p.slipId)a.push(`<button type="button" class="editnm adm" data-act="editSender" data-id="${esc(p.id)}">✏️ ใส่ชื่อในสลิป</button>`);let h=a.join(' · ');if(rest&&p.status==='pending')h+=`${h?'<br>':''}<span class="warn">⚠️ ${esc(rest)}</span>`;return h};
 /* OCR may drop a small vowel; if the name matches a bank-account name saved on a member, show that exact spelling */
 function exactName(snd,mid){const ms=[...S.members.filter(m=>m.id===mid),...S.members.filter(m=>m.id!==mid)];for(const m of ms)for(const bn of m.bankNames||[]){if(bn&&nameHit(bn,snd)){const t=(snd.match(TITLE)||[''])[0];return TITLE.test(bn)?bn:(t+bn).trim()}}return snd}
 const noteOf=p=>{const n=p.note||'';return p.slipSender?n.replace(/ ?· ผู้โอนในสลิป: .*$/,'')+' · ผู้โอนในสลิป: '+p.slipSender:n};
@@ -622,6 +622,14 @@ function parseSlipText(t){const r={};const tt=t.replace(/[ \t]+/g,' ');
   const fl=tt.split('\n').find(l=>/จาก/.test(l));const nm=(fl?fl.replace(/.*จาก/,''):(tt.match(/(นาย|นาง|น\.ส\.)[^\n]*/)||[''])[0]).replace(/^[^ก-๙A-Za-z]+/,'').trim();if(nm)r.sender=nm.replace(/^บ?ง?างสาว\s*/,'นางสาว ').replace(/^บาย\s*/,'นาย ').slice(0,40);
   return r}
 /* sender name: re-read just the name on the "จาก" line with a Thai-only reader (the bank logo and watermark confuse the full-page read) */
+/* receiver not found on the first read: zoom into the "ไปยัง" block (or the middle of the slip) and read it again at 2 sizes */
+async function recvPass(file,data){const lines=(data.blocks||[]).flatMap(b=>b.paragraphs.flatMap(p=>p.lines));const bmp=await createImageBitmap(file);
+  const cands=lines.filter(l=>/ไปยัง|ไปฮัง|ปลายทาง|^\s*ถึง|ผู้รับ(?!เงิน)|\bTo\b/i.test(l.text));const hs=lines.map(l=>l.bbox.y1-l.bbox.y0).sort((a,b)=>a-b);const h0=hs[hs.length>>1]||Math.round(bmp.height/40);
+  const regions=cands.length?cands.map(L=>{const h=L.bbox.y1-L.bbox.y0||h0;return[Math.max(0,L.bbox.y0-h*.5),Math.min(bmp.height,L.bbox.y0+h*6),h]}):[[bmp.height*.3,bmp.height*.75,h0]];
+  for(const[y0,y1,h]of regions)for(const H of[40,64]){const k=H/h;const c=document.createElement('canvas');c.width=Math.round(bmp.width*k);c.height=Math.round((y1-y0)*k);if(c.width*c.height>12e6)continue;const g=c.getContext('2d',{willReadFrequently:true});g.imageSmoothingQuality='high';g.drawImage(bmp,0,y0,bmp.width,y1-y0,0,0,c.width,c.height);
+    const im=g.getImageData(0,0,c.width,c.height),d=im.data;for(let q=0;q<d.length;q+=4){const v=.299*d[q]+.587*d[q+1]+.114*d[q+2];d[q]=d[q+1]=d[q+2]=v}g.putImageData(im,0,0);
+    const t=(await(await ocrW).recognize(c)).data.text;if(recvOk(t))return true}
+  return false}
 async function refineName(file,data){
       try{const lines=(data.blocks||[]).flatMap(b=>b.paragraphs.flatMap(p=>p.lines));const L=lines.find(l=>/จาก/.test(l.text));
         if(L){const lim=L.bbox.x0+0.25*(L.bbox.x1-L.bbox.x0);const nw=L.words.filter(w=>/[ก-๙]/.test(w.text)&&w.bbox.x0>lim);
@@ -639,6 +647,7 @@ function readSlip(file){if(!file||!file.type.startsWith('image/'))return Promise
       if(!window.jsQR)await loadJs('https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js');const q=jsQR(x.getImageData(0,0,c.width,c.height).data,c.width,c.height);const s2=q&&slipQR(q.data);if(s2){out.ref=s2.bank+':'+s2.ref;out.refShow=s2.ref;const m=s2.ref.match(/^(20\d\d)(\d\d)(\d\d)/);if(m&&+m[2]<=12)out.date=`${m[1]}-${m[2]}-${m[3]}`}}catch(e){console.warn('qr',e)}
     try{if(!window.Tesseract)await loadJs('https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js');if(!ocrW)ocrW=Tesseract.createWorker(['tha','eng'],1,{langPath:new URL('lang',location.href).href});
       const{data}=await(await ocrW).recognize(file,{},{blocks:true});const r=parseSlipText(data.text);out.amount=r.amount;out.toOk=r.toOk;out.sender=r.sender&&fixTitle(r.sender);out.time=r.time;if(r.date)out.date=r.date;
+      if(!out.toOk&&out.amount!=null){try{out.toOk=await recvPass(file,data)}catch(e){console.warn('recv',e)}}
       out.nameP=refineName(file,data).then(nm=>{if(nm)out.sender=nm;return nm}).catch(()=>null);
     }catch(e){console.warn('ocr',e);out.ocrFail=true}
     slipCache.set(file,out);return out})();

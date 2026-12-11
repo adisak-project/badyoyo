@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="build" content="20261211022343">
+<meta name="build" content="20261211022504">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#14532d">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -124,7 +124,7 @@ textarea.out{min-height:180px;font-size:14px}
 .pickbox{display:flex;flex-direction:column;gap:8px;padding:10px 0}.pickbox .chip{width:max-content;max-width:100%;border-radius:12px}.pickbox .chip input{flex:none}
 .stack tr.pick td{padding-inline-start:0}.stack tr.pick td::before{display:none}
 
-.stamp{font-size:12px}.warn{color:var(--neg,#b42318)}.stamp span{display:block}
+.stamp{font-size:12px}.editnm{border:0;background:none;padding:0 2px;font:inherit;font-size:12px;cursor:pointer;color:var(--mute)}.pickbox .nmIn{max-width:320px}.warn{color:var(--neg,#b42318)}.stamp span{display:block}
 @media(min-width:601px){.stack.pays td:nth-child(6){white-space:normal;width:1%;min-width:200px}.stack.pays td:nth-child(6) button{margin:2px 0}}
 .pickbox .chip{width:auto!important;max-width:100%;white-space:normal}
 /* payment lists on phones: compact cards */
@@ -544,7 +544,7 @@ function poolOut(){const out=[];for(const x of S.sessions)if((x.kind||'split')==
 /* short line under the name: the sender name read from the slip; cash marked; review reasons kept */
 const subOf=p=>{const n=p.note||'';const snd=p.slipSender||((n.match(/ผู้โอนในสลิป: (.*)$/)||[])[1]||'').trim();
   const rest=n.replace(/ ?· ?ผู้โอนในสลิป: .*$/,'').replace(/แนบสลิปจากหน้าโอนเงิน|แอดมินบันทึกแทน|\(เงินสด\)|รอแอดมินตรวจ/g,'').replace(/^[\s·]+|[\s·]+$/g,'').replace(/(\s*·\s*)+/g,' · ');
-  const a=[];if(p.method==='cash')a.push('เงินสด');if(snd)a.push(esc(exactName(snd,p.memberId)));let h=a.join(' · ');if(rest)h+=`${h?'<br>':''}<span class="warn">⚠️ ${esc(rest)}</span>`;return h};
+  const a=[];if(p.method==='cash')a.push('เงินสด');if(snd)a.push(esc(p.slipNameFixed?snd:exactName(snd,p.memberId))+(p.slipId?` <button type="button" class="editnm adm" data-act="editSender" data-id="${esc(p.id)}" title="แก้ชื่อ">✏️</button>`:''));else if(p.slipId)a.push(`<button type="button" class="editnm adm" data-act="editSender" data-id="${esc(p.id)}">✏️ ใส่ชื่อในสลิป</button>`);let h=a.join(' · ');if(rest)h+=`${h?'<br>':''}<span class="warn">⚠️ ${esc(rest)}</span>`;return h};
 /* OCR may drop a small vowel; if the name matches a bank-account name saved on a member, show that exact spelling */
 function exactName(snd,mid){const ms=[...S.members.filter(m=>m.id===mid),...S.members.filter(m=>m.id!==mid)];for(const m of ms)for(const bn of m.bankNames||[]){if(bn&&nameHit(bn,snd)){const t=(snd.match(TITLE)||[''])[0];return TITLE.test(bn)?bn:(t+bn).trim()}}return snd}
 const noteOf=p=>{const n=p.note||'';return p.slipSender?n.replace(/ ?· ผู้โอนในสลิป: .*$/,'')+' · ผู้โอนในสลิป: '+p.slipSender:n};
@@ -781,7 +781,7 @@ async function rereadSlips(auto){if(rereading||!sb||!canEdit)return;const list=S
   rereading=true;const b=$('reread');b.disabled=true;let n=0,ch=0;const t0='🔍 อ่านสลิปเดิมใหม่ (ชื่อผู้โอน + เวลา)';
   for(const p0 of list){n++;b.textContent=`กำลังอ่านสลิป ${n}/${list.length}…`;
     try{const{data:blob,error}=await sb.storage.from('slips').download(p0.slipId);if(error||!blob)continue;const f=blob.type&&blob.type.startsWith('image/')?blob:new Blob([blob],{type:'image/jpeg'});while(Date.now()-userOcrAt<20000)await new Promise(z=>setTimeout(z,2000));const inf=await readSlip(f);if(inf&&inf.nameP)await inf.nameP;
-      const p=S.payments.find(x=>x.id===p0.id)||p0;const upd={slipRead:2};if(inf&&inf.sender)upd.slipSender=inf.sender;if(inf&&inf.time)upd.slipTime=inf.time;
+      const p=S.payments.find(x=>x.id===p0.id)||p0;const upd={slipRead:2};if(inf&&inf.sender&&!p.slipNameFixed)upd.slipSender=inf.sender;if(inf&&inf.time)upd.slipTime=inf.time;
       const{id:_,...d}=p;const{error:e2}=await sb.from('docs').upsert({col:'payments',id:p.id,data:{...d,...upd}});if(!e2&&(upd.slipSender!==p.slipSender||upd.slipTime!==p.slipTime))ch++}catch(e){console.warn('reread',e)}}
   await loadAll();b.textContent=t0;b.disabled=false;rereading=false;if(!auto||ch)toast(`อ่านสลิป ${list.length} ใบ · อัปเดตชื่อ/เวลา ${ch} รายการ`)}
 $('reread').onclick=()=>rereadSlips(false);
@@ -812,6 +812,13 @@ document.addEventListener('click',async e=>{
       if(old&&(!m||old.id!==m.id)){const{id:_o,...od}=old;await save('members',old.id,{...od,email:''})}
       if(m&&(!old||old.id!==m.id)){const{id:_,...d}=m;await save('members',m.id,{...d,email:em})}
       toast(m?(old&&old.id===m.id?'ไม่มีอะไรเปลี่ยน':`ผูกกับ ${m.name} แล้ว`):old?`ยกเลิกผูก ${old.name} แล้ว`:'ยังไม่ได้เลือกชื่อ');renderUsers()}
+    else if(act==='editSender'){const p=S.payments.find(x=>x.id===id);if(!p)return;const tr=b.closest('tr');const nx=tr.nextElementSibling;if(nx&&nx.classList.contains('pick')){nx.remove();return}
+      const cur=p.slipNameFixed?p.slipSender:exactName(p.slipSender||'',p.memberId);const mn=mName(p.memberId);
+      const row=document.createElement('tr');row.className='pick';row.innerHTML=`<td colspan="6"><div class="pickbox"><b>ชื่อผู้โอนตามสลิป</b><input class="nmIn" maxlength="60" value="${esc(cur)}" placeholder="เช่น นางสาว สุปิยา บ."><label class="chip"><input type="checkbox" class="nmRem" checked> จำเป็นชื่อบัญชีของ ${esc(mn)} (สลิปต่อไปจะสะกดถูกเอง)</label><div class="btns"><button type="button" class="sm pri" data-act="saveSender" data-id="${esc(id)}">บันทึกชื่อ</button></div></div></td>`;tr.after(row);row.querySelector('.nmIn').focus()}
+    else if(act==='saveSender'){const p=S.payments.find(x=>x.id===id);const box=b.closest('.pickbox');const nm=box.querySelector('.nmIn').value.trim().replace(/\s+/g,' ');if(!nm){toast('ใส่ชื่อก่อน');return}
+      const{id:_,...d}=p;await sb.from('docs').upsert({col:'payments',id,data:{...d,slipSender:nm,slipNameFixed:1,slipRead:2}});
+      if(box.querySelector('.nmRem').checked){const m=S.members.find(x=>x.id===p.memberId);const bare=nm.replace(TITLE,'').trim();if(m&&bare&&!(m.bankNames||[]).some(x=>nrm(x)===nrm(bare))){const{id:_m,...md}=m;await save('members',m.id,{...md,bankNames:[...(m.bankNames||[]),bare]});toast(`บันทึกชื่อแล้ว · จำ "${bare}" เป็นบัญชีของ ${m.name}`);return}}
+      await loadAll();toast('บันทึกชื่อแล้ว')}
     else if(act==='pickBills'){const p=S.payments.find(x=>x.id===id);if(!p)return;const tr=b.closest('tr');const nx=tr.nextElementSibling;if(nx&&nx.classList.contains('pick')){nx.remove();return}
       const mine=[...S.sessions].filter(x=>x.charges&&x.charges[p.memberId]!=null).sort((a,c)=>a.date.localeCompare(c.date));const on=new Set(p.billIds||[]);
       const row=document.createElement('tr');row.className='pick';row.innerHTML=`<td colspan="6"><div class="pickbox"><b>เงิน ${baht(num(p.amount))} ของ ${esc(mName(p.memberId))} จ่ายบิลไหน</b><div class="mute">ติ๊กบิลที่ตั้งใจจ่าย ระบบหักบิลที่ติ๊กก่อน ที่เหลือหักบิลเก่าสุดก่อน ไม่ติ๊กเลย = หักเก่าสุดก่อนทั้งหมด</div>${mine.map(x=>`<label class="chip"><input type="checkbox" value="${esc(x.id)}" ${on.has(x.id)?'checked':''}> ${esc(x.title||shortName(x))} · ${thd(x.date)} · ${baht(num(x.charges[p.memberId]))}</label>`).join('')}<div class="btns"><button type="button" class="sm pri" data-act="saveBills" data-id="${esc(id)}">บันทึก</button></div></div></td>`;tr.after(row)}

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="build" content="20261211022755">
+<meta name="build" content="20261211035705">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#14532d">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -605,13 +605,19 @@ const loadJs=src=>new Promise((ok,no)=>{const sc=document.createElement('script'
 const TMON={'ม.ค.':1,'ก.พ.':2,'มี.ค.':3,'เม.ย.':4,'พ.ค.':5,'มิ.ย.':6,'ก.ค.':7,'ส.ค.':8,'ก.ย.':9,'ต.ค.':10,'พ.ย.':11,'ธ.ค.':12};
 function tlv(str){const o={};let i=0;while(i+4<=str.length){const t=str.substr(i,2),l=+str.substr(i+2,2);if(isNaN(l))break;o[t]=str.substr(i+4,l);i+=4+l}return o}
 function slipQR(data){if(!/^00\d\d000600000101/.test(data))return null;const o=tlv(data),in0=tlv(o['00']||'');return in0['02']?{bank:in0['01']||'',ref:in0['02']}:null}
+/* is the group's account the receiver? tolerant: OCR often bends Thai vowels, so match names loosely, or the account's last digits */
+const RECV_TAIL=['8692','6611'];
+function recvOk(tt){if(/ันทร์ดี|จันทร|JANDEE|ADISAK/i.test(tt))return true;
+  const pi=(S.settings&&S.settings.payInfo)||'';const nm=(pi.match(/(?:นาย|นางสาว|นาง)\s*(\S+)\s+(\S+)/)||[]).slice(1);const words=[...new Set([...nm,'อดิศักดิ์','จันทร์ดี'])].map(nrm).filter(w=>w.length>=4);
+  const t=nrm(tt);for(const w of words){const tol=w.length>=6?2:1;for(let i=0;i+w.length<=t.length+1;i++)if(lev(w,t.substr(i,w.length))<=tol)return true}
+  const dg=tt.replace(/[\s\-]/g,'');const tails=[...RECV_TAIL,...(pi.match(/\d{4,}/g)||[]).map(x=>x.slice(-4))];return tails.some(x=>new RegExp('[Xx*\\d]'+x+'(?!\\d)').test(dg))}
 function parseSlipText(t){const r={};const tt=t.replace(/[ \t]+/g,' ');
   const nums=[...tt.matchAll(/(?<![\w.,])(\d{1,3}(?:,\d{3})+|\d{1,7})\.(\d{2})(?![\d])/g)].map(m=>num(m[1].replace(/,/g,'')+'.'+m[2])).filter(v=>v>0);
   if(nums.length)r.amount=Math.max(...nums);
   const d=tt.match(/(\d{1,2})\s*(ม\.ค\.|ก\.พ\.|มี\.ค\.|เม\.ย\.|พ\.ค\.|มิ\.ย\.|ก\.ค\.|ส\.ค\.|ก\.ย\.|ต\.ค\.|พ\.ย\.|ธ\.ค\.)\s*(\d{4}|\d{2})/);
   if(d){let y=+d[3];if(y<100)y+=2500;if(y>2400)y-=543;const dd=+d[1];if(dd>=1&&dd<=31)r.date=`${y}-${String(TMON[d[2]]).padStart(2,'0')}-${String(dd).padStart(2,'0')}`}
   {const tm=tt.match(/(?<![\d.,])([01]?\d|2[0-3])\s*:\s*([0-5]\d)(?!\d)/)||tt.match(/(?<![\d.,])([01]?\d|2[0-3])\s*[.:]\s*([0-5]\d)\s*ธ?น\./);if(tm)r.time=String(+tm[1]).padStart(2,'0')+':'+tm[2]}
-  r.toOk=/ันทร์ดี|จันทร|JANDEE/i.test(tt);
+  r.toOk=recvOk(tt);
   const fl=tt.split('\n').find(l=>/จาก/.test(l));const nm=(fl?fl.replace(/.*จาก/,''):(tt.match(/(นาย|นาง|น\.ส\.)[^\n]*/)||[''])[0]).replace(/^[^ก-๙A-Za-z]+/,'').trim();if(nm)r.sender=nm.replace(/^บ?ง?างสาว\s*/,'นางสาว ').replace(/^บาย\s*/,'นาย ').slice(0,40);
   return r}
 /* sender name: re-read just the name on the "จาก" line with a Thai-only reader (the bank logo and watermark confuse the full-page read) */

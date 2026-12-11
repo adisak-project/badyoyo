@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="build" content="20261211021359">
+<meta name="build" content="20261211022343">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#14532d">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -139,6 +139,10 @@ textarea.out{min-height:180px;font-size:14px}
 .stack.pays td:nth-child(6){grid-area:act;display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;margin-top:6px}.stack.pays td:nth-child(6) button.sm{font-size:12.5px;padding:4px 10px;min-height:0}
 .stack.pays tr.pick{display:block}.stack.pays tr.pick td{display:block}
 }
+.busynote[hidden]{display:none}.busynote{display:flex;align-items:center;gap:10px;margin-top:10px;padding:10px 14px;border-radius:12px;background:#fff7d6;color:#5a4300;border:1px solid #f1d27a;font-weight:600;font-size:14px}
+.spin{width:18px;height:18px;border-radius:50%;border:3px solid currentColor;border-right-color:transparent;animation:sp .8s linear infinite;flex:none}
+button.busy::before{content:"";display:inline-block;width:14px;height:14px;margin-inline-end:8px;vertical-align:-2px;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:sp .8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 <script>window.APP_CONFIG={url:"https://mtteelrwglugtvblsbkx.supabase.co",anonKey:"sb_publishable_on_3Ej5lXUcaQmWdbVhCMQ_s6uKgxiF"};</script>
@@ -239,6 +243,7 @@ textarea.out{min-height:180px;font-size:14px}
 <div class="total"><label for="qAmt" id="qAmtLbl">ยอดที่ต้องจ่าย</label><div id="qAmtShow" class="amtshow"><b id="qAmtTxt">–</b></div><input id="qAmt" type="number" min="1" step="any" inputmode="decimal" placeholder="0" hidden></div>
 <div id="qSlipWrap"><input id="qSlip" type="file" accept="image/*,application/pdf" class="vh"><label for="qSlip" class="drop" id="qDrop"><span class="dz-ic" aria-hidden="true">📎</span><span class="dz-t"><b>แตะเพื่อแนบสลิป</b><small>รูปสลิปจากแอปธนาคาร</small></span></label><div id="qSlipInfo" class="slipinfo" hidden></div></div>
 <div class="btns"><button class="pri wide" id="qSave">ส่งสลิปและหักยอด</button></div>
+<div class="busynote" id="qBusy" role="status" aria-live="polite" hidden><span class="spin"></span><span id="qBusyT">กำลังบันทึกข้อมูล…</span></div>
 </form>
 <p class="mute" id="qRO" hidden>ให้แอดมินใส่อีเมลของคุณในรายชื่อสมาชิก แล้วจะแนบสลิปเองได้ หรือส่งสลิปในไลน์กลุ่มก็ได้</p>
 </div>
@@ -463,7 +468,7 @@ function memberOpts(sel,{pool:withPool,all,active,regular}={}){
 }
 let autoReadT=null;
 function render(){
-  if(canEdit&&!autoReadT)autoReadT=setTimeout(()=>rereadSlips(true),4000);
+  if(canEdit&&!autoReadT)autoReadT=setTimeout(()=>rereadSlips(true),15000);
   const B=balances(),A=advOwed();
   const totOwe=Object.values(B).reduce((a,v)=>a+Math.max(0,v.owe),0);
   const pend=S.payments.filter(p=>p.status==='pending');
@@ -609,13 +614,8 @@ function parseSlipText(t){const r={};const tt=t.replace(/[ \t]+/g,' ');
   r.toOk=/ันทร์ดี|จันทร|JANDEE/i.test(tt);
   const fl=tt.split('\n').find(l=>/จาก/.test(l));const nm=(fl?fl.replace(/.*จาก/,''):(tt.match(/(นาย|นาง|น\.ส\.)[^\n]*/)||[''])[0]).replace(/^[^ก-๙A-Za-z]+/,'').trim();if(nm)r.sender=nm.replace(/^บ?ง?างสาว\s*/,'นางสาว ').replace(/^บาย\s*/,'นาย ').slice(0,40);
   return r}
-function readSlip(file){if(!file||!file.type.startsWith('image/'))return Promise.resolve(null);if(slipCache.has(file))return Promise.resolve(slipCache.get(file));
-  const p=(async()=>{const out={};
-    try{const bmp=await createImageBitmap(file);const k=Math.min(1,2000/Math.max(bmp.width,bmp.height));const c=document.createElement('canvas');c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(bmp,0,0,c.width,c.height);
-      if(!window.jsQR)await loadJs('https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js');const q=jsQR(x.getImageData(0,0,c.width,c.height).data,c.width,c.height);const s2=q&&slipQR(q.data);if(s2){out.ref=s2.bank+':'+s2.ref;out.refShow=s2.ref;const m=s2.ref.match(/^(20\d\d)(\d\d)(\d\d)/);if(m&&+m[2]<=12)out.date=`${m[1]}-${m[2]}-${m[3]}`}}catch(e){console.warn('qr',e)}
-    try{if(!window.Tesseract)await loadJs('https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js');if(!ocrW)ocrW=Tesseract.createWorker(['tha','eng'],1,{langPath:new URL('lang',location.href).href});
-      const{data}=await(await ocrW).recognize(file,{},{blocks:true});const r=parseSlipText(data.text);out.amount=r.amount;out.toOk=r.toOk;out.sender=r.sender;out.time=r.time;if(r.date)out.date=r.date;
-      /* sender name: re-read just the name on the "จาก" line with a Thai-only reader (the bank logo and watermark confuse the full-page read) */
+/* sender name: re-read just the name on the "จาก" line with a Thai-only reader (the bank logo and watermark confuse the full-page read) */
+async function refineName(file,data){
       try{const lines=(data.blocks||[]).flatMap(b=>b.paragraphs.flatMap(p=>p.lines));const L=lines.find(l=>/จาก/.test(l.text));
         if(L){const lim=L.bbox.x0+0.25*(L.bbox.x1-L.bbox.x0);const nw=L.words.filter(w=>/[ก-๙]/.test(w.text)&&w.bbox.x0>lim);
           if(nw.length){const bmp=await createImageBitmap(file);const h=L.bbox.y1-L.bbox.y0;const x0=Math.max(0,nw[0].bbox.x0-h*.3),y0=Math.max(0,L.bbox.y0-h*.3),x1=Math.min(bmp.width,L.bbox.x1+h*.5),y1=Math.min(bmp.height,L.bbox.y1+h*.3);
@@ -624,7 +624,15 @@ function readSlip(file){if(!file||!file.type.startsWith('image/'))return Promise
             const reads=[];for(const[H,thr]of[[64,0],[96,0],[140,1]]){const k=H/(y1-y0);const c=document.createElement('canvas');c.width=Math.round((x1-x0)*k);c.height=H;const g=c.getContext('2d',{willReadFrequently:true});g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.imageSmoothingQuality='high';g.drawImage(bmp,x0,y0,x1-x0,y1-y0,0,0,c.width,c.height);
               const im=g.getImageData(0,0,c.width,c.height),d=im.data;for(let q=0;q<d.length;q+=4){let v=.299*d[q]+.587*d[q+1]+.114*d[q+2];if(thr)v=v>170?255:0;d[q]=d[q+1]=d[q+2]=v}g.putImageData(im,0,0);
               const nm=fixTitle((await(await ocrN).recognize(c)).data.text);if((nm.match(/[ก-ฮ]/g)||[]).length>=3)reads.push(nm)}
-            if(reads.length){const cnt={};for(const x of reads)cnt[x]=(cnt[x]||0)+1;out.sender=reads.reduce((a,b)=>cnt[b]>cnt[a]?b:a,reads[0])}}}}catch(e){console.warn('name',e)}
+            if(reads.length){const cnt={};for(const x of reads)cnt[x]=(cnt[x]||0)+1;return reads.reduce((a,b)=>cnt[b]>cnt[a]?b:a,reads[0])}}}}catch(e){console.warn('name',e)}
+  return null}
+function readSlip(file){if(!file||!file.type.startsWith('image/'))return Promise.resolve(null);if(slipCache.has(file))return Promise.resolve(slipCache.get(file));
+  const p=(async()=>{const out={};
+    try{const bmp=await createImageBitmap(file);const k=Math.min(1,2000/Math.max(bmp.width,bmp.height));const c=document.createElement('canvas');c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(bmp,0,0,c.width,c.height);
+      if(!window.jsQR)await loadJs('https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js');const q=jsQR(x.getImageData(0,0,c.width,c.height).data,c.width,c.height);const s2=q&&slipQR(q.data);if(s2){out.ref=s2.bank+':'+s2.ref;out.refShow=s2.ref;const m=s2.ref.match(/^(20\d\d)(\d\d)(\d\d)/);if(m&&+m[2]<=12)out.date=`${m[1]}-${m[2]}-${m[3]}`}}catch(e){console.warn('qr',e)}
+    try{if(!window.Tesseract)await loadJs('https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js');if(!ocrW)ocrW=Tesseract.createWorker(['tha','eng'],1,{langPath:new URL('lang',location.href).href});
+      const{data}=await(await ocrW).recognize(file,{},{blocks:true});const r=parseSlipText(data.text);out.amount=r.amount;out.toOk=r.toOk;out.sender=r.sender&&fixTitle(r.sender);out.time=r.time;if(r.date)out.date=r.date;
+      out.nameP=refineName(file,data).then(nm=>{if(nm)out.sender=nm;return nm}).catch(()=>null);
     }catch(e){console.warn('ocr',e);out.ocrFail=true}
     slipCache.set(file,out);return out})();
   slipCache.set(file,p);return p}
@@ -656,7 +664,8 @@ async function upload(file,dupOk){
   const path=uid()+(blob.type==='application/pdf'?'.pdf':'.jpg');const{error}=await sb.storage.from('slips').upload(path,blob,{contentType:blob.type||'image/jpeg'});if(error)throw error;return path;
 }
 document.addEventListener('submit',e=>{const f=e.target;if(f.dataset.busy==='1'){e.preventDefault();e.stopImmediatePropagation()}},true);
-function busy(btn,on){btn.disabled=on;if(btn.form){if(on)btn.form.dataset.busy='1';else delete btn.form.dataset.busy}if(on){btn.dataset.t=btn.textContent;btn.textContent='กำลังบันทึก…'}else if(btn.dataset.t)btn.textContent=btn.dataset.t}
+function qStep(t){const nb=$('qBusy');if(nb.hidden){nb.hidden=false;nb.scrollIntoView({block:'nearest',behavior:'smooth'})}$('qBusyT').textContent=t;$('qSave').textContent='กำลังบันทึก…'}
+function busy(btn,on){if(btn.id==='qSave'){if(on){$('qBusy').hidden=false;$('qBusyT').textContent='กำลังบันทึกข้อมูล…'}else $('qBusy').hidden=true}btn.classList.toggle('busy',on);btn.disabled=on;if(btn.form){if(on)btn.form.dataset.busy='1';else delete btn.form.dataset.busy}if(on){btn.dataset.t=btn.textContent;btn.textContent='กำลังบันทึก…'}else if(btn.dataset.t)btn.textContent=btn.dataset.t}
 /* find an ADV-funded spend of about the same amount within ±3 days (same purchase recorded twice?) */
 function advSpendNear(amt,date,skipId){const t=Date.parse(date),near=d=>Math.abs(Date.parse(d)-t)<=3*864e5,same=a=>Math.abs(a-amt)<1;
   for(const x of S.sessions)if(x.id!==skipId&&(x.kind||'split')==='split'&&(!x.paidBy||x.paidBy==='pool')&&near(x.date)&&same(sesCalc(x).gross))return`${'receiver' in x?'เบิก ADV':'รอบตีที่ใช้เงิน ADV จ่าย'} "${x.title||''}" ${thd(x.date)} ${baht(sesCalc(x).gross)}`;
@@ -703,7 +712,7 @@ window.dropView=()=>{const f=$('qSlip').files[0],d=$('qDrop');if(d._u){URL.revok
   d.classList.add('has');const ic=d.querySelector('.dz-ic');if(f.type.startsWith('image/')){d._u=URL.createObjectURL(f);ic.innerHTML=`<img src="${d._u}" alt="">`}else ic.textContent='📄';
   d.querySelector('.dz-t').innerHTML=`<b>แนบสลิปแล้ว ✓</b><small>แตะเพื่อเปลี่ยนรูป · ${esc(f.name)}</small>`};
 $('qMethSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('qMethSeg').querySelectorAll('button').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-checked',x===b)});$('qMeth').value=b.dataset.v;$('qMeth').dispatchEvent(new Event('change'))});
-$('qSlip').addEventListener('change',async()=>{const f=$('qSlip').files[0];const box=$('qSlipInfo');dropView();if(!f){box.hidden=true;return}
+$('qSlip').addEventListener('change',async()=>{const f=$('qSlip').files[0];userOcrAt=Date.now();const box=$('qSlipInfo');dropView();if(!f){box.hidden=true;return}
   if(!f.type.startsWith('image/')){box.innerHTML='<div class="slipwarn">⚠️ ไฟล์ PDF อ่านยอดอัตโนมัติไม่ได้ จะต้องรอแอดมินตรวจ</div>';box.hidden=false;return}
   box.innerHTML='<div class="slipok">⏳ กำลังอ่านสลิป… (ครั้งแรกอาจใช้เวลาสักครู่)</div>';box.hidden=false;
   const inf=await readSlip(f);if($('qSlip').files[0]!==f)return;if(inf&&inf.amount!=null)$('qAmt').value=inf.amount;qSlipCheck()});
@@ -715,9 +724,10 @@ $('qSlip').addEventListener('change',async()=>{const f=$('qSlip').files[0];const
 $('qAmt').addEventListener('input',qSlipCheck);$('qMeth').addEventListener('change',()=>{const c=$('qMeth').value==='cash';$('qSave').textContent=c?'บันทึกเงินสด':'ส่งสลิปและหักยอด';$('qAmtShow').hidden=c;$('qAmt').hidden=!c;$('qSlipWrap').hidden=c;if(c){$('qSlip').value='';$('qSlipInfo').hidden=true;dropView()}syncAmt()});$('qMem').addEventListener('change',e=>{if(e.isTrusted)delete $('qMem').dataset.auto;setTimeout(qSlipCheck)});$('qBills').addEventListener('change',()=>{$('qBills').querySelectorAll('.bill').forEach(l=>l.classList.toggle('chk',!!l.querySelector('input:checked')));setTimeout(qSlipCheck)});
 $('fQuick').addEventListener('submit',async e=>{e.preventDefault();const b=$('qSave');busy(b,true);
   const selSum=[...$('qBills').querySelectorAll('input:checked')].reduce((a,i)=>a+num(i.dataset.a),0);if(!num($('qAmt').value)&&selSum)$('qAmt').value=r2(selSum);const paidAmt=num($('qAmt').value);if(!(paidAmt>0)){busy(b,false);toast('ติ๊กบิลที่จะจ่าย หรือใส่จำนวนเงิน');return}
-  try{const f=$('qSlip').files[0];if(f)b.textContent='กำลังอ่านสลิป…';const inf=await readSlip(f);if(f)b.textContent='กำลังบันทึก…';const slipId=await upload(f,true);if(f&&!slipId)throw{silent:1};
+  try{const f=$('qSlip').files[0];if(f)qStep('กำลังอ่านยอดในสลิป…');const inf=await readSlip(f);qStep(f?'กำลังอัปโหลดสลิป…':'กำลังบันทึกข้อมูล…');const slipId=await upload(f,true);qStep('กำลังบันทึกข้อมูลและหักยอด…');if(f&&!slipId)throw{silent:1};
     const why=[];if(!slipId)why.push('ไม่มีสลิป');else{if(lastDup)why.push('สลิปซ้ำกับที่เคยส่ง');if(!inf||inf.amount==null)why.push('อ่านยอดในสลิปไม่ได้');else if(Math.abs(paidAmt-inf.amount)>.004)why.push(`กรอก ${baht(paidAmt)} แต่สลิป ${baht(inf.amount)}`);if(inf&&inf.amount!=null&&inf.toOk===false)why.push('ไม่เห็นชื่อบัญชีก๊วนในสลิป');{const op=ownerProblem(inf,$('qMem').value);if(op)why.push(op)}}const asAdmin=canEdit;const ok=asAdmin||!why.length;const owe0=Math.max(0,(balances()[$('qMem').value]||{owe:0}).owe);const toSur=r2(Math.max(0,paidAmt-(selSum>0?selSum:owe0)));const sDate=inf&&inf.date&&inf.date<=today()?inf.date:today();
-    await save('payments',uid(),{memberId:$('qMem').value,amount:num($('qAmt').value),date:sDate,method:canEdit?$('qMeth').value:'transfer',billIds:[...$('qBills').querySelectorAll('input:checked')].map(i=>i.value),toSurplus:toSur,slipId:slipId||'',slipHash:lastHash,slipRef:lastRef,status:ok?'verified':'pending',note:asAdmin?('แอดมินบันทึกแทน'+(canEdit&&$('qMeth').value==='cash'?' (เงินสด)':'')+(why.length&&slipId?' · '+why.join(' · '):'')):(ok?'แนบสลิปจากหน้าโอนเงิน':why.join(' · ')+' รอแอดมินตรวจ')+(inf&&inf.sender?' · ผู้โอนในสลิป: '+inf.sender:''),slipAmt:inf&&inf.amount!=null?inf.amount:null,slipTime:inf&&inf.time||'',slipSender:inf&&inf.sender||'',slipRead:slipId?2:0,createdAt:Date.now()});
+    const pid=uid();await save('payments',pid,{memberId:$('qMem').value,amount:num($('qAmt').value),date:sDate,method:canEdit?$('qMeth').value:'transfer',billIds:[...$('qBills').querySelectorAll('input:checked')].map(i=>i.value),toSurplus:toSur,slipId:slipId||'',slipHash:lastHash,slipRef:lastRef,status:ok?'verified':'pending',note:asAdmin?('แอดมินบันทึกแทน'+(canEdit&&$('qMeth').value==='cash'?' (เงินสด)':'')+(why.length&&slipId?' · '+why.join(' · '):'')):(ok?'แนบสลิปจากหน้าโอนเงิน':why.join(' · ')+' รอแอดมินตรวจ')+(inf&&inf.sender?' · ผู้โอนในสลิป: '+inf.sender:''),slipAmt:inf&&inf.amount!=null?inf.amount:null,slipTime:inf&&inf.time||'',slipSender:inf&&inf.sender||'',slipRead:slipId?2:0,createdAt:Date.now()});
+    if(inf&&inf.nameP)inf.nameP.then(async nm=>{const p=S.payments.find(x=>x.id===pid);if(!nm||!p||nm===p.slipSender)return;const{id:_,...d}=p;await sb.from('docs').upsert({col:'payments',id:pid,data:{...d,slipSender:nm}});loadAll()});/* finer name read finishes in the background, never holds up saving */
     {const sel=selSum,ex=r2(paidAmt-sel);toast((asAdmin?'บันทึกแทนแล้ว หักยอดเรียบร้อย':ok?'รับสลิปแล้ว หักยอดเรียบร้อย':'บันทึกแล้ว · รอแอดมินอนุมัติ')+(toSur>0.004?` · เกิน ${baht(toSur)} เข้ายอดเกินสะสม`:''))}$('qSlip').value='';$('qSlipInfo').hidden=true;delete $('qMem').dataset.auto;$('qAmt').value='';$('qMeth').value='transfer';$('qMethSeg').querySelectorAll('button').forEach((x,i)=>{x.classList.toggle('on',!i);x.setAttribute('aria-checked',!i)});amtReset();dropView();$('qSave').textContent='ส่งสลิปและหักยอด';$('qMem').value=''}catch(x){if(!x||!x.silent)fail(x)}busy(b,false)});
 $('fDrop').addEventListener('submit',async e=>{e.preventDefault();const b=$('dSave');busy(b,true);
   try{const name=$('dName').value.trim(),amt=num($('dAmt').value),date=$('dDate').value;if(!name||!amt)throw{silent:1};
@@ -766,11 +776,11 @@ $('expXlsx').onclick=async()=>{const b=$('expXlsx');busy(b,true);try{if(!window.
   const wb=XLSX.utils.book_new();for(const sh of exportSheets()){const ws=XLSX.utils.aoa_to_sheet([sh.head,...sh.rows]);ws['!cols']=sh.head.map((h,i)=>({wch:Math.min(50,Math.max(h.length+2,...sh.rows.map(r=>String(r[i]??'').length+2)))}));XLSX.utils.book_append_sheet(wb,ws,sh.name)}
   const buf=XLSX.write(wb,{bookType:'xlsx',type:'array'});const url=URL.createObjectURL(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));const a=document.createElement('a');a.href=url;a.download=`badminton-${today()}.xlsx`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);toast('ดาวน์โหลด Excel แล้ว')}catch(x){toast('ส่งออกไม่สำเร็จ ลองใหม่อีกครั้ง')}busy(b,false)};
 /* re-read slips: fill in sender name + transfer time. auto=true only does slips never re-read before */
-let rereading=false;
+let rereading=false,userOcrAt=0;
 async function rereadSlips(auto){if(rereading||!sb||!canEdit)return;const list=S.payments.filter(p=>p.slipId&&!/\.pdf$/i.test(p.slipId)&&(!auto||(p.slipRead||0)<2));if(!list.length){if(!auto)toast('ยังไม่มีสลิป');return}
   rereading=true;const b=$('reread');b.disabled=true;let n=0,ch=0;const t0='🔍 อ่านสลิปเดิมใหม่ (ชื่อผู้โอน + เวลา)';
   for(const p0 of list){n++;b.textContent=`กำลังอ่านสลิป ${n}/${list.length}…`;
-    try{const{data:blob,error}=await sb.storage.from('slips').download(p0.slipId);if(error||!blob)continue;const f=blob.type&&blob.type.startsWith('image/')?blob:new Blob([blob],{type:'image/jpeg'});const inf=await readSlip(f);
+    try{const{data:blob,error}=await sb.storage.from('slips').download(p0.slipId);if(error||!blob)continue;const f=blob.type&&blob.type.startsWith('image/')?blob:new Blob([blob],{type:'image/jpeg'});while(Date.now()-userOcrAt<20000)await new Promise(z=>setTimeout(z,2000));const inf=await readSlip(f);if(inf&&inf.nameP)await inf.nameP;
       const p=S.payments.find(x=>x.id===p0.id)||p0;const upd={slipRead:2};if(inf&&inf.sender)upd.slipSender=inf.sender;if(inf&&inf.time)upd.slipTime=inf.time;
       const{id:_,...d}=p;const{error:e2}=await sb.from('docs').upsert({col:'payments',id:p.id,data:{...d,...upd}});if(!e2&&(upd.slipSender!==p.slipSender||upd.slipTime!==p.slipTime))ch++}catch(e){console.warn('reread',e)}}
   await loadAll();b.textContent=t0;b.disabled=false;rereading=false;if(!auto||ch)toast(`อ่านสลิป ${list.length} ใบ · อัปเดตชื่อ/เวลา ${ch} รายการ`)}

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="build" content="20261211020724">
+<meta name="build" content="20261211020827">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#14532d">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -539,7 +539,9 @@ function poolOut(){const out=[];for(const x of S.sessions)if((x.kind||'split')==
 /* short line under the name: the sender name read from the slip; cash marked; review reasons kept */
 const subOf=p=>{const n=p.note||'';const snd=p.slipSender||((n.match(/ผู้โอนในสลิป: (.*)$/)||[])[1]||'').trim();
   const rest=n.replace(/ ?· ?ผู้โอนในสลิป: .*$/,'').replace(/แนบสลิปจากหน้าโอนเงิน|แอดมินบันทึกแทน|\(เงินสด\)|รอแอดมินตรวจ/g,'').replace(/^[\s·]+|[\s·]+$/g,'').replace(/(\s*·\s*)+/g,' · ');
-  const a=[];if(p.method==='cash')a.push('เงินสด');if(snd)a.push(esc(snd));let h=a.join(' · ');if(rest)h+=`${h?'<br>':''}<span class="warn">⚠️ ${esc(rest)}</span>`;return h};
+  const a=[];if(p.method==='cash')a.push('เงินสด');if(snd)a.push(esc(exactName(snd,p.memberId)));let h=a.join(' · ');if(rest)h+=`${h?'<br>':''}<span class="warn">⚠️ ${esc(rest)}</span>`;return h};
+/* OCR may drop a small vowel; if the name matches a bank-account name saved on a member, show that exact spelling */
+function exactName(snd,mid){const ms=[...S.members.filter(m=>m.id===mid),...S.members.filter(m=>m.id!==mid)];for(const m of ms)for(const bn of m.bankNames||[]){if(bn&&nameHit(bn,snd)){const t=(snd.match(TITLE)||[''])[0];return TITLE.test(bn)?bn:(t+bn).trim()}}return snd}
 const noteOf=p=>{const n=p.note||'';return p.slipSender?n.replace(/ ?· ผู้โอนในสลิป: .*$/,'')+' · ผู้โอนในสลิป: '+p.slipSender:n};
 const hm=ms=>{const d=new Date(ms);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
 const stamp=p=>{const a=[];if(p.slipTime)a.push(`โอน ${p.slipTime} น.`);if(p.createdAt){const d=new Date(p.createdAt),ds=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');a.push(`บันทึก ${ds!==p.date?thd(ds)+' ':''}${hm(p.createdAt)} น.`)}return a.length?`<div class="mute stamp">${a.map(x=>`<span>${x}</span>`).join('')}</div>`:''};

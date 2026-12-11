@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="build" content="20261211035705">
+<meta name="build" content="20261211041947">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#14532d">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -543,7 +543,7 @@ function poolOut(){const out=[];for(const x of S.sessions)if((x.kind||'split')==
    out.sort((a,b)=>b.date.localeCompare(a.date)||(b.c||0)-(a.c||0));return out}
 /* short line under the name: the sender name read from the slip; cash marked; review reasons kept */
 const subOf=p=>{const n=p.note||'';const snd=p.slipSender||((n.match(/ผู้โอนในสลิป: (.*)$/)||[])[1]||'').trim();
-  const rest=n.replace(/ ?· ?ผู้โอนในสลิป: .*$/,'').replace(/แนบสลิปจากหน้าโอนเงิน|แอดมินบันทึกแทน|\(เงินสด\)|รอแอดมินตรวจ/g,'').replace(/^[\s·]+|[\s·]+$/g,'').replace(/(\s*·\s*)+/g,' · ');
+  const rest=n.replace(/ไม่เห็นชื่อบัญชีก๊วนในสลิป/g,'ไม่พบชื่อผู้รับ ('+recvLabel()+') ในสลิป').replace(/ ?· ?ผู้โอนในสลิป: .*$/,'').replace(/แนบสลิปจากหน้าโอนเงิน|แอดมินบันทึกแทน|\(เงินสด\)|รอแอดมินตรวจ/g,'').replace(/^[\s·]+|[\s·]+$/g,'').replace(/(\s*·\s*)+/g,' · ');
   const a=[];if(p.method==='cash')a.push('เงินสด');if(snd)a.push(esc(p.slipNameFixed?snd:exactName(snd,p.memberId))+(p.slipId?` <button type="button" class="editnm adm" data-act="editSender" data-id="${esc(p.id)}" title="แก้ชื่อ">✏️</button>`:''));else if(p.slipId)a.push(`<button type="button" class="editnm adm" data-act="editSender" data-id="${esc(p.id)}">✏️ ใส่ชื่อในสลิป</button>`);let h=a.join(' · ');if(rest)h+=`${h?'<br>':''}<span class="warn">⚠️ ${esc(rest)}</span>`;return h};
 /* OCR may drop a small vowel; if the name matches a bank-account name saved on a member, show that exact spelling */
 function exactName(snd,mid){const ms=[...S.members.filter(m=>m.id===mid),...S.members.filter(m=>m.id!==mid)];for(const m of ms)for(const bn of m.bankNames||[]){if(bn&&nameHit(bn,snd)){const t=(snd.match(TITLE)||[''])[0];return TITLE.test(bn)?bn:(t+bn).trim()}}return snd}
@@ -606,6 +606,7 @@ const TMON={'ม.ค.':1,'ก.พ.':2,'มี.ค.':3,'เม.ย.':4,'พ.ค.'
 function tlv(str){const o={};let i=0;while(i+4<=str.length){const t=str.substr(i,2),l=+str.substr(i+2,2);if(isNaN(l))break;o[t]=str.substr(i+4,l);i+=4+l}return o}
 function slipQR(data){if(!/^00\d\d000600000101/.test(data))return null;const o=tlv(data),in0=tlv(o['00']||'');return in0['02']?{bank:in0['01']||'',ref:in0['02']}:null}
 /* is the group's account the receiver? tolerant: OCR often bends Thai vowels, so match names loosely, or the account's last digits */
+const recvLabel=()=>{const pi=(S.settings&&S.settings.payInfo)||'';const m=pi.match(/(?:นาย|นางสาว|นาง)\s*(\S+\s+\S+)/);return (S.settings.adminName||'เต๋า')+' · '+(m?m[1]:'อดิศักดิ์ จันทร์ดี')};
 const RECV_TAIL=['8692','6611'];
 function recvOk(tt){if(/ันทร์ดี|จันทร|JANDEE|ADISAK/i.test(tt))return true;
   const pi=(S.settings&&S.settings.payInfo)||'';const nm=(pi.match(/(?:นาย|นางสาว|นาง)\s*(\S+)\s+(\S+)/)||[]).slice(1);const words=[...new Set([...nm,'อดิศักดิ์','จันทร์ดี'])].map(nrm).filter(w=>w.length>=4);
@@ -657,7 +658,7 @@ function qSlipCheck(){const box=$('qSlipInfo');const f=$('qSlip').files[0];const
   else{if(Math.abs(amt-inf.amount)>.004)w.push(`จำนวนเงินที่กรอก (${baht(amt)}) ไม่ตรงกับสลิป (${baht(inf.amount)}) จะต้องรอแอดมินตรวจ`);if(sel&&inf.amount<sel-.004)w.push(`ยอดในสลิปน้อยกว่าบิลที่ติ๊ก (${baht(sel)}) ระบบหักบิลเก่าก่อน ส่วนที่ขาดยังค้างอยู่`);else if(sel&&inf.amount>sel+.004)w.push(`เกิน ${baht(r2(inf.amount-sel))} เข้ายอดเกินสะสม`)}
   {const own=slipOwners(inf);if(canEdit&&(!$('qMem').value||$('qMem').dataset.auto)&&own&&own.length===1&&$('qMem').value!==own[0].id){$('qMem').value=own[0].id;$('qMem').dataset.auto='1';renderQOwe();renderQBills();if(inf.amount!=null)$('qAmt').value=inf.amount}
    const op=ownerProblem(inf,$('qMem').value);if(op)w.push(op+' จะต้องรอแอดมินตรวจ')}
-  if(inf.toOk===false&&inf.amount!=null)w.push('ไม่เห็นชื่อบัญชีก๊วน (จันทร์ดี) ในสลิป จะต้องรอแอดมินตรวจ');
+  if(inf.toOk===false&&inf.amount!=null)w.push('ไม่พบชื่อผู้รับ ('+recvLabel()+') ในสลิป จะต้องรอแอดมินตรวจ');
   if(inf.ref&&[...S.payments,...S.advances].some(x=>x.slipRef===inf.ref))w.push('สลิปนี้ (รหัสรายการเดียวกัน) เคยส่งไปแล้ว');
   const bits=[inf.amount!=null?'ยอด <b>'+baht(inf.amount)+'</b>':'',inf.date?'วันที่ '+thd(inf.date):'',inf.sender?'จาก '+esc(inf.sender):'',inf.refShow?'รหัส '+esc(inf.refShow):'']
   box.innerHTML=`<div class="slipok">📄 อ่านจากสลิป: ${bits.filter(Boolean).join(' · ')||'อ่านไม่ได้'}</div>`+w.map(x=>x.startsWith('เกิน ')?`<div class="slipok">➕ ${x}</div>`:`<div class="slipwarn">⚠️ ${x}</div>`).join('');box.hidden=false}
@@ -731,7 +732,7 @@ $('qAmt').addEventListener('input',qSlipCheck);$('qMeth').addEventListener('chan
 $('fQuick').addEventListener('submit',async e=>{e.preventDefault();const b=$('qSave');busy(b,true);
   const selSum=[...$('qBills').querySelectorAll('input:checked')].reduce((a,i)=>a+num(i.dataset.a),0);if(!num($('qAmt').value)&&selSum)$('qAmt').value=r2(selSum);const paidAmt=num($('qAmt').value);if(!(paidAmt>0)){busy(b,false);toast('ติ๊กบิลที่จะจ่าย หรือใส่จำนวนเงิน');return}
   try{const f=$('qSlip').files[0];if(f)qStep('กำลังอ่านยอดในสลิป…');const inf=await readSlip(f);qStep(f?'กำลังอัปโหลดสลิป…':'กำลังบันทึกข้อมูล…');const slipId=await upload(f,true);qStep('กำลังบันทึกข้อมูลและหักยอด…');if(f&&!slipId)throw{silent:1};
-    const why=[];if(!slipId)why.push('ไม่มีสลิป');else{if(lastDup)why.push('สลิปซ้ำกับที่เคยส่ง');if(!inf||inf.amount==null)why.push('อ่านยอดในสลิปไม่ได้');else if(Math.abs(paidAmt-inf.amount)>.004)why.push(`กรอก ${baht(paidAmt)} แต่สลิป ${baht(inf.amount)}`);if(inf&&inf.amount!=null&&inf.toOk===false)why.push('ไม่เห็นชื่อบัญชีก๊วนในสลิป');{const op=ownerProblem(inf,$('qMem').value);if(op)why.push(op)}}const asAdmin=canEdit;const ok=asAdmin||!why.length;const owe0=Math.max(0,(balances()[$('qMem').value]||{owe:0}).owe);const toSur=r2(Math.max(0,paidAmt-(selSum>0?selSum:owe0)));const sDate=inf&&inf.date&&inf.date<=today()?inf.date:today();
+    const why=[];if(!slipId)why.push('ไม่มีสลิป');else{if(lastDup)why.push('สลิปซ้ำกับที่เคยส่ง');if(!inf||inf.amount==null)why.push('อ่านยอดในสลิปไม่ได้');else if(Math.abs(paidAmt-inf.amount)>.004)why.push(`กรอก ${baht(paidAmt)} แต่สลิป ${baht(inf.amount)}`);if(inf&&inf.amount!=null&&inf.toOk===false)why.push('ไม่พบชื่อผู้รับ ('+recvLabel()+') ในสลิป');{const op=ownerProblem(inf,$('qMem').value);if(op)why.push(op)}}const asAdmin=canEdit;const ok=asAdmin||!why.length;const owe0=Math.max(0,(balances()[$('qMem').value]||{owe:0}).owe);const toSur=r2(Math.max(0,paidAmt-(selSum>0?selSum:owe0)));const sDate=inf&&inf.date&&inf.date<=today()?inf.date:today();
     const pid=uid();await save('payments',pid,{memberId:$('qMem').value,amount:num($('qAmt').value),date:sDate,method:canEdit?$('qMeth').value:'transfer',billIds:[...$('qBills').querySelectorAll('input:checked')].map(i=>i.value),toSurplus:toSur,slipId:slipId||'',slipHash:lastHash,slipRef:lastRef,status:ok?'verified':'pending',note:asAdmin?('แอดมินบันทึกแทน'+(canEdit&&$('qMeth').value==='cash'?' (เงินสด)':'')+(why.length&&slipId?' · '+why.join(' · '):'')):(ok?'แนบสลิปจากหน้าโอนเงิน':why.join(' · ')+' รอแอดมินตรวจ')+(inf&&inf.sender?' · ผู้โอนในสลิป: '+inf.sender:''),slipAmt:inf&&inf.amount!=null?inf.amount:null,slipTime:inf&&inf.time||'',slipSender:inf&&inf.sender||'',slipRead:slipId?2:0,createdAt:Date.now()});
     if(inf&&inf.nameP)inf.nameP.then(async nm=>{const p=S.payments.find(x=>x.id===pid);if(!nm||!p||nm===p.slipSender)return;const{id:_,...d}=p;await sb.from('docs').upsert({col:'payments',id:pid,data:{...d,slipSender:nm}});loadAll()});/* finer name read finishes in the background, never holds up saving */
     {const sel=selSum,ex=r2(paidAmt-sel);toast((asAdmin?'บันทึกแทนแล้ว หักยอดเรียบร้อย':ok?'รับสลิปแล้ว หักยอดเรียบร้อย':'บันทึกแล้ว · รอแอดมินอนุมัติ')+(toSur>0.004?` · เกิน ${baht(toSur)} เข้ายอดเกินสะสม`:''))}$('qSlip').value='';$('qSlipInfo').hidden=true;delete $('qMem').dataset.auto;$('qAmt').value='';$('qMeth').value='transfer';$('qMethSeg').querySelectorAll('button').forEach((x,i)=>{x.classList.toggle('on',!i);x.setAttribute('aria-checked',!i)});amtReset();dropView();$('qSave').textContent='ส่งสลิปและหักยอด';$('qMem').value=''}catch(x){if(!x||!x.silent)fail(x)}busy(b,false)});

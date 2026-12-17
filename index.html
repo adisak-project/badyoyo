@@ -325,14 +325,14 @@ button.busy::before{content:"";display:inline-block;width:14px;height:14px;margi
 <h2>เบิกเงิน</h2>
 <label>เบิกจาก</label><div class="seg" id="wSrcSeg" role="radiogroup"><button type="button" data-v="adv" class="on" role="radio" aria-checked="true">เงิน ADV</button><button type="button" data-v="surplus" role="radio" aria-checked="false">ยอดเกินสะสม</button></div>
 <p class="mute" id="wAvail"></p>
-<p class="note" style="margin:6px 0 0">ซื้อลูกด้วยเงิน ADV แล้วหารกัน บันทึกที่นี่ <b>หรือ</b> สร้างรอบตีแบบ "จ่ายก่อนโดย เงิน ADV" อย่างใดอย่างหนึ่งพอ ทำทั้งสองที่จะหักซ้ำ</p>
+<div class="note" style="margin:6px 0 0"><b>ซื้อลูก / ค่าคอร์ท ที่จะหารคืนจากสมาชิก</b> ไม่ต้องบันทึกที่นี่ ให้สร้างที่ <b>รอบตี / เรียกเก็บ</b> (จ่ายก่อนโดย เงิน ADV) ระบบหัก ADV และขึ้นบิลให้ในครั้งเดียว แยกค่าลูก ค่าส่ง ส่วนลดได้<div class="btns" style="margin:8px 0 0"><button type="button" class="sm pri" id="wToSes">ซื้อลูก / หารคืน → ไปสร้างรอบตี</button></div><div class="mute" style="margin-top:6px">หน้านี้ใช้กับค่าใช้จ่ายที่ <b>ไม่เก็บคืน</b> จากสมาชิก หรือเบิกจากยอดเกินสะสม</div></div>
 <div class="row"><div><label for="wAmt">จำนวนเงิน (บาท)</label><input id="wAmt" type="number" min="1" step="any" inputmode="decimal" required></div>
 <div><label for="wDate">วันที่เบิก (หัก ADV วันนี้)</label><input id="wDate" type="date" required></div></div>
 <label for="wWhat">เบิกไปทำอะไร</label><input id="wWhat" maxlength="100" required placeholder="เช่น ซื้อลูก 1 หลอด, ค่าคอร์ท">
 <div class="row"><div><label for="wWho">ใครเป็นคนรับเงิน</label><select id="wWho"></select></div>
 <div><label for="wSlip">ใบเสร็จ / สลิป (ถ้ามี)</label><input id="wSlip" type="file" accept="image/*,application/pdf"></div></div>
-<label class="chip" id="wSplitL" style="width:max-content;margin-top:12px"><input type="checkbox" id="wSplit" checked> หารคืนจากสมาชิกประจำ ให้ ADV กลับมาครบ</label>
-<div id="wBillBox"><label for="wBillDate">วันที่เรียกเก็บ (บิลขึ้นให้สมาชิกวันนี้)</label><input id="wBillDate" type="date"></div>
+<label class="chip" id="wSplitL" style="display:none"><input type="checkbox" id="wSplit"> หารคืน</label>
+<div id="wBillBox" style="display:none"><label for="wBillDate">วันที่เรียกเก็บ (บิลขึ้นให้สมาชิกวันนี้)</label><input id="wBillDate" type="date"></div>
 <div class="calc" id="wCalc"></div>
 <div class="btns"><button class="pri" id="wSave">บันทึกการเบิก</button></div>
 </form>
@@ -772,11 +772,15 @@ $('fDrop').addEventListener('submit',async e=>{e.preventDefault();const b=$('dSa
     await save('payments',uid(),{memberId:mid,amount:amt,date,method:slipId?'transfer':'cash',slipId:slipId||'',slipHash:hsh,slipRef:dRef,status:'verified',note:'ค่าลูกขาจร เข้ายอดเกิน'+(slipId?'':' (เงินสด)'),createdAt:Date.now()});
     toast(`บันทึกแล้ว · ${name} ${baht(amt)} เข้ายอดเกิน`);$('dName').value='';$('dAmt').value='';$('dSlip').value=''}catch(x){fail(x)}busy(b,false)});
 let wSrc='adv';
-function renderWd(){const sur=wSrc==='surplus',sp=split();$('wSplitL').style.display=sur?'none':'';$('wBillBox').hidden=sur||!$('wSplit').checked;const regs=S.members.filter(m=>m.type!=='dropin'&&m.active!==false);const a=num($('wAmt').value),per=regs.length?Math.ceil(a/regs.length-1e-9):0;
+function renderWd(){const sur=wSrc==='surplus',sp=split();$('wSplit').checked=false;$('wBillBox').hidden=true;const regs=S.members.filter(m=>m.type!=='dropin'&&m.active!==false);const a=num($('wAmt').value),per=regs.length?Math.ceil(a/regs.length-1e-9):0;
   $('wAvail').textContent=sur?'ยอดเกินสะสมตอนนี้ '+baht(sp.sur):'เงิน ADV ตอนนี้ '+baht(sp.adv);
   $('wCalc').textContent=!a?'':sur?(a>sp.sur+0.004?`ยอดเกินสะสมมีไม่พอ (มี ${baht(sp.sur)})`:`ยอดเกินสะสมลดลง ${baht(a)} เหลือ ${baht(r2(sp.sur-a))} · ไม่ต้องเรียกเก็บคืน`):(a>sp.adv+0.004?`⚠️ เงิน ADV มีแค่ ${baht(sp.adv)} เบิกแล้วจะติดลบ · `:'')+($('wSplit').checked?`ADV ลดลง ${baht(a)} แล้วเรียกเก็บคืนจากสมาชิกประจำ ${regs.length} คน คนละ ${baht(per)}`:`ADV ลดลง ${baht(a)} (ไม่เรียกเก็บคืน)`)}
 $('wSrcSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('wSrcSeg').querySelectorAll('button').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-checked',x===b)});wSrc=b.dataset.v;renderWd()});
 $('fWd').addEventListener('input',renderWd);
+/* withdrawals that members pay back are made as a session bill (paid by ADV), so there is one way to bill members */
+$('wToSes').onclick=()=>{const a=num($('wAmt').value),d=$('wDate').value||today(),w=$('wWhat').value.trim();location.hash='sessions';
+  setTimeout(()=>{$('sKind').value='split';$('sPaid').value='pool';$('sDate').value=today();$('sAdvDate').value=d;if(w)$('sName').value=w;if(a){$('sCount').value=1;$('sPrice').value=a}
+    $('sKind').dispatchEvent(new Event('change',{bubbles:true}));$('sPaid').dispatchEvent(new Event('change',{bubbles:true}));renderCalc();$('fSes').scrollIntoView({behavior:'smooth',block:'start'});toast('กรอกค่าส่ง ส่วนลด และติ๊กคนที่หาร แล้วกดบันทึกรอบตี')},50)};
 $('fWd').addEventListener('submit',async e=>{e.preventDefault();const b=$('wSave');busy(b,true);
   try{const amt=num($('wAmt').value),date=$('wDate').value,what=$('wWhat').value.trim(),who=$('wWho').value,sur=wSrc==='surplus';
     if(sur&&amt>split().sur+0.004){toast('ยอดเกินสะสมมีไม่พอ');throw{silent:1}}

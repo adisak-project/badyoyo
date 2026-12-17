@@ -741,8 +741,8 @@ $('qSlip').addEventListener('change',async()=>{const f=$('qSlip').files[0];userO
 $('qAmt').addEventListener('input',qSlipCheck);$('qMeth').addEventListener('change',()=>{const c=$('qMeth').value==='cash';$('qSave').textContent=c?'บันทึกเงินสด':'ส่งสลิปและหักยอด';$('qAmtShow').hidden=c;$('qAmt').hidden=!c;$('qSlipWrap').hidden=c;if(c){$('qSlip').value='';$('qSlipInfo').hidden=true;dropView()}syncAmt()});$('qMem').addEventListener('change',e=>{if(e.isTrusted)delete $('qMem').dataset.auto;setTimeout(qSlipCheck)});$('qBills').addEventListener('change',()=>{$('qBills').querySelectorAll('.bill').forEach(l=>l.classList.toggle('chk',!!l.querySelector('input:checked')));setTimeout(qSlipCheck)});
 $('fQuick').addEventListener('submit',async e=>{e.preventDefault();const b=$('qSave');busy(b,true);
   const selSum=[...$('qBills').querySelectorAll('input:checked')].reduce((a,i)=>a+num(i.dataset.a),0);const isCash=canEdit&&$('qMeth').value==='cash',sf=$('qSlip').files[0];
-  /* say what is actually missing: slip first (transfer), then amount */
-  if(!isCash&&!sf&&(!canEdit||!selSum)){busy(b,false);toast('ยังไม่ได้แนบสลิป · แตะ 📎 แนบสลิปการโอนก่อนกดส่ง');return}
+  /* say what is actually missing: slip first (transfer; only an admin recording a drop-in with ticked bills may skip it), then amount */
+  const qm=S.members.find(x=>x.id===$('qMem').value);if(!isCash&&!sf&&(!canEdit||!selSum||!qm||qm.type!=='dropin')){busy(b,false);toast('ยังไม่ได้แนบสลิป · แตะ 📎 แนบสลิปการโอนก่อนกดส่ง');return}
   if(!isCash&&sf&&!num($('qAmt').value)){const si=await readSlip(sf);if(si&&si.amount!=null&&!num($('qAmt').value))$('qAmt').value=si.amount}
   if(!num($('qAmt').value)&&selSum)$('qAmt').value=r2(selSum);const paidAmt=num($('qAmt').value);if(!(paidAmt>0)){busy(b,false);toast(isCash?'ใส่จำนวนเงินที่รับ':'อ่านยอดในสลิปไม่ได้ · ติ๊กบิลที่จะจ่ายเพื่อกำหนดยอด');return}
   try{const f=$('qSlip').files[0];if(f)qStep('กำลังอ่านยอดในสลิป…');const inf=await readSlip(f);qStep(f?'กำลังอัปโหลดสลิป…':'กำลังบันทึกข้อมูล…');const slipId=await upload(f,true);qStep('กำลังบันทึกข้อมูลและหักยอด…');if(f&&!slipId)throw{silent:1};

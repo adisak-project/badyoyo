@@ -105,7 +105,7 @@ td.n,th.n{text-align:end;white-space:nowrap}
 .paybox{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:20px;align-items:start}.qr{width:100%;border-radius:12px;border:1px solid var(--line);cursor:zoom-in}@media(max-width:600px){.paybox{grid-template-columns:minmax(0,1fr)}.qr{max-width:min(50vw,200px);margin:auto;display:block}}
 body.viewer .adm{display:none!important}#oweCard{grid-column:1/-1}#oweCard .row.adm{display:flex;flex-wrap:wrap;gap:8px}#oweCard .row.adm select{width:auto;min-width:160px;flex:0 1 220px}@media(min-width:601px){.paysub .stack.pays td.adm.n{white-space:nowrap;width:1%}}#oweCard .btns.adm{margin:8px 0!important}.sec{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px;margin:18px 0 8px;padding-top:14px;border-top:1px solid var(--line)}.sec .mute{font:400 14px Sarabun,sans-serif}
 .olist{display:grid;gap:6px}.orow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:12px}.onm{display:grid;min-width:0}.onm small{color:var(--mute);font-size:13px}.oamt{font-size:18px;white-space:nowrap}
-.bill2{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 8px}.bill2.full{background:var(--ld14)}.bill2>summary{cursor:pointer;list-style:none;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px 12px}.bill2>summary::-webkit-details-marker{display:none}.bill2 .bt{display:grid;min-width:0}.bill2 .bt .mute{font-size:13px}.bill2 .bp{display:grid;justify-items:end;gap:4px}.bar{display:block;width:90px;height:5px;border-radius:9px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--ok)}
+.bill2{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 8px}.bill2.paid{background:var(--ld14)}.bill2>summary{cursor:pointer;list-style:none;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px 12px}.bill2>summary::-webkit-details-marker{display:none}.bill2 .bt{display:grid;min-width:0}.bill2 .bt .mute{font-size:13px}.bill2 .bp{display:grid;justify-items:end;gap:4px}.bar{display:block;width:90px;height:5px;border-radius:9px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--ok)}
 .mchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.mc{font-size:14px;padding:3px 10px;border-radius:99px;border:1px solid var(--line)}.mc.no{border-color:var(--red);color:var(--red)}.mc.no b{font-weight:600}
 .item{border-top:1px solid var(--line);padding:10px 0}.paysub{margin:8px 0 0}.paysub>summary{cursor:pointer;color:var(--court2);font-size:14px;min-height:28px}.item summary{cursor:pointer;min-height:32px}.item ol{margin:6px 0 0;padding-inline-start:22px;columns:2 180px}.item li{padding:2px 0}
 body.viewer nav a:not([data-t=overview]):not([data-t=pay]){display:none}.tile.zero{display:none}body.viewer .top{padding-bottom:6px}body.viewer #s-overview .grid2{grid-template-columns:minmax(0,1fr)}
@@ -261,7 +261,7 @@ button.busy::before{content:"";display:inline-block;width:14px;height:14px;margi
 <div class="row"><div><label for="dName">ชื่อขาจร</label><input id="dName" list="dList" required maxlength="40" placeholder="พิมพ์ชื่อ หรือเลือกคนเดิม"><datalist id="dList"></datalist></div>
 <div><label for="dAmt">จำนวนเงิน (บาท)</label><input id="dAmt" type="number" min="1" step="any" inputmode="decimal" required></div></div>
 <div class="row"><div><label for="dDate">วันที่</label><input id="dDate" type="date" required></div>
-<div><label for="dSlip">สลิป (ถ้ามี)</label><input id="dSlip" type="file" accept="image/*,application/pdf"></div></div>
+<div><label for="dSlip">สลิป (โอนต้องแนบ · ไม่แนบ = บันทึกเป็นเงินสด)</label><input id="dSlip" type="file" accept="image/*,application/pdf"></div></div>
 <div class="btns"><button class="pri" id="dSave">บันทึกเงินขาจร</button></div>
 </form>
 </section>
@@ -399,7 +399,7 @@ const baht=n=>(Math.round(n*100)/100).toLocaleString('th-TH',{maximumFractionDig
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 /* bills dated in the future: members' charges stay hidden until their day; money spent from ADV is deducted right away */
 /* bill order for paying: by date; on the same day the ADV deposit bill comes first */
-const billOrder=(a,b)=>a.date.localeCompare(b.date)||((a.kind==='fixed')?0:1)-((b.kind==='fixed')?0:1)||(a.createdAt||0)-(b.createdAt||0);
+const billOrder=(a,b)=>(a.date||'').localeCompare(b.date||'')||((a.kind==='fixed')?0:1)-((b.kind==='fixed')?0:1)||(a.createdAt||0)-(b.createdAt||0);
 /* which bills a payment targets: the ones ticked; if none were ticked and the amount equals exactly one of the member's bills, that bill (e.g. 250 = ADV deposit) */
 function payBills(p){if(p.billIds&&p.billIds.length)return p.billIds;const amt=r2(num(p.amount)-num(p.toSurplus));const hit=liveSes().sort(billOrder).find(x=>x.charges&&Math.abs(num(x.charges[p.memberId])-amt)<0.005&&amt>0);return hit?[hit.id]:[]}
 const liveSes=()=>{const t=today();return S.sessions.filter(x=>!x.date||x.date<=t)};
@@ -473,7 +473,8 @@ function memberOpts(sel,{pool:withPool,all,active,regular}={}){
   if([...sel.options].some(o=>o.value===cur))sel.value=cur;
 }
 let autoReadT=null;
-function render(){
+function render(){try{render0()}catch(x){console.error(x);const el=$('oweList');if(el&&!el.innerHTML.trim())el.innerHTML=`<p class="warn">แสดงสรุปยอดไม่ได้: ${esc(x&&x.message||String(x))} · แคปหน้าจอนี้ส่งให้คนดูแลระบบ</p>`}}
+function render0(){
   if(canEdit&&!autoReadT)autoReadT=setTimeout(()=>rereadSlips(true),15000);
   const B=balances(),A=advOwed();
   const totOwe=Object.values(B).reduce((a,v)=>a+Math.max(0,v.owe),0);
@@ -492,7 +493,7 @@ function render(){
   let html=`<h3 class="sec">ยอดค้างของแต่ละคน${owers.length?`<span class="mute"> · ${owers.length} คน รวม <b class="neg">${baht(oweTot)}</b></span>`:''}</h3>`+(owers.length?`<div class="olist">${owers.map(([id,v])=>`<div class="orow"><div class="onm"><b>${esc(mName(id))}</b><small>${esc(why(id))}${v.pend?` · <span class="warn">รอตรวจ ${baht(v.pend)}</span>`:''}</small></div><b class="neg oamt">${baht(v.owe)}</b></div>`).join('')}</div>`:'<p class="empty">ไม่มีใครค้าง 🎉</p>');
   html+=`<h3 class="sec">แต่ละบิล</h3>`;
   const PD=payAllocDetail(),pf=$('pFilt').value,pm=$('pFiltM').value,pOk=p=>(!pf||p.status===pf)&&(!pm||p.memberId===pm);
-  html+=[...AL.items].reverse().filter(it=>it.kind!=='surplus'||Object.values(it.rows).some(r=>r.left>0.004)).map(it=>{const ids=Object.keys(it.rows).sort(byJoin);const done=ids.filter(id=>it.rows[id].left<=0.004).length;const ps=(PD.piece[it.id]||[]).filter(x=>pOk(x.p)).sort((a,b)=>b.p.date.localeCompare(a.p.date)||(b.p.createdAt||0)-(a.p.createdAt||0));const full=done===ids.length;return`<details class="bill2${full?' full':''}" ${full?'':'open'}><summary><span class="bt"><b>${esc(it.title)}</b><span class="mute">รอบบิล ${thd(it.date)} · คนละ ${baht(it.per)}</span></span><span class="bp"><span class="pill ${full?'p-ok':'p-pend'}">${full?'✅ จ่ายครบ':`จ่ายแล้ว ${done}/${ids.length}`}</span><i class="bar"><i style="width:${ids.length?Math.round(done/ids.length*100):0}%"></i></i></span></summary><div class="mchips">${ids.map(id=>{const r=it.rows[id],ok=r.left<=0.004;return`<span class="mc ${ok?'ok':'no'}">${esc(mName(id))} ${ok?'✅':`<b>${baht(r.left)}</b>`}</span>`}).join('')}</div>${ps.length?`<details class="paysub"><summary>ดูรายการจ่าย ${ps.length} รายการ (สลิป)</summary>${PH}${ps.map(x=>payRow(x.p,x.amt)).join('')}</tbody></table></details>`:''}</details>`}).join('');
+  let nb=0;html+=[...AL.items].reverse().filter(it=>it.kind!=='surplus'||Object.values(it.rows).some(r=>r.left>0.004)).map(it=>{const ids=Object.keys(it.rows).sort(byJoin);const done=ids.filter(id=>it.rows[id].left<=0.004).length;const ps=(PD.piece[it.id]||[]).filter(x=>pOk(x.p)).sort((a,b)=>(b.p.date||'').localeCompare(a.p.date||'')||(b.p.createdAt||0)-(a.p.createdAt||0));const full=done===ids.length;return`<details class="bill2${full?' paid':''}" ${full?'':'open'}><summary><span class="bt"><b>${esc(it.title)}</b><span class="mute">รอบบิล ${thd(it.date)} · คนละ ${baht(it.per)}</span></span><span class="bp"><span class="pill ${full?'p-ok':'p-pend'}">${full?'✅ จ่ายครบ':`จ่ายแล้ว ${done}/${ids.length}`}</span><i class="bar"><i style="width:${ids.length?Math.round(done/ids.length*100):0}%"></i></i></span></summary><div class="mchips">${ids.map(id=>{const r=it.rows[id],ok=r.left<=0.004;return`<span class="mc ${ok?'ok':'no'}">${esc(mName(id))} ${ok?'✅':`<b>${baht(r.left)}</b>`}</span>`}).join('')}</div>${ps.length?`<details class="paysub"${nb++<3?' open':''}><summary>ดูรายการจ่าย ${ps.length} รายการ (สลิป)</summary>${PH}${ps.map(x=>payRow(x.p,x.amt)).join('')}</tbody></table></details>`:''}</details>`}).join('');
   const credits=Object.entries(B).filter(([id,v])=>v.owe<-0.004&&S.members.find(m=>m.id===id)?.type!=='dropin');
   if(credits.length)html+=`<h3 class="sec">เครดิตคงเหลือ (จ่ายเกิน)</h3><p class="mute">หักบิลถัดไปให้อัตโนมัติ</p><table class="stack"><tbody>${credits.map(([id,v])=>`<tr><td>${esc(mName(id))}</td><td class="n pos">${baht(-v.owe)}</td><td class="n adm"><button class="sm" data-act="cr2sur" data-id="${esc(id)}" data-v="${-v.owe}">ย้ายเข้ายอดเกิน</button></td></tr>`).join('')}</tbody></table>`;
   $('oweList').innerHTML=html;
@@ -507,7 +508,7 @@ function render(){
   renderPeople();renderCalc();renderPayOwe();
 
   // sessions
-  const ses=[...S.sessions].sort((a,b)=>b.date.localeCompare(a.date)||(b.createdAt||0)-(a.createdAt||0));
+  const ses=[...S.sessions].sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(b.createdAt||0)-(a.createdAt||0));
   $('sesList').innerHTML=ses.length?`<table class="stack"><thead><tr><th>วันที่</th><th>รายละเอียด</th><th class="n">รวม</th><th class="n">ต่อคน</th><th></th></tr></thead><tbody>${ses.map(s=>{const c=sesCalc(s);return`<tr><td>${thd(s.date)}${s.date>today()?'<div><span class="pill p-pend">ยังไม่ถึงรอบ</span></div>':''}</td><td>${esc(s.title||'')}<div class="mute">${esc(sesDesc(s))} · ${c.n} คน${s.advDate&&s.advDate!==s.date?` · เบิก ADV ${thd(s.advDate)}`:''}</div><div class="mute">${(s.attendees||[]).map(id=>esc(mName(id))).join(', ')}</div></td><td class="n">${baht(c.fixed?c.collected:c.total)}</td><td class="n">${baht(c.per)}</td><td class="n adm"><button class="sm" data-act="editSes" data-id="${esc(s.id)}">แก้</button> <button class="sm danger" data-act="del" data-col="sessions" data-id="${esc(s.id)}">ลบ</button></td></tr>`}).join('')}</tbody></table>`:'<p class="empty">ยังไม่มีรอบตี เริ่มจากเพิ่มสมาชิก แล้วบันทึกรอบแรก</p>';
 
   // money out of the pool (ADV / surplus), one place
@@ -515,14 +516,14 @@ function render(){
    $('outList').innerHTML=out.length?`<table class="stack"><thead><tr><th>วันที่</th><th>รายการ</th><th>จาก</th><th class="n">จำนวน</th></tr></thead><tbody>${out.map(o=>`<tr><td>${thd(o.date)}${o.fut?'<div><span class="pill p-pend">ยังไม่ถึงวันเบิก</span></div>':''}${o.bill&&o.bill!==o.date?`<div class="mute">เรียกเก็บ ${thd(o.bill)}${o.bill>today()?' (ยังไม่ถึง)':''}</div>`:''}</td><td>${esc(o.what)}<div class="mute">${esc(o.how)}</div></td><td>${esc(o.from)}</td><td class="n">${baht(o.amt)}</td></tr>`).join('')}</tbody></table>`:'<p class="empty">ยังไม่มีรายการ</p>'}
 
   // payments
-  const pays=S.payments.filter(pOk).sort((a,b)=>b.date.localeCompare(a.date)||(b.createdAt||0)-(a.createdAt||0));
+  const pays=S.payments.filter(pOk).sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(b.createdAt||0)-(a.createdAt||0));
   $('payList').innerHTML=pays.length?payExtra(pays):'';
 
   // advances
   const ad=Object.entries(A).filter(([,v])=>Math.abs(v)>0.004);
   $('advSum').innerHTML=ad.length?`<table class="stack"><thead><tr><th>ชื่อ</th><th class="n">ก๊วนต้องโอนคืน</th></tr></thead><tbody>${ad.map(([id,v])=>`<tr><td>${esc(mName(id))}</td><td class="n ${v>0?'neg':'pos'}">${v<0?'โอนเกิน ':''}${baht(Math.abs(v))}</td></tr>`).join('')}</tbody></table>`:'<p class="empty">ไม่มียอดค้างโอนคืน</p>';
   const auto=S.sessions.filter(s=>s.kind!=='fixed'&&s.paidBy&&s.paidBy!=='pool').map(s=>({id:'ses-'+s.id,kind:'advance',personId:s.paidBy,amount:sesCalc(s).total,date:s.date,purpose:'จ่ายรอบตี '+(s.title||''),auto:true}));
-  const advs=[...S.advances,...auto].sort((a,b)=>b.date.localeCompare(a.date));
+  const advs=[...S.advances,...auto].sort((a,b)=>(b.date||'').localeCompare(a.date||''));
   $('advList').innerHTML=advs.length?`<table class="stack"><thead><tr><th>วันที่</th><th>รายการ</th><th class="n">จำนวน</th><th>สลิป</th><th></th></tr></thead><tbody>${advs.map(a=>`<tr><td>${thd(a.date)}</td><td>${a.kind==='repay'?'<span class="pill p-ok">โอนคืน</span>':a.kind==='withdraw'?(a.from==='surplus'?'<span class="pill p-rej">เบิกยอดเกิน</span>':'<span class="pill p-rej">เบิก ADV</span>'):'<span class="pill p-pend">สำรองจ่าย</span>'} ${a.from==='surplus'&&a.personId==='pool'?'':esc(mName(a.personId))}<div class="mute">${esc(a.purpose||'')}</div></td><td class="n">${baht(num(a.amount))}</td><td>${a.auto?'<span class="mute">จากรอบตี</span>':slipHtml(a.slipId)}</td><td class="n adm">${a.auto?'':`${a.slipId?'':`<button class="sm" data-act="late" data-col="advances" data-id="${esc(a.id)}">แนบสลิป</button> `}<button class="sm danger" data-act="del" data-col="advances" data-id="${esc(a.id)}">ลบ</button>`}</td></tr>`).join('')}</tbody></table>`:'<p class="empty">ยังไม่มีรายการ</p>';
 
   // members
@@ -532,7 +533,7 @@ function render(){
 
   // cutoffs
   renderCutPrev();
-  const cuts=[...S.cutoffs].sort((a,b)=>b.date.localeCompare(a.date));
+  const cuts=[...S.cutoffs].sort((a,b)=>(b.date||'').localeCompare(a.date||''));
   $('cutList').innerHTML=cuts.length?cuts.map(c=>{const e=Object.entries(c.balances||{}).filter(([,v])=>v>0.004);return`<details class="card" style="margin-bottom:10px;padding:12px"><summary><b>${thd(c.date)}</b> · ค้างรวม ${baht(num(c.totalOwe))} · กองกลาง ${baht(num(c.pool))} ${esc(c.note||'')}</summary>${e.length?`<table style="margin-top:8px"><tbody>${e.map(([id,v])=>`<tr><td>${esc(mName(id))}</td><td class="n neg">${baht(v)}</td></tr>`).join('')}</tbody></table>`:'<p class="mute">ไม่มีใครค้าง ณ วันนั้น</p>'}<div class="btns adm"><button class="sm danger" data-act="del" data-col="cutoffs" data-id="${esc(c.id)}">ลบรายการตัดยอดนี้</button></div></details>`}).join(''):'<p class="empty">ยังไม่เคยตัดยอด</p>';
 
   applyRO();fillSlips();renderUsers();
@@ -540,7 +541,7 @@ function render(){
 function payAllocDetail(){
   const items=[...liveSes()].sort(billOrder).map(s=>({s,rows:Object.fromEntries(Object.entries(s.charges||{}).map(([id,v])=>[id,{left:num(v)}]))}));
   const byId=Object.fromEntries(items.map(it=>[it.s.id,it])),piece={},extra=[],left={};const add=(bid,p,amt)=>{(piece[bid]=piece[bid]||[]).push({p,amt:r2(amt)})};
-  const ver=S.payments.filter(p=>p.status==='verified').sort((a,b)=>a.date.localeCompare(b.date)||(a.createdAt||0)-(b.createdAt||0));
+  const ver=S.payments.filter(p=>p.status==='verified').sort((a,b)=>(a.date||'').localeCompare(b.date||'')||(a.createdAt||0)-(b.createdAt||0));
   for(const p of ver){let amt=r2(num(p.amount)-num(p.toSurplus));for(const bid of payBills(p)){const r=byId[bid]?.rows[p.memberId];if(!r||amt<=0)continue;const c=Math.min(amt,r.left);if(c>0){r.left=r2(r.left-c);amt=r2(amt-c);add(bid,p,c)}}left[p.id]=amt;if(num(p.toSurplus)>0)extra.push({p,amt:num(p.toSurplus),k:'sur'})}
   for(const it of items)for(const[mid,r]of Object.entries(it.rows)){for(const p of ver){if(r.left<=0)break;if(p.memberId!==mid||!(left[p.id]>0))continue;const c=Math.min(left[p.id],r.left);r.left=r2(r.left-c);left[p.id]=r2(left[p.id]-c);add(it.s.id,p,c)}}
   for(const p of ver)if(left[p.id]>0.004)extra.push({p,amt:left[p.id],k:'cr'});
@@ -548,7 +549,7 @@ function payAllocDetail(){
   return{items,piece,extra}}
 function poolOut(){const out=[];for(const x of S.sessions)if((x.kind||'split')==='split'&&(!x.paidBy||x.paidBy==='pool')){const c=sesCalc(x);if(c.gross>0)out.push({date:x.advDate||x.date,bill:x.date,c:x.createdAt,what:x.title||shortName(x),how:'receiver' in x?`เบิกเงิน${x.receiver?' · ผู้รับ '+mName(x.receiver):''} · หารคืน ${c.n} คน`:`รอบตี จ่ายก่อนโดย เงิน ADV · หาร ${c.n} คน`,from:num(x.discount)?`ADV + ยอดเกิน ${baht(num(x.discount))}`:'ADV',amt:c.gross,fut:(x.advDate||'')>today()})}
    for(const a of S.advances)if((a.kind==='withdraw'||a.kind==='repay')&&a.status!=='rejected')out.push({date:a.date,c:a.createdAt,what:a.purpose||(a.kind==='repay'?'โอนคืน':'เบิกเงิน'),how:a.kind==='repay'?'โอนคืนให้ '+mName(a.personId):'เบิกเงิน'+(a.personId&&a.personId!=='pool'?' · ผู้รับ '+mName(a.personId):'')+(a.from==='surplus'?'':' · ไม่หารคืน'),from:a.from==='surplus'?'ยอดเกิน':'ADV',amt:num(a.amount)});
-   out.sort((a,b)=>b.date.localeCompare(a.date)||(b.c||0)-(a.c||0));return out}
+   out.sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(b.c||0)-(a.c||0));return out}
 /* short line under the name: the sender name read from the slip; cash marked; review reasons kept */
 const subOf=p=>{const n=p.note||'';const snd=p.slipSender||((n.match(/ผู้โอนในสลิป: (.*)$/)||[])[1]||'').trim();
   const rest=n.replace(/ไม่เห็นชื่อบัญชีก๊วนในสลิป/g,'ไม่พบชื่อผู้รับ ('+recvLabel()+') ในสลิป').replace(/ ?· ?ผู้โอนในสลิป: .*$/,'').replace(/แนบสลิปจากหน้าโอนเงิน|แอดมินบันทึกแทน|\(เงินสด\)|รอแอดมินตรวจ/g,'').replace(/^[\s·]+|[\s·]+$/g,'').replace(/(\s*·\s*)+/g,' · ');
@@ -581,7 +582,7 @@ function renderCalc(){
   $('sCalc').innerHTML=`ค่าลูก ${baht(c.shuttle)}${s.shipping?' + ส่ง '+baht(s.shipping):''}${s.discount?' − ใช้ยอดเกิน '+baht(s.discount):''}${s.courtFee?' + คอร์ท '+baht(s.courtFee):''} = รวม ${baht(c.total)}<br>หาร ${c.n||0} คน = <b>${baht(c.per)}</b> ต่อคน${c.n&&c.per*c.n-c.total>0.004?` <span class="mute">(เก็บได้เกิน ${baht(c.per*c.n-c.total)} เข้ายอดเกิน)</span>`:''}${drop&&s.dropinExtra?`<br>ขาจร ${drop} คน จ่ายเพิ่มคนละ ${baht(s.dropinExtra)} (เข้ายอดเกิน ${baht(drop*s.dropinExtra)})`:''}`;
 }
 function renderPayOwe(){const id=$('pMem').value,v=balances()[id];$('pOwe').textContent=id?(v?`ค้างอยู่ ${baht(Math.max(0,v.owe))}${v.pend?` · รอตรวจ ${baht(v.pend)}`:''}`:'ไม่มียอดค้าง'):'';if(id&&v&&v.owe>0&&!$('pAmt').value)$('pAmt').placeholder=String(v.owe)}
-function lastCut(){return[...S.cutoffs].sort((a,b)=>b.date.localeCompare(a.date))[0]}
+function lastCut(){return[...S.cutoffs].sort((a,b)=>(b.date||'').localeCompare(a.date||''))[0]}
 function renderCutPrev(){const d=$('cDate').value||today(),B=balances(d);const t=Object.values(B).reduce((a,v)=>a+Math.max(0,v.owe),0);const n=Object.values(B).filter(v=>v.owe>0.004).length;const pc=S.payments.filter(p=>p.status==='pending'&&p.date<=d).length;$('cPrev').innerHTML=`ณ ${thd(d)} มีคนค้าง ${n} คน รวม <b>${baht(t)}</b>${pc?`<br><span style="color:var(--warn)">ยังมี ${pc} รายการรอตรวจ ควรตรวจก่อนตัดยอด</span>`:''}`}
 function lockQ(){if(!canEdit&&myMember){$('qMem').value=myMember.id;$('qMem').disabled=true;const v=balances()[myMember.id];if(!$('qAmt').value&&v&&v.owe>0)$('qAmt').value=v.owe}}
 function renderQOwe(){lockQ();const id=$('qMem').value,v=balances()[id];$('qOwe').textContent=id?(v&&v.owe>0?`ยอดค้าง ${baht(v.owe)}`:v&&v.owe<-0.004?`ไม่มียอดค้าง · มีเครดิต ${baht(-v.owe)} (หักบิลถัดไปให้อัตโนมัติ)`:'ไม่มียอดค้าง'):'';}
@@ -714,7 +715,7 @@ $('useSur').onclick=()=>{const s=formSes(),c=sesCalc({...s,discount:0});$('sDisc
 $('selNone').onclick=()=>{$('sPeople').querySelectorAll('input').forEach(i=>i.checked=false);renderCalc()};
 
 $('fPay').addEventListener('submit',async e=>{e.preventDefault();const b=$('pSave');busy(b,true);
-  try{const f=$('pSlip').files[0];{const pm=S.members.find(x=>x.id===$('pMem').value);if($('pMeth').value!=='cash'&&!f&&(!pm||pm.type!=='dropin')){toast('ยังไม่ได้แนบสลิป · ขาประจำที่โอนต้องแนบสลิปทุกครั้ง');throw{silent:1}}}const slipId=await upload(f);if(f&&!slipId)throw{silent:1};let st=$('pStat').value;if(st==='auto')st=(slipId||$('pMeth').value==='cash')?'verified':'pending';
+  try{const f=$('pSlip').files[0];if($('pMeth').value!=='cash'&&!f){toast('ยังไม่ได้แนบสลิป · โอนต้องแนบสลิปทุกครั้ง ถ้าไม่มีสลิปให้เลือกเงินสด');throw{silent:1}}const slipId=await upload(f);if(f&&!slipId)throw{silent:1};let st=$('pStat').value;if(st==='auto')st=(slipId||$('pMeth').value==='cash')?'verified':'pending';
     await save('payments',uid(),{memberId:$('pMem').value,amount:num($('pAmt').value),date:$('pDate').value,method:$('pMeth').value,slipId:slipId||'',slipHash:lastHash,slipRef:lastRef,status:st,note:$('pNote').value.trim(),createdAt:Date.now()});
     toast(st==='pending'?'บันทึกแล้ว · สถานะรอตรวจ':'บันทึกการจ่ายแล้ว');$('pAmt').value='';$('pSlip').value='';$('pNote').value='';$('pStat').value='auto'}catch(x){fail(x)}busy(b,false)});
 $('pMem').addEventListener('change',()=>{$('pAmt').placeholder='';renderPayOwe()});
@@ -746,8 +747,8 @@ $('qSlip').addEventListener('change',async()=>{const f=$('qSlip').files[0];userO
 $('qAmt').addEventListener('input',qSlipCheck);$('qMeth').addEventListener('change',()=>{const c=$('qMeth').value==='cash';$('qSave').textContent=c?'บันทึกเงินสด':'ส่งสลิปและหักยอด';$('qAmtShow').hidden=c;$('qAmt').hidden=!c;$('qSlipWrap').hidden=c;if(c){$('qSlip').value='';$('qSlipInfo').hidden=true;dropView()}syncAmt()});$('qMem').addEventListener('change',e=>{if(e.isTrusted)delete $('qMem').dataset.auto;setTimeout(qSlipCheck)});$('qBills').addEventListener('change',()=>{$('qBills').querySelectorAll('.bill').forEach(l=>l.classList.toggle('chk',!!l.querySelector('input:checked')));setTimeout(qSlipCheck)});
 $('fQuick').addEventListener('submit',async e=>{e.preventDefault();const b=$('qSave');busy(b,true);
   const selSum=[...$('qBills').querySelectorAll('input:checked')].reduce((a,i)=>a+num(i.dataset.a),0);const isCash=canEdit&&$('qMeth').value==='cash',sf=$('qSlip').files[0];
-  /* say what is actually missing: slip first (transfer; only an admin recording a drop-in with ticked bills may skip it), then amount */
-  const qm=S.members.find(x=>x.id===$('qMem').value);if(!isCash&&!sf&&(!canEdit||!selSum||!qm||qm.type!=='dropin')){busy(b,false);toast('ยังไม่ได้แนบสลิป · แตะ 📎 แนบสลิปการโอนก่อนกดส่ง');return}
+  /* say what is actually missing: slip first (transfer always needs a slip, for everyone; only the admin's cash / no-slip mode may skip it), then amount */
+  if(!isCash&&!sf){busy(b,false);toast('ยังไม่ได้แนบสลิป · แตะ 📎 แนบสลิปการโอนก่อนกดส่ง');return}
   if(!isCash&&sf&&!num($('qAmt').value)){const si=await readSlip(sf);if(si&&si.amount!=null&&!num($('qAmt').value))$('qAmt').value=si.amount}
   if(!num($('qAmt').value)&&selSum)$('qAmt').value=r2(selSum);const paidAmt=num($('qAmt').value);if(!(paidAmt>0)){busy(b,false);toast(isCash?'ใส่จำนวนเงินที่รับ':'อ่านยอดในสลิปไม่ได้ · ติ๊กบิลที่จะจ่ายเพื่อกำหนดยอด');return}
   try{const f=$('qSlip').files[0];if(f)qStep('กำลังอ่านยอดในสลิป…');const inf=await readSlip(f);qStep(f?'กำลังอัปโหลดสลิป…':'กำลังบันทึกข้อมูล…');const slipId=await upload(f,true);qStep('กำลังบันทึกข้อมูลและหักยอด…');if(f&&!slipId)throw{silent:1};
@@ -761,7 +762,7 @@ $('fDrop').addEventListener('submit',async e=>{e.preventDefault();const b=$('dSa
     let m=S.members.find(x=>x.name===name);let mid=m?m.id:uid();
     if(!m)await save('members',mid,{name,type:'dropin',phone:'',note:'',active:true,createdAt:Date.now()});
     const sid=uid();await save('sessions',sid,{kind:'surplus',date,title:'ค่าลูกขาจร',fixedAmount:amt,paidBy:'pool',attendees:[mid],charges:{[mid]:amt},createdAt:Date.now()});
-    await save('payments',uid(),{memberId:mid,amount:amt,date,method:'transfer',slipId:slipId||'',slipHash:hsh,slipRef:dRef,status:'verified',note:'ค่าลูกขาจร เข้ายอดเกิน',createdAt:Date.now()});
+    await save('payments',uid(),{memberId:mid,amount:amt,date,method:slipId?'transfer':'cash',slipId:slipId||'',slipHash:hsh,slipRef:dRef,status:'verified',note:'ค่าลูกขาจร เข้ายอดเกิน'+(slipId?'':' (เงินสด)'),createdAt:Date.now()});
     toast(`บันทึกแล้ว · ${name} ${baht(amt)} เข้ายอดเกิน`);$('dName').value='';$('dAmt').value='';$('dSlip').value=''}catch(x){fail(x)}busy(b,false)});
 let wSrc='adv';
 function renderWd(){const sur=wSrc==='surplus',sp=split();$('wSplitL').style.display=sur?'none':'';$('wBillBox').hidden=sur||!$('wSplit').checked;const regs=S.members.filter(m=>m.type!=='dropin'&&m.active!==false);const a=num($('wAmt').value),per=regs.length?Math.ceil(a/regs.length-1e-9):0;
@@ -790,7 +791,7 @@ function exportSheets(){const B=balances(),AL=alloc(),sp=split(),T=today();
   const owe=Object.entries(B).filter(([,v])=>v.owe>0.004||v.pend>0.004).sort((a,b)=>b[1].owe-a[1].owe);
   const why=id=>AL.items.filter(it=>it.rows[id]&&it.rows[id].left>0.004).map(it=>`${it.short} ${it.rows[id].left}`).join(' + ');
   const bills=[];for(const it of AL.items)for(const[id,r]of Object.entries(it.rows))bills.push([it.date,it.title,mName(id),r.amt,r2(r.amt-r.left),r.left,r.left<=0.004?'จ่ายแล้ว':'ค้าง']);
-  const pays=[...S.payments].sort((a,b)=>a.date.localeCompare(b.date)||(a.createdAt||0)-(b.createdAt||0)).map(p=>[p.date,mName(p.memberId),num(p.amount),p.method==='cash'?'เงินสด':'โอน',p.status==='verified'?'ยืนยันแล้ว':p.status==='rejected'?'ไม่ผ่าน':'รอตรวจ',(p.billIds||[]).map(b=>{const x=S.sessions.find(s=>s.id===b);return x?(x.title||shortName(x)):''}).filter(Boolean).join(', '),num(p.toSurplus)||'',noteOf(p),p.slipTime||'',p.createdAt?new Date(p.createdAt).toLocaleString('th-TH',{dateStyle:'short',timeStyle:'short'}):'']);
+  const pays=[...S.payments].sort((a,b)=>(a.date||'').localeCompare(b.date||'')||(a.createdAt||0)-(b.createdAt||0)).map(p=>[p.date,mName(p.memberId),num(p.amount),p.method==='cash'?'เงินสด':'โอน',p.status==='verified'?'ยืนยันแล้ว':p.status==='rejected'?'ไม่ผ่าน':'รอตรวจ',(p.billIds||[]).map(b=>{const x=S.sessions.find(s=>s.id===b);return x?(x.title||shortName(x)):''}).filter(Boolean).join(', '),num(p.toSurplus)||'',noteOf(p),p.slipTime||'',p.createdAt?new Date(p.createdAt).toLocaleString('th-TH',{dateStyle:'short',timeStyle:'short'}):'']);
   const out=poolOut().map(o=>[o.date,o.bill&&o.bill!==o.date?o.bill:'',o.what,o.how,o.from,o.amt]);
   return[
    {name:'สรุป',head:['รายการ','จำนวน (บาท)'],rows:[['ข้อมูล ณ วันที่',T],['ยอดค้างจ่ายรวม',r2(owe.reduce((a,[,v])=>a+Math.max(0,v.owe),0))],['เงิน ADV คงเหลือ',sp.adv],['เป้า ADV',sp.tgt],['ยอดเกินสะสม',sp.sur],['เงินกองกลางรวม',sp.cash]]},
@@ -846,7 +847,7 @@ document.addEventListener('click',async e=>{
       if(box.querySelector('.nmRem').checked){const m=S.members.find(x=>x.id===p.memberId);const bare=nm.replace(TITLE,'').trim();if(m&&bare&&!(m.bankNames||[]).some(x=>nrm(x)===nrm(bare))){const{id:_m,...md}=m;await save('members',m.id,{...md,bankNames:[...(m.bankNames||[]),bare]});toast(`บันทึกชื่อแล้ว · จำ "${bare}" เป็นบัญชีของ ${m.name}`);return}}
       await loadAll();toast('บันทึกชื่อแล้ว')}
     else if(act==='pickBills'){const p=S.payments.find(x=>x.id===id);if(!p)return;const tr=b.closest('tr');const nx=tr.nextElementSibling;if(nx&&nx.classList.contains('pick')){nx.remove();return}
-      const mine=[...S.sessions].filter(x=>x.charges&&x.charges[p.memberId]!=null).sort((a,c)=>a.date.localeCompare(c.date));const on=new Set(p.billIds||[]);
+      const mine=[...S.sessions].filter(x=>x.charges&&x.charges[p.memberId]!=null).sort((a,c)=>(a.date||'').localeCompare(c.date||''));const on=new Set(p.billIds||[]);
       const row=document.createElement('tr');row.className='pick';row.innerHTML=`<td colspan="6"><div class="pickbox"><b>เงิน ${baht(num(p.amount))} ของ ${esc(mName(p.memberId))} จ่ายบิลไหน</b><div class="mute">ติ๊กบิลที่ตั้งใจจ่าย ระบบหักบิลที่ติ๊กก่อน ที่เหลือหักบิลเก่าสุดก่อน ไม่ติ๊กเลย = หักเก่าสุดก่อนทั้งหมด</div>${mine.map(x=>`<label class="chip"><input type="checkbox" value="${esc(x.id)}" ${on.has(x.id)?'checked':''}> ${esc(x.title||shortName(x))} · ${thd(x.date)} · ${baht(num(x.charges[p.memberId]))}</label>`).join('')}<div class="btns"><button type="button" class="sm pri" data-act="saveBills" data-id="${esc(id)}">บันทึก</button></div></div></td>`;tr.after(row)}
     else if(act==='saveBills'){const p=S.payments.find(x=>x.id===id);const box=b.closest('.pickbox');const ids=[...box.querySelectorAll('input:checked')].map(i=>i.value);const{id:_,...d}=p;await save('payments',id,{...d,billIds:ids});toast(ids.length?'เปลี่ยนบิลที่จ่ายแล้ว':'ให้หักบิลเก่าสุดก่อนแล้ว')}
     else if(act==='late'){lateFor={col,id};$('lateSlip').value='';$('lateSlip').click()}

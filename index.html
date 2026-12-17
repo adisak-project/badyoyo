@@ -709,7 +709,7 @@ $('useSur').onclick=()=>{const s=formSes(),c=sesCalc({...s,discount:0});$('sDisc
 $('selNone').onclick=()=>{$('sPeople').querySelectorAll('input').forEach(i=>i.checked=false);renderCalc()};
 
 $('fPay').addEventListener('submit',async e=>{e.preventDefault();const b=$('pSave');busy(b,true);
-  try{const f=$('pSlip').files[0];const slipId=await upload(f);if(f&&!slipId)throw{silent:1};let st=$('pStat').value;if(st==='auto')st=(slipId||$('pMeth').value==='cash')?'verified':'pending';
+  try{const f=$('pSlip').files[0];{const pm=S.members.find(x=>x.id===$('pMem').value);if($('pMeth').value!=='cash'&&!f&&(!pm||pm.type!=='dropin')){toast('ยังไม่ได้แนบสลิป · ขาประจำที่โอนต้องแนบสลิปทุกครั้ง');throw{silent:1}}}const slipId=await upload(f);if(f&&!slipId)throw{silent:1};let st=$('pStat').value;if(st==='auto')st=(slipId||$('pMeth').value==='cash')?'verified':'pending';
     await save('payments',uid(),{memberId:$('pMem').value,amount:num($('pAmt').value),date:$('pDate').value,method:$('pMeth').value,slipId:slipId||'',slipHash:lastHash,slipRef:lastRef,status:st,note:$('pNote').value.trim(),createdAt:Date.now()});
     toast(st==='pending'?'บันทึกแล้ว · สถานะรอตรวจ':'บันทึกการจ่ายแล้ว');$('pAmt').value='';$('pSlip').value='';$('pNote').value='';$('pStat').value='auto'}catch(x){fail(x)}busy(b,false)});
 $('pMem').addEventListener('change',()=>{$('pAmt').placeholder='';renderPayOwe()});

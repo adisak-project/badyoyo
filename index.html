@@ -261,7 +261,7 @@ button.busy::before{content:"";display:inline-block;width:14px;height:14px;margi
 <div class="row"><div><label for="dName">ชื่อขาจร</label><input id="dName" list="dList" required maxlength="40" placeholder="พิมพ์ชื่อ หรือเลือกคนเดิม"><datalist id="dList"></datalist></div>
 <div><label for="dAmt">จำนวนเงิน (บาท)</label><input id="dAmt" type="number" min="1" step="any" inputmode="decimal" required></div></div>
 <div class="row"><div><label for="dDate">วันที่</label><input id="dDate" type="date" required></div>
-<div><label for="dSlip">สลิป (ถ้ามี)</label><input id="dSlip" type="file" accept="image/*,application/pdf"></div></div>
+<div><label for="dSlip">สลิป (โอนต้องแนบ · ไม่แนบ = บันทึกเป็นเงินสด)</label><input id="dSlip" type="file" accept="image/*,application/pdf"></div></div>
 <div class="btns"><button class="pri" id="dSave">บันทึกเงินขาจร</button></div>
 </form>
 </section>
@@ -714,7 +714,7 @@ $('useSur').onclick=()=>{const s=formSes(),c=sesCalc({...s,discount:0});$('sDisc
 $('selNone').onclick=()=>{$('sPeople').querySelectorAll('input').forEach(i=>i.checked=false);renderCalc()};
 
 $('fPay').addEventListener('submit',async e=>{e.preventDefault();const b=$('pSave');busy(b,true);
-  try{const f=$('pSlip').files[0];{const pm=S.members.find(x=>x.id===$('pMem').value);if($('pMeth').value!=='cash'&&!f&&(!pm||pm.type!=='dropin')){toast('ยังไม่ได้แนบสลิป · ขาประจำที่โอนต้องแนบสลิปทุกครั้ง');throw{silent:1}}}const slipId=await upload(f);if(f&&!slipId)throw{silent:1};let st=$('pStat').value;if(st==='auto')st=(slipId||$('pMeth').value==='cash')?'verified':'pending';
+  try{const f=$('pSlip').files[0];if($('pMeth').value!=='cash'&&!f){toast('ยังไม่ได้แนบสลิป · โอนต้องแนบสลิปทุกครั้ง ถ้าไม่มีสลิปให้เลือกเงินสด');throw{silent:1}}const slipId=await upload(f);if(f&&!slipId)throw{silent:1};let st=$('pStat').value;if(st==='auto')st=(slipId||$('pMeth').value==='cash')?'verified':'pending';
     await save('payments',uid(),{memberId:$('pMem').value,amount:num($('pAmt').value),date:$('pDate').value,method:$('pMeth').value,slipId:slipId||'',slipHash:lastHash,slipRef:lastRef,status:st,note:$('pNote').value.trim(),createdAt:Date.now()});
     toast(st==='pending'?'บันทึกแล้ว · สถานะรอตรวจ':'บันทึกการจ่ายแล้ว');$('pAmt').value='';$('pSlip').value='';$('pNote').value='';$('pStat').value='auto'}catch(x){fail(x)}busy(b,false)});
 $('pMem').addEventListener('change',()=>{$('pAmt').placeholder='';renderPayOwe()});
@@ -746,8 +746,8 @@ $('qSlip').addEventListener('change',async()=>{const f=$('qSlip').files[0];userO
 $('qAmt').addEventListener('input',qSlipCheck);$('qMeth').addEventListener('change',()=>{const c=$('qMeth').value==='cash';$('qSave').textContent=c?'บันทึกเงินสด':'ส่งสลิปและหักยอด';$('qAmtShow').hidden=c;$('qAmt').hidden=!c;$('qSlipWrap').hidden=c;if(c){$('qSlip').value='';$('qSlipInfo').hidden=true;dropView()}syncAmt()});$('qMem').addEventListener('change',e=>{if(e.isTrusted)delete $('qMem').dataset.auto;setTimeout(qSlipCheck)});$('qBills').addEventListener('change',()=>{$('qBills').querySelectorAll('.bill').forEach(l=>l.classList.toggle('chk',!!l.querySelector('input:checked')));setTimeout(qSlipCheck)});
 $('fQuick').addEventListener('submit',async e=>{e.preventDefault();const b=$('qSave');busy(b,true);
   const selSum=[...$('qBills').querySelectorAll('input:checked')].reduce((a,i)=>a+num(i.dataset.a),0);const isCash=canEdit&&$('qMeth').value==='cash',sf=$('qSlip').files[0];
-  /* say what is actually missing: slip first (transfer; only an admin recording a drop-in with ticked bills may skip it), then amount */
-  const qm=S.members.find(x=>x.id===$('qMem').value);if(!isCash&&!sf&&(!canEdit||!selSum||!qm||qm.type!=='dropin')){busy(b,false);toast('ยังไม่ได้แนบสลิป · แตะ 📎 แนบสลิปการโอนก่อนกดส่ง');return}
+  /* say what is actually missing: slip first (transfer always needs a slip, for everyone; only the admin's cash / no-slip mode may skip it), then amount */
+  if(!isCash&&!sf){busy(b,false);toast('ยังไม่ได้แนบสลิป · แตะ 📎 แนบสลิปการโอนก่อนกดส่ง');return}
   if(!isCash&&sf&&!num($('qAmt').value)){const si=await readSlip(sf);if(si&&si.amount!=null&&!num($('qAmt').value))$('qAmt').value=si.amount}
   if(!num($('qAmt').value)&&selSum)$('qAmt').value=r2(selSum);const paidAmt=num($('qAmt').value);if(!(paidAmt>0)){busy(b,false);toast(isCash?'ใส่จำนวนเงินที่รับ':'อ่านยอดในสลิปไม่ได้ · ติ๊กบิลที่จะจ่ายเพื่อกำหนดยอด');return}
   try{const f=$('qSlip').files[0];if(f)qStep('กำลังอ่านยอดในสลิป…');const inf=await readSlip(f);qStep(f?'กำลังอัปโหลดสลิป…':'กำลังบันทึกข้อมูล…');const slipId=await upload(f,true);qStep('กำลังบันทึกข้อมูลและหักยอด…');if(f&&!slipId)throw{silent:1};
@@ -761,7 +761,7 @@ $('fDrop').addEventListener('submit',async e=>{e.preventDefault();const b=$('dSa
     let m=S.members.find(x=>x.name===name);let mid=m?m.id:uid();
     if(!m)await save('members',mid,{name,type:'dropin',phone:'',note:'',active:true,createdAt:Date.now()});
     const sid=uid();await save('sessions',sid,{kind:'surplus',date,title:'ค่าลูกขาจร',fixedAmount:amt,paidBy:'pool',attendees:[mid],charges:{[mid]:amt},createdAt:Date.now()});
-    await save('payments',uid(),{memberId:mid,amount:amt,date,method:'transfer',slipId:slipId||'',slipHash:hsh,slipRef:dRef,status:'verified',note:'ค่าลูกขาจร เข้ายอดเกิน',createdAt:Date.now()});
+    await save('payments',uid(),{memberId:mid,amount:amt,date,method:slipId?'transfer':'cash',slipId:slipId||'',slipHash:hsh,slipRef:dRef,status:'verified',note:'ค่าลูกขาจร เข้ายอดเกิน'+(slipId?'':' (เงินสด)'),createdAt:Date.now()});
     toast(`บันทึกแล้ว · ${name} ${baht(amt)} เข้ายอดเกิน`);$('dName').value='';$('dAmt').value='';$('dSlip').value=''}catch(x){fail(x)}busy(b,false)});
 let wSrc='adv';
 function renderWd(){const sur=wSrc==='surplus',sp=split();$('wSplitL').style.display=sur?'none':'';$('wBillBox').hidden=sur||!$('wSplit').checked;const regs=S.members.filter(m=>m.type!=='dropin'&&m.active!==false);const a=num($('wAmt').value),per=regs.length?Math.ceil(a/regs.length-1e-9):0;

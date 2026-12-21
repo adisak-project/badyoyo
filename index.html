@@ -275,8 +275,9 @@ button.busy::before{content:"";display:inline-block;width:14px;height:14px;margi
 <label for="sKind">แบบการเก็บเงิน</label>
 <select id="sKind"><option value="split">หารค่าใช้จ่าย (ค่าลูก / ค่าคอร์ท)</option><option value="fixed">เก็บคนละเท่ากัน เข้า ADV</option><option value="surplus">เก็บคนละเท่ากัน เข้ายอดเกิน (เช่น ขาจร)</option></select>
 <div id="splitBox">
+<p class="note" style="margin:6px 0 0">ค่าลูก ค่าส่ง และค่าคอร์ทในช่องด้านล่าง <b>หารเฉพาะขาประจำ</b> ที่ติ๊กว่ามาตีรอบนี้ · ขาจรไม่ร่วมหาร (ขาจรจ่ายแยกที่กล่อง <b>รับเงินขาจร</b> ในเมนูจ่ายบิล เข้ายอดเกิน)</p>
 <div class="row"><div><label for="sCount">จำนวนลูก (หรือหลอด)</label><input id="sCount" type="number" min="0" step="any" inputmode="decimal"></div>
-<div><label for="sPrice">ราคาต่อลูก/หลอด (บาท)</label><input id="sPrice" type="number" min="0" step="any" inputmode="decimal"></div></div>
+<div><label for="sPrice">ราคาต่อลูก/หลอด (บาท) · หารเฉพาะขาประจำ</label><input id="sPrice" type="number" min="0" step="any" inputmode="decimal"></div></div>
 <div class="row"><div><label for="sShip">ค่าส่ง (บาท)</label><input id="sShip" type="number" min="0" step="any" inputmode="decimal" value="0"></div>
 <div><label for="sDisc">ใช้ยอดเกินเป็นส่วนลด (บาท)</label><input id="sDisc" type="number" min="0" step="any" inputmode="decimal" value="0"></div></div>
 <div class="btns" style="margin-top:6px"><button type="button" class="sm" id="useSur">ใช้ยอดเกินทั้งหมด</button><span class="mute" id="surAvail" style="align-self:center"></span></div>
@@ -285,7 +286,8 @@ button.busy::before{content:"";display:inline-block;width:14px;height:14px;margi
 <label class="chip" style="width:max-content;margin-top:12px"><input type="checkbox" id="sRound" checked> ปัดเศษขึ้นเป็นบาทเต็ม</label>
 <label for="sPaid">ใครจ่ายไปก่อน</label>
 <select id="sPaid"></select>
-<div id="sAdvBox"><label for="sAdvDate">วันที่เบิกเงิน ADV (หัก ADV วันนี้)</label><input id="sAdvDate" type="date"><small class="mute">เบิกก่อนแล้วค่อยหารทีหลังได้ เช่น เบิกวันที่ 10 เรียกเก็บวันที่ 11</small></div>
+<div id="sAdvBox"><label for="sAdvDate">วันที่เบิกเงิน ADV (หัก ADV วันนี้)</label><input id="sAdvDate" type="date"><small class="mute">เบิกก่อนแล้วค่อยหารทีหลังได้ เช่น เบิกวันที่ 10 เรียกเก็บวันที่ 11</small>
+<div class="note" style="margin:8px 0 0">✅ กดบันทึกรอบที่นี่ ระบบ <b>หักเงิน ADV ให้เอง</b> ตามวันที่เบิกด้านบน และขึ้นบิลให้สมาชิกในครั้งเดียว<br>❌ <b>ไม่ต้อง</b> ไปกดเบิกที่หน้า "เบิกเงิน" อีก ถ้ากดทั้งสองที่ ADV จะถูกหักซ้ำ</div></div>
 </div>
 <div id="fixedBox" hidden>
 <label for="sFixed">เก็บคนละ (บาท)</label><input id="sFixed" type="number" min="0" step="any" inputmode="decimal">
@@ -325,7 +327,7 @@ button.busy::before{content:"";display:inline-block;width:14px;height:14px;margi
 <h2>เบิกเงิน</h2>
 <label>เบิกจาก</label><div class="seg" id="wSrcSeg" role="radiogroup"><button type="button" data-v="adv" class="on" role="radio" aria-checked="true">เงิน ADV</button><button type="button" data-v="surplus" role="radio" aria-checked="false">ยอดเกินสะสม</button></div>
 <p class="mute" id="wAvail"></p>
-<div class="note" style="margin:6px 0 0"><b>ซื้อลูก / ค่าคอร์ท ที่จะหารคืนจากสมาชิก</b> ไม่ต้องบันทึกที่นี่ ให้สร้างที่ <b>รอบตี / เรียกเก็บ</b> (จ่ายก่อนโดย เงิน ADV) ระบบหัก ADV และขึ้นบิลให้ในครั้งเดียว แยกค่าลูก ค่าส่ง ส่วนลดได้<div class="btns" style="margin:8px 0 0"><button type="button" class="sm pri" id="wToSes">ซื้อลูก / หารคืน → ไปสร้างรอบตี</button></div><div class="mute" style="margin-top:6px">หน้านี้ใช้กับค่าใช้จ่ายที่ <b>ไม่เก็บคืน</b> จากสมาชิก หรือเบิกจากยอดเกินสะสม</div></div>
+<div class="note" style="margin:6px 0 0">⚠️ <b>ซื้อลูก / ค่าคอร์ท ที่จะหารคืนจากสมาชิก ห้ามบันทึกที่นี่</b> ให้บันทึกที่หน้า <b>รอบตี / เรียกเก็บ</b> อย่างเดียว ระบบหัก ADV ให้เอง ถ้าบันทึกทั้งสองที่ ADV จะถูกหักซ้ำ<div class="btns" style="margin:8px 0 0"><button type="button" class="sm pri" id="wToSes">ซื้อลูก / หารคืน → ไปสร้างรอบตี</button></div><div class="mute" style="margin-top:6px">หน้านี้ใช้เฉพาะค่าใช้จ่ายที่ <b>ไม่หารคืน</b> จากสมาชิก (ก๊วนจ่ายเองจาก ADV) หรือเบิกจากยอดเกินสะสม</div></div>
 <div class="row"><div><label for="wAmt">จำนวนเงิน (บาท)</label><input id="wAmt" type="number" min="1" step="any" inputmode="decimal" required></div>
 <div><label for="wDate">วันที่เบิก (หัก ADV วันนี้)</label><input id="wDate" type="date" required></div></div>
 <label for="wWhat">เบิกไปทำอะไร</label><input id="wWhat" maxlength="100" required placeholder="เช่น ซื้อลูก 1 หลอด, ค่าคอร์ท">
@@ -418,21 +420,23 @@ async function fillSlips(){if(!sb)return;const need=[...new Set([...document.que
 
 /* ---- calculations ---- */
 function sesCalc(s){
-  const n=(s.attendees||[]).length,charges={};
-  if(s.kind==='fixed'||s.kind==='surplus'){const per=num(s.fixedAmount);for(const id of s.attendees||[])charges[id]=per;return{n,shuttle:0,gross:0,total:0,per,charges,collected:per*n,extra:0,fixed:true}}
+  const att=s.attendees||[],charges={};
+  if(s.kind==='fixed'||s.kind==='surplus'){const n=att.length,per=num(s.fixedAmount);for(const id of att)charges[id]=per;return{n,nAll:n,drop:0,shuttle:0,gross:0,total:0,per,charges,collected:per*n,extra:0,fixed:true}}
+  /* regOnly (every bill saved from now on): only regular members share the cost; drop-ins pay separately on the drop-in money page */
+  const isDrop=id=>S.members.find(m=>m.id===id)?.type==='dropin',payers=s.regOnly?att.filter(id=>!isDrop(id)):att,n=payers.length,drop=att.length-n;
   const shuttle=num(s.shuttleCount)*num(s.shuttlePrice),gross=r2(shuttle+num(s.shipping)+num(s.courtFee)),total=r2(Math.max(0,gross-num(s.discount)));
   const per=n?(s.roundUp!==false?Math.ceil(total/n-1e-9):Math.ceil(total/n*100-1e-9)/100):0;
-  for(const id of s.attendees||[]){const m=S.members.find(x=>x.id===id);charges[id]=r2(per+(m&&m.type==='dropin'?num(s.dropinExtra):0))}
+  for(const id of payers)charges[id]=r2(per+(!s.regOnly&&isDrop(id)?num(s.dropinExtra):0));
   const collected=r2(Object.values(charges).reduce((a,b)=>a+b,0));
-  return{n,shuttle,gross,total,per,charges,collected,extra:r2(collected-total)};
+  return{n,nAll:att.length,drop:s.regOnly?drop:0,shuttle,gross,total,per,charges,collected,extra:r2(collected-total)};
 }
 const sesDesc=s=>'receiver' in s?`เบิก ADV ${baht(num(s.shuttlePrice))}${s.receiver?' · ผู้รับ '+mName(s.receiver):''}`:s.kind!=='split'&&s.kind?`เก็บคนละ ${baht(num(s.fixedAmount))} เข้า${s.kind==='surplus'?'ยอดเกิน':' ADV'}`:`ลูก ${num(s.shuttleCount)} × ${baht(num(s.shuttlePrice))}${num(s.shipping)?' + ส่ง '+baht(num(s.shipping)):''}${num(s.discount)?' − ใช้ยอดเกิน '+baht(num(s.discount)):''}${num(s.courtFee)?' + คอร์ท '+baht(num(s.courtFee)):''} · จ่ายก่อนโดย ${mName(s.paidBy||'pool')}`;
 /* a split bill's cost, line by line: shuttles, shipping, court, minus surplus used, total, ÷ people */
-function billBreakTxt(id){const x=S.sessions.find(z=>z.id===id);if(!x||(x.kind&&x.kind!=='split')||'receiver' in x)return'';const c=sesCalc(x);const a=[];if(c.shuttle)a.push('ค่าลูก '+baht(c.shuttle));if(num(x.shipping))a.push('ค่าส่ง '+baht(num(x.shipping)));if(num(x.courtFee))a.push('ค่าคอร์ท '+baht(num(x.courtFee)));if(a.length<2&&!num(x.discount))return'';return`(${a.join(' + ')}${num(x.discount)?' − ส่วนลดจากยอดเกิน '+baht(num(x.discount)):''} = ${baht(c.total)} ÷ ${c.n} คน)\n`}
+function billBreakTxt(id){const x=S.sessions.find(z=>z.id===id);if(!x||(x.kind&&x.kind!=='split')||'receiver' in x)return'';const c=sesCalc(x);const a=[];if(c.shuttle)a.push('ค่าลูก '+baht(c.shuttle));if(num(x.shipping))a.push('ค่าส่ง '+baht(num(x.shipping)));if(num(x.courtFee))a.push('ค่าคอร์ท '+baht(num(x.courtFee)));if(a.length<2&&!num(x.discount))return'';return`(${a.join(' + ')}${num(x.discount)?' − ส่วนลดจากยอดเกิน '+baht(num(x.discount)):''} = ${baht(c.total)} ÷ ${c.n} คน${c.drop?' (ขาประจำ)':''})\n`}
 function billBreak(id){const x=S.sessions.find(z=>z.id===id);if(!x||(x.kind&&x.kind!=='split')||'receiver' in x)return'';const c=sesCalc(x);const L=[];
   if(c.shuttle)L.push([`ค่าลูก ${num(x.shuttleCount)} × ${baht(num(x.shuttlePrice))}`,baht(c.shuttle)]);if(num(x.shipping))L.push(['ค่าส่ง',baht(num(x.shipping))]);if(num(x.courtFee))L.push(['ค่าคอร์ท',baht(num(x.courtFee))]);
   if(num(x.discount))L.push(['ส่วนลด (ใช้ยอดเกินสะสม)','<span class="pos">− '+baht(num(x.discount))+'</span>']);if(L.length<2&&!num(x.discount))return'';
-  L.push(['<b>รวมที่ต้องหาร</b>','<b>'+baht(c.total)+'</b>','tot']);L.push([`หาร ${c.n} คน`,`<b>คนละ ${baht(c.per)}</b>`]);if(c.extra>0.004)L.push(['<span class="mute">ปัดเศษ เกินมาเข้ายอดเกิน</span>','<span class="mute">'+baht(c.extra)+'</span>']);
+  L.push(['<b>รวมที่ต้องหาร</b>','<b>'+baht(c.total)+'</b>','tot']);L.push([`หาร ${c.n} คน${c.drop?' (ขาประจำเท่านั้น)':''}`,`<b>คนละ ${baht(c.per)}</b>`]);if(c.extra>0.004)L.push(['<span class="mute">ปัดเศษ เกินมาเข้ายอดเกิน</span>','<span class="mute">'+baht(c.extra)+'</span>']);
   return`<table class="bbreak"><tbody>${L.map(([a,b,k])=>`<tr${k?` class="${k}"`:''}><td>${a}</td><td class="n">${b}</td></tr>`).join('')}</tbody></table>`}
 const byJoin=(a,b)=>((S.members.find(m=>m.id===a)?.createdAt||0)-(S.members.find(m=>m.id===b)?.createdAt||0));
 const shortName=s=>s.kind==='surplus'?(s.title||'ยอดเกิน'):s.kind==='fixed'?(/adv/i.test(s.title||'')?'ADV':(s.title||'เงินเก็บ')):(/ลูก/.test(s.title||'')||num(s.shuttleCount)?'ค่าลูก':(s.title||'ค่าใช้จ่าย'));
@@ -579,14 +583,13 @@ function renderPeople(){
   const box=$('sPeople'),sel=new Set([...box.querySelectorAll('input:checked')].map(i=>i.value));
   if(editSes&&!box.dataset.loaded){(editSes.attendees||[]).forEach(id=>sel.add(id));box.dataset.loaded='1'}
   const list=S.members.filter(m=>m.active!==false||sel.has(m.id)).sort((a,b)=>a.type.localeCompare(b.type)||a.name.localeCompare(b.name,'th'));
-  box.innerHTML=list.length?list.map(m=>`<label class="chip"><input type="checkbox" value="${esc(m.id)}" ${sel.has(m.id)?'checked':''}>${esc(m.name)}${m.type==='dropin'?' <small>(จร)</small>':''}</label>`).join(''):'<span class="mute">เพิ่มสมาชิกก่อนในแท็บ "สมาชิก"</span>';
+  box.innerHTML=list.length?list.map(m=>`<label class="chip"><input type="checkbox" value="${esc(m.id)}" ${sel.has(m.id)?'checked':''}>${esc(m.name)}${m.type==='dropin'?' <small>(จร · ไม่หาร)</small>':''}</label>`).join(''):'<span class="mute">เพิ่มสมาชิกก่อนในแท็บ "สมาชิก"</span>';
 }
-function formSes(){const k=$('sKind').value;return{kind:k,date:$('sDate').value,title:$('sName').value.trim(),fixedAmount:k!=='split'?num($('sFixed').value):0,shuttleCount:num($('sCount').value),shuttlePrice:num($('sPrice').value),shipping:num($('sShip').value),discount:num($('sDisc').value),roundUp:$('sRound').checked,courtFee:num($('sCourt').value),dropinExtra:num($('sDrop').value),paidBy:k!=='split'?'pool':($('sPaid').value||'pool'),advDate:k==='split'&&($('sPaid').value||'pool')==='pool'?($('sAdvDate').value||today()):'',attendees:[...$('sPeople').querySelectorAll('input:checked')].map(i=>i.value)}}
+function formSes(){const k=$('sKind').value;return{kind:k,date:$('sDate').value,title:$('sName').value.trim(),fixedAmount:k!=='split'?num($('sFixed').value):0,shuttleCount:num($('sCount').value),shuttlePrice:num($('sPrice').value),shipping:num($('sShip').value),discount:num($('sDisc').value),roundUp:$('sRound').checked,courtFee:num($('sCourt').value),dropinExtra:0,regOnly:true,paidBy:k!=='split'?'pool':($('sPaid').value||'pool'),advDate:k==='split'&&($('sPaid').value||'pool')==='pool'?($('sAdvDate').value||today()):'',attendees:[...$('sPeople').querySelectorAll('input:checked')].map(i=>i.value)}}
 function renderCalc(){
-  const s=formSes(),c=sesCalc(s);$('sN').textContent=c.n;$('surAvail').textContent='ยอดเกินที่มีตอนนี้ '+baht(split().sur);$('splitBox').hidden=s.kind!=='split';$('sAdvBox').hidden=s.paidBy!=='pool';$('fixedBox').hidden=s.kind==='split';
+  const s=formSes(),c=sesCalc(s);$('sN').textContent=s.attendees.length;$('surAvail').textContent='ยอดเกินที่มีตอนนี้ '+baht(split().sur);$('splitBox').hidden=s.kind!=='split';$('sAdvBox').hidden=s.paidBy!=='pool';$('fixedBox').hidden=s.kind==='split';
   if(c.fixed){$('sCalc').innerHTML=`เก็บคนละ <b>${baht(c.per)}</b> × ${c.n} คน = เข้า${s.kind==='surplus'?'ยอดเกิน':' ADV'} ${baht(c.collected)}`;return}
-  const drop=s.attendees.filter(id=>S.members.find(m=>m.id===id)?.type==='dropin').length;
-  $('sCalc').innerHTML=`ค่าลูก ${baht(c.shuttle)}${s.shipping?' + ส่ง '+baht(s.shipping):''}${s.discount?' − ใช้ยอดเกิน '+baht(s.discount):''}${s.courtFee?' + คอร์ท '+baht(s.courtFee):''} = รวม ${baht(c.total)}<br>หาร ${c.n||0} คน = <b>${baht(c.per)}</b> ต่อคน${c.n&&c.per*c.n-c.total>0.004?` <span class="mute">(เก็บได้เกิน ${baht(c.per*c.n-c.total)} เข้ายอดเกิน)</span>`:''}${drop&&s.dropinExtra?`<br>ขาจร ${drop} คน จ่ายเพิ่มคนละ ${baht(s.dropinExtra)} (เข้ายอดเกิน ${baht(drop*s.dropinExtra)})`:''}`;
+  $('sCalc').innerHTML=`ค่าลูก ${baht(c.shuttle)}${s.shipping?' + ส่ง '+baht(s.shipping):''}${s.discount?' − ใช้ยอดเกิน '+baht(s.discount):''}${s.courtFee?' + คอร์ท '+baht(s.courtFee):''} = รวม ${baht(c.total)}<br>หารขาประจำ ${c.n||0} คน = <b>${baht(c.per)}</b> ต่อคน${c.n&&c.per*c.n-c.total>0.004?` <span class="mute">(เก็บได้เกิน ${baht(c.per*c.n-c.total)} เข้ายอดเกิน)</span>`:''}${c.drop?`<br><span class="mute">ขาจร ${c.drop} คน ไม่ร่วมหาร (เก็บแยกที่กล่องรับเงินขาจร)</span>`:''}${!c.n&&c.drop?'<br><span style="color:var(--warn)">ยังไม่ได้เลือกขาประจำ ไม่มีใครถูกเรียกเก็บ</span>':''}${s.paidBy==='pool'&&c.gross?`<br>หัก ADV ${baht(c.total)}${num(s.discount)?` + ยอดเกิน ${baht(num(s.discount))}`:''} ให้อัตโนมัติเมื่อบันทึก`:''}`;
 }
 function renderPayOwe(){const id=$('pMem').value,v=balances()[id];$('pOwe').textContent=id?(v?`ค้างอยู่ ${baht(Math.max(0,v.owe))}${v.pend?` · รอตรวจ ${baht(v.pend)}`:''}`:'ไม่มียอดค้าง'):'';if(id&&v&&v.owe>0&&!$('pAmt').value)$('pAmt').placeholder=String(v.owe)}
 function lastCut(){return[...S.cutoffs].sort((a,b)=>(b.date||'').localeCompare(a.date||''))[0]}

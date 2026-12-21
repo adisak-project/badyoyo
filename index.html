@@ -119,6 +119,7 @@ body.viewer nav a:not([data-t=overview]):not([data-t=pay]){display:none}.tile.ze
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#111;color:#fff;padding:10px 18px;border-radius:10px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:20}
 .toast.show{opacity:1}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;align-items:center;justify-content:center;z-index:10;padding:16px}
+.ask{border:0;border-radius:14px;padding:20px;max-width:360px;width:calc(100% - 32px);background:var(--card);color:var(--ink);box-shadow:0 10px 40px rgba(0,0,0,.35)}.ask::backdrop{background:rgba(0,0,0,.55)}.ask h3{margin:0 0 8px;font:600 19px Kanit,sans-serif}.ask p{margin:0 0 14px;line-height:1.55;word-break:break-word}.ask .btns{justify-content:flex-end;margin:0}.ask .danger-pri{background:var(--red);border-color:var(--red);color:#fff}
 .modal.show{display:flex}.modal img{max-width:100%;max-height:85vh;border-radius:10px;background:#fff}
 textarea.out{min-height:180px;font-size:14px}
 .scroll{overflow-x:auto}
@@ -376,7 +377,7 @@ button.busy::before{content:"";display:inline-block;width:14px;height:14px;margi
 </section>
 
 <section id="s-accounts">
-<div class="card adm"><h2>บัญชีที่สมัครเข้าระบบ</h2><p class="mute">เลือกชื่อในช่อง "ผูกกับ" แล้วกดบันทึก เพื่อผูก เปลี่ยน หรือยกเลิกผูก (เลือก "ยังไม่ผูก")</p><div id="userList" class="scroll"><p class="empty">กำลังโหลด…</p></div>
+<div class="card adm"><h2>บัญชีที่สมัครเข้าระบบ</h2><p class="mute">เลือกชื่อในช่อง "ผูกกับ" แล้วกดบันทึก เพื่อผูก เปลี่ยน หรือยกเลิกผูก (เลือก "ยังไม่ผูก") · กด "ลบ" เพื่อลบบัญชีที่ไม่ใช้แล้ว (รายชื่อสมาชิกและประวัติการจ่ายยังอยู่)</p><div id="userList" class="scroll"><p class="empty">กำลังโหลด…</p></div>
 <form id="fPw" style="margin-top:14px;border-top:1px solid var(--line);padding-top:12px"><h3 style="margin:0 0 4px">ตั้งรหัสผ่านใหม่ให้สมาชิก</h3><p class="mute" style="margin:0 0 6px">ใช้ตอนเพื่อนลืมรหัส ตั้งให้แล้วส่งรหัสให้เพื่อนในไลน์</p>
 <div class="row"><div><label for="pwEmail">บัญชี</label><select id="pwEmail" required></select></div><div><label for="pwNew">รหัสใหม่ (อย่างน้อย 6 ตัว)</label><div style="display:flex;gap:6px"><input id="pwNew" minlength="6" required autocomplete="off" style="flex:1;min-width:0"><button type="button" class="sm" id="pwGen">สุ่ม</button></div></div></div>
 <div class="btns"><button class="pri" id="pwSave">ตั้งรหัสผ่าน</button></div></form></div>
@@ -390,6 +391,7 @@ button.busy::before{content:"";display:inline-block;width:14px;height:14px;margi
 </main>
 
 <div class="modal" id="modal" role="dialog" aria-label="ดูสลิป"><img id="modalImg" alt="สลิป"></div>
+<dialog id="ask" class="ask" aria-labelledby="askT"><form method="dialog"><h3 id="askT"></h3><p id="askB"></p><div class="btns"><button value="no" id="askNo">ยกเลิก</button><button value="ok" class="pri danger-pri" id="askOk"></button></div></form></dialog>
 <div class="toast" id="toast" role="status"></div>
 
 <script>
@@ -407,6 +409,7 @@ const billOrder=(a,b)=>(a.date||'').localeCompare(b.date||'')||((a.kind==='fixed
 function payBills(p){if(p.billIds&&p.billIds.length)return p.billIds;const amt=r2(num(p.amount)-num(p.toSurplus));const hit=liveSes().sort(billOrder).find(x=>x.charges&&Math.abs(num(x.charges[p.memberId])-amt)<0.005&&amt>0);return hit?[hit.id]:[]}
 const liveSes=()=>{const t=today();return S.sessions.filter(x=>!x.date||x.date<=t)};
 const thd=s=>s?new Date(s+'T00:00:00').toLocaleDateString('th-TH',{day:'numeric',month:'short',year:'2-digit'}):'';
+function askBox(t,html,ok){const d=$('ask');$('askT').textContent=t;$('askB').innerHTML=html;$('askOk').textContent=ok||'ตกลง';d.returnValue='';return new Promise(r=>{d.addEventListener('close',()=>r(d.returnValue==='ok'),{once:true});d.showModal();$('askNo').focus()})}
 const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('show'),2600)};
 const COLS=['members','sessions','payments','advances','cutoffs'];
 const S={members:[],sessions:[],payments:[],advances:[],cutoffs:[],settings:{}};
@@ -866,6 +869,10 @@ document.addEventListener('click',async e=>{
     else if(act==='stat'){const p=S.payments.find(x=>x.id===id);const{id:_,...d}=p;await save('payments',id,{...d,status:b.dataset.v,verifiedAt:Date.now()});toast('อัปเดตสถานะแล้ว')}
     else if(act==='cr2sur'){const amt=r2(num(b.dataset.v));await save('sessions',uid(),{kind:'surplus',date:today(),title:'ย้ายเครดิตเข้ายอดเกิน',fixedAmount:amt,paidBy:'pool',attendees:[id],charges:{[id]:amt},createdAt:Date.now()});toast(`ย้าย ${baht(amt)} เข้ายอดเกินแล้ว`)}
     else if(act==='unadmin'){const em=b.dataset.email;try{const{error}=await sb.rpc('admin_remove',{target_email:em});if(error)throw error;await reloadAdmins();toast(`ถอนสิทธิ์แอดมิน ${em} แล้ว`)}catch(x){toast(/admin_remove|function/i.test(x.message||'')?'ต้องรันโค้ด SQL admin-functions ก่อน':'ไม่สำเร็จ: '+(x.message||''))}}
+    else if(act==='delUser'){const em=b.dataset.email;const m=S.members.find(x=>(x.email||'').toLowerCase()===em.toLowerCase());
+      if(admins.includes(em.toLowerCase())){toast('บัญชีนี้เป็นแอดมิน ให้ถอนสิทธิ์แอดมินก่อน');return}
+      if(!await askBox('ลบบัญชีนี้?',`<b>${esc(em)}</b>${m?`<br>ผูกกับ ${esc(m.name)}`:''}<br><span class="mute">คนนี้จะล็อกอินด้วยบัญชีนี้ไม่ได้อีก ต้องสมัครใหม่ถ้าจะใช้ต่อ${m?` · รายชื่อ "${esc(m.name)}" และประวัติการจ่ายยังอยู่ครบ แค่ยกเลิกผูก`:''}</span>`,'ลบบัญชี'))return;
+      b.disabled=true;try{const{error}=await sb.rpc('admin_delete_user',{target_email:em});if(error)throw error;users=Array.isArray(users)?users.filter(u=>u.email!==em):users;await loadAll();await loadUsers();toast(`ลบบัญชี ${em} แล้ว`)}catch(x){b.disabled=false;toast(/admin_delete_user|function/i.test(x.message||'')?'ต้องรันโค้ด SQL delete-user ก่อน':'ลบไม่สำเร็จ: '+(x.message||''))}}
     else if(act==='link'){const em=b.dataset.email.toLowerCase();const sel=document.querySelector(`select[data-link="${CSS.escape(b.dataset.email)}"]`);const m=S.members.find(x=>x.id===sel?.value);const old=S.members.find(x=>(x.email||'').toLowerCase()===em);
       if(old&&(!m||old.id!==m.id)){const{id:_o,...od}=old;await save('members',old.id,{...od,email:''})}
       if(m&&(!old||old.id!==m.id)){const{id:_,...d}=m;await save('members',m.id,{...d,email:em})}
@@ -911,7 +918,7 @@ function renderUsers(){renderAdmins();const box=$('userList');if(!box||!users)re
   const dt=s=>s?new Date(s).toLocaleString('th-TH',{day:'numeric',month:'short',year:'2-digit',hour:'2-digit',minute:'2-digit'}):'–';
   const free=S.members.filter(m=>!m.email);
   {const sel=$('pwEmail');if(sel){const v=sel.value;sel.innerHTML='<option value="">— เลือก —</option>'+users.map(u=>{const m=S.members.find(x=>(x.email||'').toLowerCase()===(u.email||'').toLowerCase());return`<option value="${esc(u.email)}">${esc(u.email)}${m?' ('+esc(m.name)+')':''}</option>`}).join('');sel.value=v}}
-  box.innerHTML=users.length?`<table class="stack"><thead><tr><th>อีเมล</th><th>สมัครเมื่อ</th><th>เข้าล่าสุด</th><th>ผูกกับ</th></tr></thead><tbody>${users.map(u=>{const m=S.members.find(x=>(x.email||'').toLowerCase()===(u.email||'').toLowerCase());return`<tr><td>${esc(u.email)}</td><td>${dt(u.created_at)}</td><td>${dt(u.last_sign_in_at)}</td><td><div class="linkcell"><select data-link="${esc(u.email)}" aria-label="ผูกกับสมาชิก"><option value="">— ยังไม่ผูก —</option>${S.members.filter(f=>!f.email||(m&&f.id===m.id)).map(f=>`<option value="${esc(f.id)}"${m&&f.id===m.id?' selected':''}>${esc(f.name)}</option>`).join('')}</select><button class="sm" data-act="link" data-email="${esc(u.email)}">บันทึก</button></div></td></tr>`}).join('')}</tbody></table>`:'<p class="empty">ยังไม่มีใครสมัคร</p>'}
+  box.innerHTML=users.length?`<table class="stack"><thead><tr><th>อีเมล</th><th>สมัครเมื่อ</th><th>เข้าล่าสุด</th><th>ผูกกับ</th><th></th></tr></thead><tbody>${users.map(u=>{const m=S.members.find(x=>(x.email||'').toLowerCase()===(u.email||'').toLowerCase());return`<tr><td>${esc(u.email)}</td><td>${dt(u.created_at)}</td><td>${dt(u.last_sign_in_at)}</td><td><div class="linkcell"><select data-link="${esc(u.email)}" aria-label="ผูกกับสมาชิก"><option value="">— ยังไม่ผูก —</option>${S.members.filter(f=>!f.email||(m&&f.id===m.id)).map(f=>`<option value="${esc(f.id)}"${m&&f.id===m.id?' selected':''}>${esc(f.name)}</option>`).join('')}</select><button class="sm" data-act="link" data-email="${esc(u.email)}">บันทึก</button></div></td><td class="n">${(u.email||'').toLowerCase()===(me?.email||'').toLowerCase()?'':`<button class="sm danger" data-act="delUser" data-email="${esc(u.email)}">ลบ</button>`}</td></tr>`}).join('')}</tbody></table>`:'<p class="empty">ยังไม่มีใครสมัคร</p>'}
 async function start(session){
   me=session?.user||null;
   document.body.classList.toggle('out',!me);if(!me){$('login').hidden=false;document.querySelector('main').hidden=true;$('gsub').textContent='ระบบจัดการค่าลูกแบดของก๊วน';return}

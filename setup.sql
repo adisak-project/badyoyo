@@ -174,3 +174,23 @@ revoke all on function public.admin_add(text) from public, anon;
 revoke all on function public.admin_remove(text) from public, anon;
 grant execute on function public.admin_add(text) to authenticated;
 grant execute on function public.admin_remove(text) to authenticated;
+
+-- ---- แอดมินลบบัญชีผู้ใช้ (บัญชีที่สมัครเข้าระบบ) ----
+-- ลบเฉพาะบัญชีล็อกอิน รายชื่อสมาชิกและประวัติการจ่ายยังอยู่ครบ แค่ยกเลิกผูกอีเมล
+create or replace function public.admin_delete_user(target_email text) returns void
+language plpgsql security definer set search_path=public, auth as $$
+declare v_id uuid; v_em text := lower(trim(coalesce(target_email,'')));
+begin
+  if not public.is_admin() then raise exception 'admin only'; end if;
+  if v_em = lower(coalesce(auth.jwt()->>'email','')) then raise exception 'ลบบัญชีตัวเองไม่ได้'; end if;
+  if exists(select 1 from public.admins where lower(email)=v_em) then raise exception 'บัญชีนี้เป็นแอดมิน ให้ถอนสิทธิ์แอดมินก่อน'; end if;
+  select id into v_id from auth.users where lower(email)=v_em;
+  if v_id is null then raise exception 'ไม่พบบัญชีนี้'; end if;
+  -- สลิปที่คนนี้เคยอัปโหลดยังเก็บไว้ (แค่ถอดเจ้าของออก)
+  begin update storage.objects set owner = null where owner = v_id; exception when others then null; end;
+  update public.docs set data = jsonb_set(data, '{email}', '""'::jsonb)
+   where col='members' and lower(data->>'email') = v_em;
+  delete from auth.users where id = v_id;
+end $$;
+revoke all on function public.admin_delete_user(text) from public, anon;
+grant execute on function public.admin_delete_user(text) to authenticated;

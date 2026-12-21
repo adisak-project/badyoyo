@@ -265,6 +265,9 @@ button.busy::before{content:"";display:inline-block;width:14px;height:14px;margi
 <div class="row"><div><label for="dDate">วันที่</label><input id="dDate" type="date" required></div>
 <div><label for="dSlip">สลิป (โอนต้องแนบ · ไม่แนบ = บันทึกเป็นเงินสด)</label><input id="dSlip" type="file" accept="image/*,application/pdf"></div></div>
 <div class="btns"><button class="pri" id="dSave">บันทึกเงินขาจร (ได้รับเงินแล้ว)</button><button type="button" id="dOwe">ตั้งยอดค้างจ่าย (ยังไม่จ่าย)</button></div>
+<h3 style="margin-top:18px">เงินขาจรที่รับล่าสุด</h3>
+<p class="mute" style="margin-top:0">บันทึกรับเงินผิด (เช่น ขาจรยังไม่ได้จ่ายจริง) กด <b>ลบ</b> ที่รายการนั้น ยอดจะกลับเป็นค้างจ่ายเอง</p>
+<div id="dRecent"></div>
 </form>
 </section>
 
@@ -535,6 +538,9 @@ function render0(){
   {const out=poolOut();
    $('outList').innerHTML=out.length?`<table class="stack"><thead><tr><th>วันที่</th><th>รายการ</th><th>จาก</th><th class="n">จำนวน</th></tr></thead><tbody>${out.map(o=>`<tr><td>${thd(o.date)}${o.fut?'<div><span class="pill p-pend">ยังไม่ถึงวันเบิก</span></div>':''}${o.bill&&o.bill!==o.date?`<div class="mute">เรียกเก็บ ${thd(o.bill)}${o.bill>today()?' (ยังไม่ถึง)':''}</div>`:''}</td><td>${esc(o.what)}<div class="mute">${esc(o.how)}</div></td><td>${esc(o.from)}</td><td class="n">${baht(o.amt)}</td></tr>`).join('')}</tbody></table>`:'<p class="empty">ยังไม่มีรายการ</p>'}
 
+  // drop-in money received, newest first, each deletable (deleting turns it back into money owed)
+  {const dp=S.payments.filter(p=>S.members.find(m=>m.id===p.memberId)?.type==='dropin').sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(b.createdAt||0)-(a.createdAt||0)).slice(0,15);
+   $('dRecent').innerHTML=dp.length?`<div class="olist">${dp.map(p=>`<div class="orow"><div class="onm"><b>${esc(mName(p.memberId))} · ${baht(num(p.amount))}</b><small>${thd(p.date)} · ${esc(p.note||'')}</small></div><button type="button" class="sm danger" data-act="del" data-col="payments" data-id="${esc(p.id)}">ลบ</button></div>`).join('')}</div>`:'<p class="empty">ยังไม่มี</p>'}
   // payments
   const pays=S.payments.filter(pOk).sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(b.createdAt||0)-(a.createdAt||0));
   $('payList').innerHTML=pays.length?payExtra(pays):'';

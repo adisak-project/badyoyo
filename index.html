@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="build" content="20261222113000">
+<meta name="build" content="20261222130000">
 <link rel="manifest" href="manifest.json?v=3">
 <meta name="theme-color" content="#14532d">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=3">
@@ -115,7 +115,7 @@ body.viewer nav a:not([data-t=overview]):not([data-t=pay]){display:none}.tile.ze
 @media(max-width:600px){.top svg.lines{display:none}.row{grid-template-columns:minmax(0,1fr)}nav{position:fixed;left:0;right:0;bottom:0;z-index:15;display:flex;gap:0;overflow:visible;background:var(--card);border-top:1px solid var(--line);box-shadow:0 -4px 18px rgba(0,0,0,.08);padding:4px 4px calc(4px + env(safe-area-inset-bottom))}nav>a,#moreBtn{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;border:0;background:none;border-radius:12px;color:var(--mute);opacity:1;font:500 12px/1.2 Kanit,sans-serif;text-decoration:none;cursor:pointer}nav svg{display:block}nav .lg{display:none}nav .sh{display:inline}nav>a.on,#moreBtn.on{color:#14532d;background:var(--ld8)}#moreBtn{display:flex}#moreBtn[hidden]{display:none}#moreBox{display:none;position:absolute;right:8px;bottom:calc(100% + 8px);background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.18);padding:6px;min-width:190px}nav.open #moreBox{display:block}#moreBox a{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:10px;color:var(--ink);opacity:1;font:500 16px Kanit,sans-serif;text-decoration:none}#moreBox a.on{background:var(--ld8);color:#14532d}body.viewer #moreBtn{display:none}body{padding-bottom:calc(72px + env(safe-area-inset-bottom))}body.out{padding-bottom:0}.card h2{font-size:18px}.tile b{font-size:22px}}
 .bills{margin-top:8px}.bills .lbl{margin-top:4px}.bill{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:6px 0;cursor:pointer;color:var(--ink);font-size:15px}.bill input{width:20px;height:20px;min-height:0;flex:none}.bill span{flex:1}.bill b{white-space:nowrap}.bill:has(input:checked){border-color:var(--court2);background:var(--ld14)}.bill.chk{border-color:var(--court2);background:var(--ld14)}
 .thumb{width:44px;height:44px;object-fit:cover;border-radius:6px;border:1px solid var(--line);cursor:pointer;background:var(--bg)}
-body[data-tab=settings] #pushCard{display:none}.note{border-left:4px solid var(--yel);background:var(--card);padding:10px 14px;border-radius:8px;margin:0 0 16px;font-size:15px}
+.note{border-left:4px solid var(--yel);background:var(--card);padding:10px 14px;border-radius:8px;margin:0 0 16px;font-size:15px}
 .toast{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%) scale(.96);width:max-content;max-width:min(80vw,320px);background:rgba(17,17,17,.92);color:#fff;font-size:14px;line-height:1.4;text-align:center;padding:10px 16px;border-radius:12px;box-shadow:0 4px 14px rgba(0,0,0,.18);opacity:0;transition:opacity .2s,transform .2s;pointer-events:none;z-index:30}
 .toast.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;align-items:center;justify-content:center;z-index:10;padding:16px}
@@ -191,19 +191,7 @@ button.busy::before{content:"";display:inline-block;width:14px;height:14px;margi
 <p class="mute" id="lMsg"></p>
 </div>
 <main>
-<div class="note" id="pushCard" hidden><b>เปิดแจ้งเตือนบนไอคอนแอป</b><div class="mute" id="pushWhy"></div><div class="btns" style="margin-top:8px"><button type="button" class="pri" data-push="on">เปิดแจ้งเตือน</button><button type="button" data-push="later">ไว้ก่อน</button></div></div>
 <p class="note" id="roNote" hidden>คุณกำลังดูแบบอ่านอย่างเดียว ถ้าโอนแล้ว ส่งสลิปให้แอดมิน (เต๋า) แล้วยอดค้างจะถูกหักให้</p>
-
-<section id="s-settings">
-<div class="card" style="max-width:560px;margin:0 auto">
-<h2>ตั้งค่า</h2>
-<h3>แจ้งเตือนบนไอคอนแอป</h3>
-<p id="setPushSt" style="margin:0 0 6px"></p>
-<div class="mute" id="setPushHelp"></div>
-<p class="warn" id="setPushMsg" role="status" hidden></p>
-<div class="btns" id="setPushBtns"></div>
-</div>
-</section>
 
 <section id="s-overview">
 <div class="grid2">
@@ -627,81 +615,10 @@ function renderQOwe(){lockQ();const id=$('qMem').value,v=balances()[id];$('qOwe'
 function applyRO(){document.querySelectorAll('.adm').forEach(e=>e.hidden=!canEdit);$('fQuick').hidden=!(canEdit||myMember);$('who').hidden=!me;if(me&&!$('who').open){const disp=myMember?myMember.name:me.email.split('@')[0];const ini=esc((disp.replace(/^[เแโใไ\s]+/,'')[0]||'?').toUpperCase());const role=canEdit?'แอดมิน':myMember?'สมาชิก':'ยังไม่ได้ผูกกับรายชื่อ แจ้งแอดมินให้ใส่อีเมลนี้';
   $('who').innerHTML=`<summary aria-label="บัญชี"><span class="av">${ini}</span><span class="nm">${esc(disp)}</span></summary><div class="menu">
   <div class="mh"><span class="av lg">${ini}</span><div class="mi"><b>${esc(disp)}</b><small>${esc(me.email)}</small><span class="role${canEdit?' adm-r':''}">${role}</span></div></div>
-  <div class="mrows">${setRow}<button class="mrow out" id="logout" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l-5-5 5-5M5 12h11"/></svg>ออกจากระบบ</button></div></div>`}document.body.classList.toggle('viewer',!canEdit);if(roleKnown&&!canEdit&&location.hash&&!['#overview','#pay','#settings'].includes(location.hash)){location.hash='overview'}$('qRO').hidden=canEdit||!!myMember;$('roNote').hidden=true}
-
-/* ---- notifications (number on the app icon) ----
-   Android shows the number of notifications still in the tray, so each waiting slip / unpaid bill is its own notification,
-   and it is closed here once that slip is checked or that bill is paid. iPhone and desktop take the number from setAppBadge. */
-const pushOk='serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
-let pushKey=null,pushOn=false;
-const pushUrl=()=>(window.APP_CONFIG||{}).url+'/functions/v1/push';
-const inTime=(p,ms)=>Promise.race([p,new Promise(r=>setTimeout(r,ms))]);
-const setRow='<a class="mrow" href="#settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4l2-2zM10 21h4"/></svg>ตั้งค่าแจ้งเตือน</a>';
-/* on some Android phones the browser never shows its prompt (and never answers), so the only way is the phone's own settings */
-let noPrompt=false;
-const phoneSteps='<ol style="margin:6px 0;padding-left:22px"><li>กลับไปหน้าจอหลัก กดค้างที่ไอคอน <b>แบดโยโย</b> → ⓘ ข้อมูลแอป → <b>การแจ้งเตือน</b> → เปิดสวิตช์</li><li>ตั้งค่ามือถือ → แอป → <b>Chrome</b> → <b>การแจ้งเตือน</b> → เปิดสวิตช์</li><li>ปิดแอปแบดโยโยจากหน้าแอปล่าสุด แล้วเปิดใหม่ มาที่หน้านี้อีกครั้ง</li></ol>ถ้ายังไม่ได้: เปิด Chrome → ⋮ → ตั้งค่า → การตั้งค่าเว็บไซต์ → การแจ้งเตือน → เลือกเว็บนี้ → อนุญาต';
-/* the settings page: says which state this phone is in; a browser that blocked us cannot be asked again, so that state explains how to unblock */
-function pushSet(){const st=(c,t)=>$('setPushSt').innerHTML=`<span class="pill ${c}">${t}</span>`,btn=(a,t,c)=>`<button type="button" class="${c||''}" data-push="${a}">${t}</button>`;let help='',b='';
-  const ios=/iPhone|iPad/.test(navigator.userAgent);
-  if(!pushOk){st('p-pend','ใช้ไม่ได้บนเบราว์เซอร์นี้');help=ios?'iPhone ต้องกดแชร์ ⬆ → เพิ่มไปยังหน้าจอโฮม แล้วเปิดแอปจากไอคอนก่อน (iOS 16.4 ขึ้นไป)':'เปิดเว็บนี้ด้วย Chrome แล้วลองอีกครั้ง'}
-  else if(Notification.permission==='denied'){st('p-rej','ถูกบล็อกอยู่');help=(ios?'เปิดที่ <b>ตั้งค่า iPhone → การแจ้งเตือน → แบดโยโย → อนุญาต</b>':'แอปถามซ้ำเองไม่ได้ ต้องเปิดจากตั้งค่ามือถือ'+phoneSteps)+'<br>เสร็จแล้วกลับมาหน้านี้ ปุ่มเปิดจะขึ้นเอง'}
-  else if(pushOn){st('p-ok','เปิดอยู่');help=canEdit?'แจ้งเมื่อมีรายการรอตรวจ และเมื่อคุณมีบิลใหม่':'แจ้งเมื่อคุณมีบิลใหม่';b=btn('test','ส่งข้อความทดสอบ')+btn('off','ปิดแจ้งเตือน')}
-  else if(noPrompt&&Notification.permission==='default'){st('p-pend','มือถือยังไม่อนุญาต');help='ถ้าไม่เห็นหน้าต่างถาม "อนุญาต" ให้เปิดจากตั้งค่ามือถือแทน'+(ios?'<br>ตั้งค่า iPhone → การแจ้งเตือน → แบดโยโย → อนุญาต':phoneSteps);b=btn('on','ลองอีกครั้ง','pri')}
-  else if(Notification.permission==='granted'){st('p-pend','ปิดอยู่');help='มือถืออนุญาตแล้ว กดเปิดแจ้งเตือนได้เลย';b=btn('on','เปิดแจ้งเตือน','pri')}
-  else{st('p-pend','ปิดอยู่');help='เปิดแล้วจะมีตัวเลขขึ้นที่ไอคอนแอปเมื่อมีเรื่องใหม่ · ตั้งแยกกันแต่ละเครื่อง';b=btn('on','เปิดแจ้งเตือน','pri')}
-  $('setPushHelp').innerHTML=help;$('setPushBtns').innerHTML=b}
-const pushMsg=t=>{$('setPushMsg').textContent=t;$('setPushMsg').hidden=!t};
-function pushUI(){applyRO();pushSet();$('pushWhy').textContent=canEdit?'มีรายการรอตรวจเมื่อไหร่ จะมีตัวเลขขึ้นที่ไอคอนแอป':'มีบิลใหม่เมื่อไหร่ จะมีตัวเลขขึ้นที่ไอคอนแอป';
-  let later=false;try{later=!!localStorage.getItem('pushLater')}catch(e){}
-  $('pushCard').hidden=!(pushOk&&pushKey&&!pushOn&&!later&&Notification.permission!=='denied'&&(canEdit||myMember))}
-const pushSave=sub=>{const j=sub.toJSON();return sb.rpc('push_subscribe',{p_endpoint:j.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth})};
-/* the function answers with its public key only when the Supabase setup is finished */
-async function pushGetKey(){try{const r=await fetch(pushUrl());if(r.ok)pushKey=(await r.json()).publicKey||null}catch(e){}return pushKey}
-async function pushInit(){if(!pushOk)return;try{const reg=await navigator.serviceWorker.ready;const sub=await reg.pushManager.getSubscription();
-  if(sub&&Notification.permission==='granted'){const{error}=await pushSave(sub);pushOn=!error}else await pushGetKey()}catch(e){console.warn(e)}pushUI();pushSync()}
-/* some phones never answer these browser calls, so every step has a time limit and says on the card where it stopped */
-const pushSay=t=>{pushMsg(t);if(document.body.dataset.tab!=='settings')$('pushCard').hidden=false;$('pushWhy').textContent=t};
-const pushStep=(n,label,p,ms,help)=>{pushSay(`ขั้น ${n}/3: ${label}…`);let t;return Promise.race([p,new Promise((_,no)=>{t=setTimeout(()=>no(new Error(help)),ms)})]).catch(e=>{e.step=n;throw e}).finally(()=>clearTimeout(t))};
-const pushBrowser=()=>(navigator.userAgent.match(/(SamsungBrowser|EdgA|Firefox|Chrome|Version)\/\d+/)||['?'])[0];
-/* the answer to the prompt can get lost while the permission itself does change, so watch both */
-const askPermission=()=>new Promise((ok,no)=>{if(Notification.permission!=='default'){ok(Notification.permission);return}
-  const iv=setInterval(()=>{if(Notification.permission!=='default')end(Notification.permission)},500),stop=setTimeout(()=>clearInterval(iv),40000);
-  const end=v=>{clearInterval(iv);clearTimeout(stop);ok(v)};Notification.requestPermission().then(end,no)});
-const howLink=t=>{const a=document.createElement('a');a.href='#settings';a.className='lnk';a.textContent=t;$('pushWhy').append(a)};
-async function pushEnable(){
-  /* ask first, while the tap still counts as a tap */
-  const hint=setTimeout(()=>{if(Notification.permission!=='default')return;noPrompt=true;pushSet();$('setPushBtns').innerHTML='';howLink(' ไม่เห็นหน้าต่างถาม? ดูวิธีเปิดเอง')},6000);
-  const perm=await pushStep(1,'รอกด "อนุญาต" ในหน้าต่างที่เด้งขึ้นมา',askPermission(),30000,'มือถือไม่ขึ้นหน้าต่างถามอนุญาต').finally(()=>clearTimeout(hint));
-  if(perm!=='granted'){const x=new Error(perm==='denied'?'เครื่องนี้บล็อกแจ้งเตือนอยู่ เปิดได้ที่ ตั้งค่ามือถือ → แอป → แบดโยโย (หรือเบราว์เซอร์ที่ใช้) → การแจ้งเตือน':'ยังไม่ได้กดอนุญาต กดเปิดแจ้งเตือนอีกครั้งได้');x.step=1;throw x}
-  const slow='เครื่องลงทะเบียนรับแจ้งเตือนไม่สำเร็จ เช็กอินเทอร์เน็ต ปิดแอปแล้วเปิดใหม่ แล้วกดอีกครั้ง';
-  const sub=await pushStep(2,'กำลังลงทะเบียนเครื่องนี้',(async()=>{
-    if(!pushKey&&!await pushGetKey())throw new Error('ยังไม่ได้ตั้งค่าแจ้งเตือนใน Supabase');
-    const reg=await navigator.serviceWorker.ready,key=Uint8Array.from(atob(pushKey.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
-    const old=await reg.pushManager.getSubscription();if(old)await old.unsubscribe();
-    return reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:key})})(),30000,slow);
-  const{error}=await pushStep(3,'กำลังบันทึก',pushSave(sub),15000,'บันทึกไม่สำเร็จ เช็กอินเทอร์เน็ตแล้วกดอีกครั้ง');if(error){error.step=3;throw error}
-  pushOn=true;noPrompt=false;try{localStorage.removeItem('pushLater')}catch(e){}pushMsg('');pushUI();pushSync();toast('เปิดแจ้งเตือนแล้ว · กำลังส่งข้อความทดสอบ');
-  await pushTest()}
-async function pushTest(){const t=await inTime(sb.rpc('push_test'),15000);toast(!t||t.error?'แจ้งเตือนเปิดอยู่ แต่ส่งข้อความทดสอบไม่ได้'+(t?': '+t.error.message:''):'ส่งข้อความทดสอบแล้ว · รอสักครู่')}
-async function pushDisable(){const reg=await navigator.serviceWorker.ready,sub=await reg.pushManager.getSubscription();
-  if(sub){await inTime(sb.rpc('push_unsubscribe',{p_endpoint:sub.endpoint}),3000);await sub.unsubscribe()}
-  (await reg.getNotifications()).forEach(n=>n.close());if(navigator.clearAppBadge)await navigator.clearAppBadge().catch(()=>{});pushOn=false}
-/* what still needs this person: slips to check (admin) and own unpaid bills */
-function pushTodo(){const t=new Set();if(canEdit)S.payments.filter(p=>p.status==='pending').forEach(p=>t.add('pay:'+p.id));
-  if(myMember)alloc().items.forEach(it=>{const r=it.rows[myMember.id];if(r&&r.left>0.004)t.add('bill:'+it.id)});return t}
-async function pushSync(){if(!pushOk||!pushOn)return;try{const todo=pushTodo(),reg=await navigator.serviceWorker.ready;
-  for(const n of await reg.getNotifications())if(n.tag!=='test'&&!todo.has(n.tag))n.close();
-  if(navigator.setAppBadge)await(todo.size?navigator.setAppBadge(todo.size):navigator.clearAppBadge())}catch(e){}}
-document.addEventListener('click',async e=>{const b=e.target.closest('[data-push]');if(!b)return;const a=b.dataset.push;
-  if(a==='later'){try{localStorage.setItem('pushLater','1')}catch(x){}pushUI();toast('เปิดทีหลังได้ที่ วงกลมมุมขวาบน → ตั้งค่าแจ้งเตือน');return}
-  b.disabled=true;$('who').open=false;try{if(a==='on')await pushEnable();else if(a==='test')await pushTest();else{try{localStorage.setItem('pushLater','1')}catch(x){}await pushDisable();await pushGetKey();pushUI();toast('ปิดแจ้งเตือนเครื่องนี้แล้ว')}}catch(x){console.error(x);if(a==='on'){pushUI();pushSay(`⚠️ ${x.message||x} (ขั้น ${x.step||'-'}/3 · ${pushBrowser()})`);if(noPrompt)howLink(' ดูวิธีเปิดเอง')}else toast('ไม่สำเร็จ: '+(x.message||x))}b.disabled=false;applyRO()});
-/* back from the phone's settings: show the new state without a reload */
-document.addEventListener('visibilitychange',()=>{if(me&&document.visibilityState==='visible'){if(pushOk&&Notification.permission!=='granted')pushOn=false;pushSet()}});
-addEventListener('hashchange',()=>{$('who').open=false;pushSet()});pushSet();
-if(pushOk)navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.go){location.hash=e.data.go;if(sb&&me)loadAll()}});
+  <div class="mrows"><button class="mrow out" id="logout" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l-5-5 5-5M5 12h11"/></svg>ออกจากระบบ</button></div></div>`}document.body.classList.toggle('viewer',!canEdit);if(roleKnown&&!canEdit&&location.hash&&!['#overview','#pay'].includes(location.hash)){location.hash='overview'}$('qRO').hidden=canEdit||!!myMember;$('roNote').hidden=true}
 
 /* ---- tabs ---- */
-function tab(){const t=(location.hash||'#pay').slice(1);const ok=(t==='cutoff'?'overview':['overview','pay','sessions','advance','members','accounts','settings'].includes(t)?t:t==='payments'?'overview':'pay');document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id==='s-'+ok));document.body.dataset.tab=ok;document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.t===ok));$('moreBtn').classList.toggle('on',['advance','members','accounts'].includes(ok));$('nav').classList.remove('open');$('moreBtn').setAttribute('aria-expanded','false');if(innerWidth<=600&&scrollY>200)scrollTo(0,0)}
+function tab(){const t=(location.hash||'#pay').slice(1);const ok=(t==='cutoff'?'overview':['overview','pay','sessions','advance','members','accounts'].includes(t)?t:t==='payments'?'overview':'pay');document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id==='s-'+ok));document.body.dataset.tab=ok;document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.t===ok));$('moreBtn').classList.toggle('on',['advance','members','accounts'].includes(ok));$('nav').classList.remove('open');$('moreBtn').setAttribute('aria-expanded','false');if(innerWidth<=600&&scrollY>200)scrollTo(0,0)}
 addEventListener('hashchange',tab);tab();
 
 /* ---- writes ---- */
@@ -996,7 +913,7 @@ async function loadAll(){
   for(const c of COLS)S[c]=[];S.settings={};
   for(const r of data){if(r.col==='settings'&&r.id==='main')S.settings=r.data;else if(S[r.col]&&!r.data.void)S[r.col].push({id:r.id,...r.data})}
   myMember=me?S.members.find(m=>(m.email||'').toLowerCase()===me.email.toLowerCase())||null:null;
-  render();pushSync();
+  render();
 }
 let loadT=0;const reload=()=>{clearTimeout(loadT);loadT=setTimeout(loadAll,400)};
 var users=null;
@@ -1016,11 +933,11 @@ async function start(session){
   $('login').hidden=true;document.querySelector('main').hidden=false;
   const{data:ad}=await sb.from('admins').select('email');admins=(ad||[]).map(a=>a.email.toLowerCase());canEdit=(ad||[]).some(a=>a.email.toLowerCase()===me.email.toLowerCase());roleKnown=true;
   document.body.classList.toggle('viewer',!canEdit);
-  await loadAll();if(canEdit)loadUsers();pushInit();
+  await loadAll();if(canEdit)loadUsers();
   sb.channel('docs').on('postgres_changes',{event:'*',schema:'public',table:'docs'},reload).subscribe();
   setInterval(loadAll,60000);
 }
-window.manAnchor=()=>{const t=document.body.dataset.tab||'pay';return({pay:canEdit?'daily-3':'pay-1',overview:canEdit?'daily-5':'pay-2',sessions:'daily-2',payments:'daily-6',advance:'money-2',members:'people-1',accounts:'people-2',cutoff:'money-4',settings:'start-4'})[t]||''};
+window.manAnchor=()=>{const t=document.body.dataset.tab||'pay';return({pay:canEdit?'daily-3':'pay-1',overview:canEdit?'daily-5':'pay-2',sessions:'daily-2',payments:'daily-6',advance:'money-2',members:'people-1',accounts:'people-2',cutoff:'money-4'})[t]||''};
 document.addEventListener('click',e=>{const a=e.target.closest('a[href^="manual.html"]');if(a&&!document.body.classList.contains('out'))a.href='manual.html#'+manAnchor()},true);
 $('moreBtn').onclick=e=>{e.stopPropagation();const o=$('nav').classList.toggle('open');$('moreBtn').setAttribute('aria-expanded',o)};
 document.addEventListener('click',e=>{if(!e.target.closest('#nav'))$('nav').classList.remove('open')});
@@ -1054,9 +971,7 @@ document.addEventListener('submit',async e=>{if(e.target.id!=='renameF')return;e
   if(S.members.some(m=>m.id!==myMember.id&&m.name===nm)){toast('ชื่อนี้มีคนใช้แล้ว');return}
   try{if(canEdit){const{id:_,...d}=myMember;await save('members',myMember.id,{...d,name:nm})}else{const{error}=await sb.rpc('rename_me',{new_name:nm});if(error)throw error;await loadAll()}
     $('who').open=false;$('who').innerHTML='';applyRO();toast('เปลี่ยนชื่อแล้ว')}catch(x){toast(/rename_me|function/i.test(x.message||'')?'ยังเปลี่ยนชื่อเองไม่ได้ ให้แอดมินรันโค้ด SQL rename_me ก่อน':'เปลี่ยนชื่อไม่สำเร็จ')}});
-document.addEventListener('click',async e=>{if(!e.target.closest('#logout'))return;
-  if(pushOn)try{await inTime(pushDisable(),5000)}catch(x){}/* a shared phone must not keep getting this person's notifications */
-  sb.auth.signOut()});
+document.addEventListener('click',e=>{if(e.target.closest('#logout'))sb.auth.signOut()});
 }
 </script>
 </body>

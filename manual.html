@@ -76,10 +76,6 @@ section.cat h3:target{background:#fff3b0;color:#14201a;border-radius:8px;padding
 <p>กดปุ่มแชร์ ⬆ → เลื่อนลง → <b class="m">เพิ่มไปยังหน้าจอโฮม</b> → <b class="m">เพิ่ม</b></p></div>
 </div>
 <p>จะได้ไอคอนลูกแบดสีเขียวชื่อ "แบดโยโย" บนหน้าจอ <img src="icon-192.png?v=3" alt="" width="40" height="40" style="vertical-align:middle;border-radius:10px"></p>
-<h3 id="start-4">เปิดแจ้งเตือนบนไอคอน</h3>
-<p>เปิดแอปจากไอคอนบนหน้าจอ กดปุ่มวงกลมมุมขวาบน → <b class="m">ตั้งค่าแจ้งเตือน</b> → <b class="m">เปิดแจ้งเตือน</b> → <b class="m">อนุญาต</b> จะมีข้อความทดสอบเด้งขึ้นมา 1 ครั้ง อยากปิดก็กด <b class="m">ปิดแจ้งเตือน</b> ที่หน้าเดียวกัน แต่ละคนเลือกเองได้</p>
-<p>ถ้าเคยกดไม่อนุญาตไว้ หน้านี้จะขึ้นว่า "ถูกบล็อกอยู่" พร้อมวิธีเปิดจากตั้งค่ามือถือ</p>
-<ul><li><b>สมาชิก:</b> แจ้งเมื่อมีบิลใหม่ (บิลล่วงหน้าแจ้งตอน 9 โมงเช้าของวันที่ถึงกำหนด)</li><li><b>แอดมิน:</b> แจ้งเมื่อมีรายการรอตรวจด้วย</li><li>เลขบน Android คือจำนวนแจ้งเตือนที่ยังค้างอยู่ ปัดทิ้งหรือแตะแล้วเลขจะลด จ่ายบิลหรือตรวจเสร็จแล้วเปิดแอป เลขจะหายเอง</li><li>มือถือบางรุ่นขึ้นเป็นจุดแทนตัวเลข แล้วแต่ตั้งค่าเครื่อง</li><li>iPhone ต้องเพิ่มไอคอนลงหน้าจอโฮมก่อน (iOS 16.4 ขึ้นไป)</li></ul>
 </section>
 <section class="cat" id="pay"><h2><span class="ic">💳</span>จ่ายเงินและดูยอด<span class="who m">ทุกคน</span></h2><p class="lead">สมาชิกโอนเงิน แนบสลิป และเช็กว่าใครค้างอะไร</p>
 <h3 id="pay-1">จ่ายบิล + แนบสลิป</h3>
@@ -202,7 +198,6 @@ section.cat h3:target{background:#fff3b0;color:#14201a;border-radius:8px;padding
 <li>ข้อมูลทั้งหมดอยู่ใน Supabase (โปรเจกต์ badyoyo) ดูดิบได้ที่ Table Editor → docs</li>
 <li>เพิ่มแอดมินคนใหม่: Supabase → SQL Editor รัน <code>insert into public.admins(email) values ('อีเมล');</code></li>
 <li>ถ้าปุ่มตั้งรหัสผ่านขึ้นว่า "ต้องรันโค้ด SQL" ให้รันไฟล์ new-functions.sql ใน Supabase → SQL Editor หนึ่งครั้ง</li>
-<li>แจ้งเตือนบนไอคอน ตั้งค่าครั้งเดียว: รันไฟล์ push-setup.sql ใน SQL Editor แล้วสร้าง Edge Function ชื่อ <code>push</code> จากไฟล์ push-function.ts และปิด Verify JWT</li>
 <li>Supabase ฟรีจะหยุดโปรเจกต์ถ้าไม่มีใครใช้ 7 วัน ถ้าเว็บโหลดไม่ขึ้น เข้า supabase.com แล้วกด Restore</li>
 <li>มีตัวปลุกอัตโนมัติบน GitHub ทุก 2 วัน (Actions → Supabase keep-alive) ถ้าขึ้นกากบาทแดง GitHub จะส่งอีเมลแจ้ง</li>
 </ul>

@@ -36,8 +36,8 @@ language plpgsql security definer set search_path=public as $$
 begin
   if auth.uid() is null then raise exception 'ต้องเข้าสู่ระบบก่อน'; end if;
   -- รับเฉพาะเซิร์ฟเวอร์แจ้งเตือนของเบราว์เซอร์จริง
-  if p_endpoint !~ '^https://(fcm\.googleapis\.com|web\.push\.apple\.com|([a-z0-9-]+\.)+push\.apple\.com|([a-z0-9-]+\.)*push\.services\.mozilla\.com|([a-z0-9-]+\.)+notify\.windows\.com)/' or length(p_endpoint)>2000 then
-    raise exception 'เบราว์เซอร์นี้ยังไม่รองรับ';
+  if p_endpoint !~ '^https://((fcm|android)\.googleapis\.com|jmt[0-9]+\.google\.com|web\.push\.apple\.com|([a-z0-9-]+\.)+push\.apple\.com|([a-z0-9-]+\.)*push\.services\.mozilla\.com|([a-z0-9-]+\.)+notify\.windows\.com)/' or length(p_endpoint)>2000 then
+    raise exception 'เบราว์เซอร์นี้ยังไม่รองรับ: %', coalesce(substring(p_endpoint from '^https?://([^/]{1,80})'),'?');
   end if;
   insert into public.push_subs(endpoint,user_id,p256dh,auth) values (p_endpoint,auth.uid(),p_p256dh,p_auth)
   on conflict (endpoint) do update set user_id=excluded.user_id, p256dh=excluded.p256dh, auth=excluded.auth, updated_at=now();

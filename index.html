@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="build" content="20261222130000">
+<meta name="build" content="20261228021500">
 <link rel="manifest" href="manifest.json?v=3">
 <meta name="theme-color" content="#14532d">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=3">
@@ -645,6 +645,13 @@ function recvOk(tt){if(/ันทร์ดี|จันทร|JANDEE|ADISAK/i.te
   const pi=(S.settings&&S.settings.payInfo)||'';const nm=(pi.match(/(?:นาย|นางสาว|นาง)\s*(\S+)\s+(\S+)/)||[]).slice(1);const words=[...new Set([...nm,'อดิศักดิ์','จันทร์ดี'])].map(nrm).filter(w=>w.length>=4);
   const t=nrm(tt);for(const w of words){const tol=w.length>=6?2:1;for(let i=0;i+w.length<=t.length+1;i++)if(lev(w,t.substr(i,w.length))<=tol)return true}
   const dg=tt.replace(/[\s\-]/g,'');const tails=[...RECV_TAIL,...(pi.match(/\d{4,}/g)||[]).map(x=>x.slice(-4))];return tails.some(x=>new RegExp('[Xx*\\d]'+x+'(?!\\d)').test(dg))}
+/* sender name: SCB prints it on the same line as "จาก"; Krungthai prints it on the line below, with the surname masked ("ต***") */
+function senderText(tt){const titled=/(นาย|นาง|น\.ส\.)[^\n]*/,ls=tt.split('\n');const unmask=x=>x.replace(/([ก-ฮ])\s*\*[\s*]*$/,'$1.');
+  const i=ls.findIndex(l=>/จาก/.test(l));if(i<0)return unmask((tt.match(titled)||[''])[0]);
+  const same=ls[i].replace(/.*จาก/,'');if(/[ก-ฮ].*[ก-ฮ]|[A-Za-z]{3}/.test(same))return unmask(same);
+  let below=ls.slice(i+1);const end=below.findIndex(l=>/ไปยัง|ปลายทาง|ผู้รับ|จ[ำํ]า?นวน/.test(l));below=below.slice(0,end<0?3:end);
+  const hit=below.find(l=>titled.test(l));if(hit)return unmask(hit.match(titled)[0]);
+  return unmask(below.find(l=>(l.match(/[ก-ฮ]/g)||[]).length>=3&&!/กรุง|ธนาคาร|ธ\.|พร้อมเพย์|ออมสิน/.test(l))||'')}
 function parseSlipText(t){const r={};const tt=t.replace(/[ \t]+/g,' ');
   const nums=[...tt.matchAll(/(?<![\w.,])(\d{1,3}(?:,\d{3})+|\d{1,7})\.(\d{2})(?![\d])/g)].map(m=>num(m[1].replace(/,/g,'')+'.'+m[2])).filter(v=>v>0);
   if(nums.length)r.amount=Math.max(...nums);
@@ -652,7 +659,7 @@ function parseSlipText(t){const r={};const tt=t.replace(/[ \t]+/g,' ');
   if(d){let y=+d[3];if(y<100)y+=2500;if(y>2400)y-=543;const dd=+d[1];if(dd>=1&&dd<=31)r.date=`${y}-${String(TMON[d[2]]).padStart(2,'0')}-${String(dd).padStart(2,'0')}`}
   {const tm=tt.match(/(?<![\d.,])([01]?\d|2[0-3])\s*:\s*([0-5]\d)(?!\d)/)||tt.match(/(?<![\d.,])([01]?\d|2[0-3])\s*[.:]\s*([0-5]\d)\s*ธ?น\./);if(tm)r.time=String(+tm[1]).padStart(2,'0')+':'+tm[2]}
   r.toOk=recvOk(tt);
-  const fl=tt.split('\n').find(l=>/จาก/.test(l));const nm=(fl?fl.replace(/.*จาก/,''):(tt.match(/(นาย|นาง|น\.ส\.)[^\n]*/)||[''])[0]).replace(/^[^ก-๙A-Za-z]+/,'').trim();if(nm)r.sender=nm.replace(/^บ?ง?างสาว\s*/,'นางสาว ').replace(/^บาย\s*/,'นาย ').slice(0,40);
+  const nm=senderText(tt).replace(/^[^ก-๙A-Za-z]+/,'').trim();if(nm)r.sender=nm.replace(/^บ?ง?างสาว\s*/,'นางสาว ').replace(/^บาย\s*/,'นาย ').slice(0,40);
   return r}
 /* sender name: re-read just the name on the "จาก" line with a Thai-only reader (the bank logo and watermark confuse the full-page read) */
 /* receiver not found on the first read: zoom into the "ไปยัง" block (or the middle of the slip) and read it again at 2 sizes */
@@ -844,13 +851,13 @@ function exportSheets(){const B=balances(),AL=alloc(),sp=split(),T=today();
 $('expXlsx').onclick=async()=>{const b=$('expXlsx');busy(b,true);try{if(!window.XLSX)await loadJs('https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js');
   const wb=XLSX.utils.book_new();for(const sh of exportSheets()){const ws=XLSX.utils.aoa_to_sheet([sh.head,...sh.rows]);ws['!cols']=sh.head.map((h,i)=>({wch:Math.min(50,Math.max(h.length+2,...sh.rows.map(r=>String(r[i]??'').length+2)))}));XLSX.utils.book_append_sheet(wb,ws,sh.name)}
   const buf=XLSX.write(wb,{bookType:'xlsx',type:'array'});const url=URL.createObjectURL(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));const a=document.createElement('a');a.href=url;a.download=`badminton-${today()}.xlsx`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);toast('ดาวน์โหลด Excel แล้ว')}catch(x){toast('ส่งออกไม่สำเร็จ ลองใหม่อีกครั้ง')}busy(b,false)};
-/* re-read slips: fill in sender name + transfer time. auto=true only does slips never re-read before */
+/* re-read slips: fill in sender name + transfer time. auto=true only does slips never re-read before, plus one more try (slipRead 3) for those still without a name */
 let rereading=false,userOcrAt=0;
-async function rereadSlips(auto){if(rereading||!sb||!canEdit)return;const list=S.payments.filter(p=>p.slipId&&!/\.pdf$/i.test(p.slipId)&&(!auto||(p.slipRead||0)<2));if(!list.length){if(!auto)toast('ยังไม่มีสลิป');return}
+async function rereadSlips(auto){if(rereading||!sb||!canEdit)return;const list=S.payments.filter(p=>p.slipId&&!/\.pdf$/i.test(p.slipId)&&(!auto||(p.slipRead||0)<2||(p.slipRead===2&&!p.slipSender)));if(!list.length){if(!auto)toast('ยังไม่มีสลิป');return}
   rereading=true;const b=$('reread');b.disabled=true;let n=0,ch=0;const t0='🔍 อ่านสลิปเดิมใหม่ (ชื่อผู้โอน + เวลา)';
   for(const p0 of list){n++;b.textContent=`กำลังอ่านสลิป ${n}/${list.length}…`;
     try{const{data:blob,error}=await sb.storage.from('slips').download(p0.slipId);if(error||!blob)continue;const f=blob.type&&blob.type.startsWith('image/')?blob:new Blob([blob],{type:'image/jpeg'});while(Date.now()-userOcrAt<20000)await new Promise(z=>setTimeout(z,2000));const inf=await readSlip(f);if(inf&&inf.nameP)await inf.nameP;
-      const p=S.payments.find(x=>x.id===p0.id)||p0;const upd={slipRead:2};if(inf&&inf.sender&&!p.slipNameFixed)upd.slipSender=inf.sender;if(inf&&inf.time)upd.slipTime=inf.time;
+      const p=S.payments.find(x=>x.id===p0.id)||p0;const upd={slipRead:3};if(inf&&inf.sender&&!p.slipNameFixed)upd.slipSender=inf.sender;if(inf&&inf.time)upd.slipTime=inf.time;
       const{id:_,...d}=p;const{error:e2}=await sb.from('docs').upsert({col:'payments',id:p.id,data:{...d,...upd}});if(!e2&&(upd.slipSender!==p.slipSender||upd.slipTime!==p.slipTime))ch++}catch(e){console.warn('reread',e)}}
   await loadAll();b.textContent=t0;b.disabled=false;rereading=false;if(!auto||ch)toast(`อ่านสลิป ${list.length} ใบ · อัปเดตชื่อ/เวลา ${ch} รายการ`)}
 $('reread').onclick=()=>rereadSlips(false);

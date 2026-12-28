@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="build" content="20261228021500">
+<meta name="build" content="20261228024500">
 <link rel="manifest" href="manifest.json?v=3">
 <meta name="theme-color" content="#14532d">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=3">
@@ -633,7 +633,7 @@ const fixTitle=n=>{n=n.replace(/^[^ก-๙]+/,'').replace(/\s+/g,' ').trim();con
   /* the title is often half-read ("ว", "งสาว", "บางสาว", "บาย"): put the right one back */
   if(t.length>=2){const f=t[0];if(/^(.{0,3}สาว|.?งสาว|าว|ว|น\.ส\.?|นส)$/.test(f))t[0]='นางสาว';else if(/^(.?าย|นา|นย)$/.test(f))t[0]='นาย';else if(/^(.?าง)$/.test(f))t[0]='นาง'}
   else{n=n.replace(/^[บยง]*ง?างสาว/,'นางสาว ').replace(/^[บฉ]าย/,'นาย ');return n.trim().slice(0,40)}
-  return t.join(' ').replace(/([ก-๙]{2,})([ก-ฮ]\.)$/,'$1 $2').slice(0,40)};
+  return t.join(' ').replace(/^(นาย|นางสาว|นาง(?!สาว)|น\.ส\.)(?=[ก-ฮเแโใไ])/,'$1 ').replace(/([ก-๙]{2,})([ก-ฮ]\.)$/,'$1 $2').slice(0,40)};
 const loadJs=src=>new Promise((ok,no)=>{const sc=document.createElement('script');sc.src=src;sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)});
 const TMON={'ม.ค.':1,'ก.พ.':2,'มี.ค.':3,'เม.ย.':4,'พ.ค.':5,'มิ.ย.':6,'ก.ค.':7,'ส.ค.':8,'ก.ย.':9,'ต.ค.':10,'พ.ย.':11,'ธ.ค.':12};
 function tlv(str){const o={};let i=0;while(i+4<=str.length){const t=str.substr(i,2),l=+str.substr(i+2,2);if(isNaN(l))break;o[t]=str.substr(i+4,l);i+=4+l}return o}
@@ -645,13 +645,19 @@ function recvOk(tt){if(/ันทร์ดี|จันทร|JANDEE|ADISAK/i.te
   const pi=(S.settings&&S.settings.payInfo)||'';const nm=(pi.match(/(?:นาย|นางสาว|นาง)\s*(\S+)\s+(\S+)/)||[]).slice(1);const words=[...new Set([...nm,'อดิศักดิ์','จันทร์ดี'])].map(nrm).filter(w=>w.length>=4);
   const t=nrm(tt);for(const w of words){const tol=w.length>=6?2:1;for(let i=0;i+w.length<=t.length+1;i++)if(lev(w,t.substr(i,w.length))<=tol)return true}
   const dg=tt.replace(/[\s\-]/g,'');const tails=[...RECV_TAIL,...(pi.match(/\d{4,}/g)||[]).map(x=>x.slice(-4))];return tails.some(x=>new RegExp('[Xx*\\d]'+x+'(?!\\d)').test(dg))}
-/* sender name: SCB prints it on the same line as "จาก"; Krungthai prints it on the line below, with the surname masked ("ต***") */
-function senderText(tt){const titled=/(นาย|นาง|น\.ส\.)[^\n]*/,ls=tt.split('\n');const unmask=x=>x.replace(/([ก-ฮ])\s*\*[\s*]*$/,'$1.');
-  const i=ls.findIndex(l=>/จาก/.test(l));if(i<0)return unmask((tt.match(titled)||[''])[0]);
-  const same=ls[i].replace(/.*จาก/,'');if(/[ก-ฮ].*[ก-ฮ]|[A-Za-z]{3}/.test(same))return unmask(same);
-  let below=ls.slice(i+1);const end=below.findIndex(l=>/ไปยัง|ปลายทาง|ผู้รับ|จ[ำํ]า?นวน/.test(l));below=below.slice(0,end<0?3:end);
-  const hit=below.find(l=>titled.test(l));if(hit)return unmask(hit.match(titled)[0]);
-  return unmask(below.find(l=>(l.match(/[ก-ฮ]/g)||[]).length>=3&&!/กรุง|ธนาคาร|ธ\.|พร้อมเพย์|ออมสิน/.test(l))||'')}
+/* is this the group's own (receiver) name? full=true needs first name and surname, because a slip masks the payer's surname */
+function isRecvName(x,full){const pi=(S.settings&&S.settings.payInfo)||'';const m=pi.match(/(?:นาย|นางสาว|นาง)\s*(\S+)\s+(\S+)/);const t=nrm(x);
+  const has=w=>{w=nrm(w);if(!w)return false;for(let i=0;i<t.length;i++)if(lev(w,t.substr(i,w.length))<=(w.length>=5?1:0))return true;return false};
+  return[['อดิศักดิ์','จันทร์ดี'],m&&[m[1],m[2]]].some(n=>n&&has(n[0])&&(!full||has(n[1])))}
+/* sender name: SCB prints it on the same line as "จาก"; Krungthai prints it on the line below, with the surname masked ("ต***").
+   Only look above the receiver, so a badly read payer line never turns into the receiver's name */
+function senderText(tt){const titled=/(นาย|นาง|น\.ส\.)[^\n]*/,cons=l=>(l.match(/[ก-ฮ]/g)||[]).length;
+  const unmask=x=>x.replace(/\s([ก-ฮ]?)([๐-๙]?)\s*\*[\s*]*$/,(_,c,d)=>c||d==='๓'?` ${c||'ต'}.`:'');
+  let ls=tt.split('\n');const end=ls.findIndex(l=>/ไป[ยฮ]ัง|ปลายทาง/.test(l)||isRecvName(l,true));if(end>=0)ls=ls.slice(0,end);
+  const i=ls.findIndex(l=>/จาก/.test(l));
+  if(i>=0){const same=ls[i].replace(/.*จาก/,'');if(/[ก-ฮ].*[ก-ฮ]|[A-Za-z]{3}/.test(same))return unmask(same);ls=ls.slice(i+1)}
+  const hit=(ls.find(l=>cons(l)>=3&&/[ก-๙]\s*\*/.test(l))||'').replace(/^.{0,4}?(?=นาย|นาง|น\.ส\.)/,'')||(ls.find(l=>titled.test(l))||'').replace(/^.*?(?=นาย|นาง|น\.ส\.)/,'');if(hit)return unmask(hit);
+  return i<0?'':unmask(ls.slice(0,3).find(l=>cons(l)>=3&&!/กรุง|ธนาคาร|ธ\.|พร้อมเพย์|ออมสิน|จ[ำํ]า?นวน/.test(l))||'')}
 function parseSlipText(t){const r={};const tt=t.replace(/[ \t]+/g,' ');
   const nums=[...tt.matchAll(/(?<![\w.,])(\d{1,3}(?:,\d{3})+|\d{1,7})\.(\d{2})(?![\d])/g)].map(m=>num(m[1].replace(/,/g,'')+'.'+m[2])).filter(v=>v>0);
   if(nums.length)r.amount=Math.max(...nums);
@@ -851,13 +857,13 @@ function exportSheets(){const B=balances(),AL=alloc(),sp=split(),T=today();
 $('expXlsx').onclick=async()=>{const b=$('expXlsx');busy(b,true);try{if(!window.XLSX)await loadJs('https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js');
   const wb=XLSX.utils.book_new();for(const sh of exportSheets()){const ws=XLSX.utils.aoa_to_sheet([sh.head,...sh.rows]);ws['!cols']=sh.head.map((h,i)=>({wch:Math.min(50,Math.max(h.length+2,...sh.rows.map(r=>String(r[i]??'').length+2)))}));XLSX.utils.book_append_sheet(wb,ws,sh.name)}
   const buf=XLSX.write(wb,{bookType:'xlsx',type:'array'});const url=URL.createObjectURL(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));const a=document.createElement('a');a.href=url;a.download=`badminton-${today()}.xlsx`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);toast('ดาวน์โหลด Excel แล้ว')}catch(x){toast('ส่งออกไม่สำเร็จ ลองใหม่อีกครั้ง')}busy(b,false)};
-/* re-read slips: fill in sender name + transfer time. auto=true only does slips never re-read before, plus one more try (slipRead 3) for those still without a name */
+/* re-read slips: fill in sender name + transfer time. auto=true only does slips never re-read before, plus one more try (slipRead 4) for those without a name or holding the receiver's name */
 let rereading=false,userOcrAt=0;
-async function rereadSlips(auto){if(rereading||!sb||!canEdit)return;const list=S.payments.filter(p=>p.slipId&&!/\.pdf$/i.test(p.slipId)&&(!auto||(p.slipRead||0)<2||(p.slipRead===2&&!p.slipSender)));if(!list.length){if(!auto)toast('ยังไม่มีสลิป');return}
+async function rereadSlips(auto){if(rereading||!sb||!canEdit)return;const list=S.payments.filter(p=>p.slipId&&!/\.pdf$/i.test(p.slipId)&&(!auto||(p.slipRead||0)<2||(p.slipRead<4&&!p.slipNameFixed&&(!p.slipSender||isRecvName(p.slipSender)))));if(!list.length){if(!auto)toast('ยังไม่มีสลิป');return}
   rereading=true;const b=$('reread');b.disabled=true;let n=0,ch=0;const t0='🔍 อ่านสลิปเดิมใหม่ (ชื่อผู้โอน + เวลา)';
   for(const p0 of list){n++;b.textContent=`กำลังอ่านสลิป ${n}/${list.length}…`;
     try{const{data:blob,error}=await sb.storage.from('slips').download(p0.slipId);if(error||!blob)continue;const f=blob.type&&blob.type.startsWith('image/')?blob:new Blob([blob],{type:'image/jpeg'});while(Date.now()-userOcrAt<20000)await new Promise(z=>setTimeout(z,2000));const inf=await readSlip(f);if(inf&&inf.nameP)await inf.nameP;
-      const p=S.payments.find(x=>x.id===p0.id)||p0;const upd={slipRead:3};if(inf&&inf.sender&&!p.slipNameFixed)upd.slipSender=inf.sender;if(inf&&inf.time)upd.slipTime=inf.time;
+      const p=S.payments.find(x=>x.id===p0.id)||p0;const upd={slipRead:4};if(inf&&inf.sender&&!p.slipNameFixed)upd.slipSender=inf.sender;else if(inf&&!inf.ocrFail&&!p.slipNameFixed&&isRecvName(p.slipSender||'',true)){upd.slipSender='';upd.note=(p.note||'').replace(/ ?· ผู้โอนในสลิป: .*$/,'')}if(inf&&inf.time)upd.slipTime=inf.time;
       const{id:_,...d}=p;const{error:e2}=await sb.from('docs').upsert({col:'payments',id:p.id,data:{...d,...upd}});if(!e2&&(upd.slipSender!==p.slipSender||upd.slipTime!==p.slipTime))ch++}catch(e){console.warn('reread',e)}}
   await loadAll();b.textContent=t0;b.disabled=false;rereading=false;if(!auto||ch)toast(`อ่านสลิป ${list.length} ใบ · อัปเดตชื่อ/เวลา ${ch} รายการ`)}
 $('reread').onclick=()=>rereadSlips(false);
